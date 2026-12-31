@@ -251,12 +251,24 @@ export function animate(m, a, dt) {
       else if (k === 'slam') { const q = at < .62 ? ease(at / .62) : 1 - (at - .62) / .1, z = at < .62 ? 0 : Math.min(1, (at - .62) / .1); aR = [lerp(-.5, -2.9, Math.max(0, q)), 0, 0]; if (z) aR[0] = lerp(-2.9, -.9, z); fR = -.25; aL = [aR[0], -.35, .3]; fL = -.4; wp = z ? 1.1 : -.2; bx = z ? .5 * z : -.28 * q }
       else { const sgn = a.alt ? -1 : 1; let q = at < (a.wind || .25) ? -ease(at / (a.wind || .25)) : lerp(-1, 1, ease(Math.min(1, (at - (a.wind || .25)) / .3))); by = -q * 1.25 * sgn; aR = [-1.45, q * .5 * -sgn, 0]; fR = -.12; wp = 1.5; if (k === 'heavy') { aL = [-1.4, -.5, 0]; fL = -.4 } if (at > .75) { const u = (at - .75) / .25; by *= 1 - u; aR[0] = lerp(aR[0], -.5, u); wp = lerp(wp, -.3, u) } }
     }
-    rx('body', bx, by, 0); rx('armR', ...aR); rx('foreR', fR); rx('wep', wp, a.kind === 'aim' ? 0 : -.42 * (at < 0 || at > 1 ? 1 : Math.max(0, 1 - at / .12, (at - .8) / .2))); rx('armL', ...aL); rx('foreL', fL); rx('head', -bx * .6, -by * .6, 0);
+    // Helden ohne Waffe: ausholen (q = -1), zuschlagen (q = 1), zurück; der Treffer fällt bei .27
+    let hx = 0, q = 0; if (m.mv) { if (at >= 0 && at <= 1) q = at < .22 ? -ease(at / .22) : at < .4 ? lerp(-1, 1, ease((at - .22) / .18)) : 1 - ease((at - .4) / .6);
+      const s = a.alt ? 1 : -1, bk = Math.max(0, -q), go = Math.max(0, q); bx = S(t * 2) * .02 + sp * .08; by = S(w) * .16 * sp; wp = 0; aR = [-.3 + S(w) * .5 * sp, 0, -.28]; aL = [-.3 - S(w) * .5 * sp, 0, .28]; fR = fL = -.55;
+      if (m.mv === 'breath') { hx = -bk * .55 + go * .2; bx += -bk * .3 + go * .38; aR[0] += go * .9; aL[0] += go * .9; aR[2] -= go * .5; aL[2] += go * .5; B.fire.scale.setScalar(Math.max(.001, go * 1.15)) }
+      if (m.mv === 'fling') { aR[0] += -bk * 2.4 - go * 1; aL[0] += -bk * 2.4 - go * 1; fR = fL = -.55 + go * .45; bx += -bk * .28 + go * .42; hx = go * -.25 }
+      if (m.mv === 'flap') { bx += -bk * .2 + go * .3; aR[0] -= go * 1.1; aL[0] -= go * 1.1; aR[2] -= bk * .9; aL[2] += bk * .9 }
+      if (m.mv === 'tail') { by += q * .5; bx += bk * -.12 + go * .22; aR[2] -= go * .6; aL[2] += go * .6 }
+      if (m.mv === 'legs') { bx += -bk * .28 + go * .42; hx = go * .15; aR[0] -= go * .8; aL[0] -= go * .8 }
+      if (m.mv === 'claw' && q) { const u = [-1.5 - bk * 1.2 + go * .5, 0, s * (bk * .5 - go * .75)], f = -.35 - bk * .7; s > 0 ? (aR = u.map((v, i) => i === 2 ? -v : v), fR = f) : (aL = u.map((v, i) => i === 2 ? -v : v), fL = f); by += -s * q * .85; bx += go * .22 }
+      if (m.mv === 'punch' && q) { const u = [-1.45 + bk * 1, 0, 0], f = -.05 - bk * 1.9; s > 0 ? (aR = u, fR = f, aL = [-.9, 0, .1], fL = -1.6) : (aL = u, fL = f, aR = [-.9, 0, -.1], fR = -1.6); by += s * q * .75; bx += go * .15 } }
+    rx('body', bx, by, 0); rx('armR', ...aR); rx('foreR', fR); rx('wep', wp, m.mv || a.kind === 'aim' ? 0 : -.42 * (at < 0 || at > 1 ? 1 : Math.max(0, 1 - at / .12, (at - .8) / .2))); rx('armL', ...aL); rx('foreL', fL); rx('head', -bx * .6 + hx, -by * .6, 0);
     if (B.cape) { rx('cape', .12 + sp * .75 + S(t * 3 + w) * .07, 0, S(t * 2.1) * .05); rx('cape2', .06 + sp * .35 + S(t * 3.3 + w * 1.2 - 1) * .14) }
     // Schweif, Ohren und Spinnenbeine der Helden
     const sw = S(w) * .2 * sp; rx('tl', S(t * 1.7) * .05, S(t * 1.9) * .16 + sw); rx('tl2', S(t * 1.9 - .7) * .07, S(t * 1.9 - .8) * .22 + sw); rx('tl3', S(t * 2.1 - 1.4) * .1, S(t * 1.9 - 1.6) * .28 + sw);
     if (B.sp0L) for (let i = 0; i < 4; i++) for (const sd of [1, -1]) { const p = w * 1.5 + i * 1.7 + (sd > 0 ? 0 : 3.14); rx('sp' + i + (sd > 0 ? 'L' : 'R'), 0, C(p) * .3 * sp, sd * (Math.max(0, S(p)) * .3 * sp + S(t * 2 + i) * .02)) }
-    if (B.wingL) { const f = a.fly ? S(t * 12) * .8 : S(t * 2.4) * .16 - .1 - sp * .25; rx('wingL', 0, .25, f); rx('wingR', 0, -.25, -f) }
+    if (m.mv === 'legs') for (const sd of [1, -1]) { const b = 'sp0' + (sd > 0 ? 'L' : 'R'), k = sd > 0 === !!a.alt ? 1 : .6; if (q) rx(b, (q < 0 ? q * 1.5 : -.75 * q) * k, -sd * .45 * Math.abs(q)); B[b].scale.setScalar(1 + Math.max(0, q) * .55 * k) }
+    if (m.mv === 'tail') { const u = at >= 0 && at <= 1 ? ease(Math.min(1, at / .55)) : 0; rx('coil', 0, u * 6.2832); const k = 1 + Math.sin(u * 3.14159) * 1.5; B.tl.scale.set(k, k, k); rx('tl2', 0, 0, -1.1 * (k - 1)) }
+    if (B.wingL) { const f = a.fly ? S(t * 12) * .8 : S(t * 2.4) * .16 - .1 - sp * .25, y = .25 + (m.mv === 'flap' ? -q * .9 : 0); rx('wingL', 0, y, f); rx('wingR', 0, -y, -f) }
   } else if (m.kind === 'mush') {
     const h = Math.abs(S(w * .9)) * sp; B.hip.position.y = .2 + h * .3; rx('body', sp * .15, 0, S(w * .9) * .2 * sp); rx('legL', S(w * .9) * .9 * sp); rx('legR', -S(w * .9) * .9 * sp); rx('armL', -h * 2, 0, .3 + h); rx('armR', -h * 2, 0, -.3 - h); const p = at >= 0 ? 1 + S(at * 40) * .12 * at + at * .35 : 1 + S(t * 3) * .025; B.head.scale.set(p, 1 / p + (at > 0 ? at * .4 : 0), p);
   } else if (m.kind === 'quad') {

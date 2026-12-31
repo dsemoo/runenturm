@@ -2,6 +2,8 @@
 <html lang="de"><head><meta charset="utf-8"><title>Rune Tower</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#0d0b14">
 <style>/*CSS*/</style></head><body>
+<div id="splash"><div class="st"><img class="bg" src="/*BG*/" alt="" decoding="sync"><img class="mi" src="/*MID*/" alt="" decoding="sync"><img class="fg" src="/*FG*/" alt="" decoding="sync"></div><h1><span>Rune</span><span>Tower</span></h1><div class="ld"><p></p><i role="progressbar" aria-label="Spiel lädt"><b></b></i></div></div>
+<script>if(navigator.webdriver&&!location.hash.includes('splash'))document.getElementById('splash').remove();else{const t=['Die Goblins schwören, sie haben nichts geklaut.','Rot am Boden heißt: weg da!','Der Troll wollte nur freundlich winken.','Ausweichen macht dich kurz unverwundbar.','Bitte den Drachen nicht füttern.','Zu zweit fällt der Boss schneller.','Goblin-Weisheit: Wer schreit, rennt schneller.','Jeder Gegner kämpft immer gleich. Merk dir seine Tricks!'];document.querySelector('#splash p').textContent=t[Math.random()*t.length|0]}</script>
 <canvas id="gl"></canvas><canvas id="ov"></canvas><div id="vig"></div>
 <div id="hud" hidden>
   <div id="me"><img id="meP" alt=""><div><div id="meN"></div><div class="bar hp"><i class="gh"></i><i class="fi"></i><b></b></div><div id="perks"></div></div></div>
@@ -47,4 +49,5 @@
 <div id="pause" class="scr pan" hidden><h2>Pause</h2><div id="pmid"><div id="phero" class="pnl"><img id="ppi" alt=""><div><b id="pnm"></b><small id="pfl"></small><div id="pst"></div></div></div><div id="plist"></div></div><div class="row"><button class="bt s" data-a="quit">Aufgeben</button><button class="bt s" data-a="set">Einstellungen</button><button class="bt p" data-a="resume">Weiter</button></div></div>
 <div id="got" class="scr" hidden><div class="rays"></div><h2 id="gotT"></h2><div id="gotL"></div><p>Tippe, um weiterzumachen</p></div><div id="conf"></div>
 <div id="fpop" class="pnl" role="status" hidden></div><div id="toast" role="status"></div><div id="rot" hidden><svg viewBox="0 0 24 24"><path d="M7 3h7v13H7zM17 9a8 8 0 0 1-3 11M14 21v-3h-3"/></svg><span>Dreh dein Handy quer, dann siehst du mehr vom Turm.</span></div>
-<script>/*JS*/</script></body></html>
+<script>{let n=0;const go=()=>{if(n++)return;/*JS*/
+};document.getElementById('splash')?(requestAnimationFrame(()=>setTimeout(go,30)),setTimeout(go,500)):go()}</script></body></html>

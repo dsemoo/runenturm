@@ -87,7 +87,7 @@ export class Rig {
     const mesh = new T.SkinnedMesh(this.geo, mat), g = new T.Group(); bs.forEach((b, i) => { if (this.bones[i].par < 0) mesh.add(b) });
     const inv = this.bones.map(d => new T.Matrix4().makeTranslation(-d.w[0], -d.w[1], -d.w[2])); mesh.bind(new T.Skeleton(bs, inv), new T.Matrix4());
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; g.add(mesh);
-    const B = {}; this.bones.forEach((d, i) => { B[d.n] = bs[i]; bs[i].userData.y = d.pos[1] }); return {g, mesh, B, kind: this.kind, ph: Math.random() * 6, dispose() { mesh.skeleton.dispose() }};
+    const B = {}; this.bones.forEach((d, i) => { B[d.n] = bs[i]; bs[i].userData.y = d.pos[1] }); return {g, mesh, B, kind: this.kind, mv: this.mv, ph: Math.random() * 6, dispose() { mesh.skeleton.dispose() }};
   }
 }
 

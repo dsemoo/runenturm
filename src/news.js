@@ -1,5 +1,12 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '3.9', t: 'Goblins in Panik', l: [
+    ['Neu', 'Startbildschirm: Goblins rennen mit ihrer Beute vor dem Troll davon. Antippen überspringt ihn, sobald alles geladen ist'],
+    ['Helden', 'Sieben Helden kämpfen jetzt mit dem eigenen Körper statt mit einer Waffe: Der Drache speit Feuer, die Spinne sticht mit den Vorderbeinen, die Kobra peitscht mit dem Schwanz, der Schmetterling schlägt Wind mit den Flügeln, der Wolf nutzt Krallen, der Yeti seine Pranken und der Affe riesige Tatzen'],
+    ['Helden', 'Kurze Namen: Pim heißt jetzt Rivet, Runa Bulwark, Vaela Ember, Morten Marrow, Isra Quill, Brokk Thump, Nia Skitter, Tilda Petal, Oskar Flurry, Rurik Volt, Kazimir Fuse, Yuki Howl, Grimm Hiss, Freya Sunny und Zara Bongo'],
+    ['Menü', 'Helden, die ohne Waffe kämpfen, zeigen beim Angriff Krallen statt eines Schwerts'],
+    ['Gleich geblieben', 'Schaden, Reichweite und Tempo sind unverändert. Deine Stufen und Skins behältst du'],
+  ]},
   {v: '3.8', t: 'Leichtere Figuren', l: [
     ['Technik', 'Die neuen Helden brauchen weniger Rechenleistung, damit das Spiel auf dem Handy flüssig bleibt'],
   ]},
