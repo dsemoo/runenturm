@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '3.6', t: 'Fairere Kugeln, sichere Tasten', l: [
+    ['Behoben', 'Im Hauptmenü ging ein Tippen manchmal verloren, wenn der Finger dabei leicht gewackelt hat'],
+    ['Balance', 'Bosse holen vor der Kugelspirale länger aus, damit du auch aus der Nähe wegkommst'],
+  ]},
   {v: '3.5', t: 'Tagesturm', l: [
     ['Neu', 'Tagesturm: Jeden Tag wartet eine neue Herausforderung mit vorgegebenem Helden, Turm und drei Startrunen, für alle gleich'],
     ['Neu', 'Du spielst dabei auch Helden, die dir noch nicht gehören. So kannst du sie ausprobieren'],

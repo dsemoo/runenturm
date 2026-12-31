@@ -146,7 +146,8 @@ for (const n of ['pointerdown', 'touchend', 'click']) addEventListener(n, unlock
 // Eigene Tipp-Erkennung: Der Browser verwirft Klicks, wenn der Finger wackelt oder der Knopf beim Drücken neu gezeichnet wird
 let tap = null, scrT = -1e3; addEventListener('scroll', e => { scrT = performance.now(); if (tap?.s === e.target) tap = null }, {capture: true, passive: true});
 document.addEventListener('touchstart', e => { const t = e.changedTouches[0], b = t.target.closest('button,#open,#got'), s = b?.closest(SCROLL); tap = null; if (!b || s && performance.now() - scrT < 80) return; const q = tap = {s};
-  // am Ziel selbst lauschen: ein entferntes Element meldet touchend nicht mehr ans Dokument
+  // am Ziel selbst lauschen: ein entferntes Element meldet nichts mehr ans Dokument, und ohne preventDefault beim Wackeln übernimmt der Browser den Finger
+  if (!s) t.target.addEventListener('touchmove', v => v.preventDefault(), {passive: false});
   t.target.addEventListener('touchend', v => { const c = [...v.changedTouches].find(x => x.identifier === t.identifier); if (tap !== q || !c || !v.cancelable) return; tap = null; if (Math.hypot(c.clientX - t.clientX, c.clientY - t.clientY) > (s ? 12 : 40)) return;
     const n = b.isConnected ? b : document.elementFromPoint(t.clientX, t.clientY)?.closest('button'); if (!n?.getClientRects().length) return; v.preventDefault(); if (document.activeElement?.tagName === 'INPUT') document.activeElement.blur(); n.click() }, {once: true, passive: false}) }, {passive: true});
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stick = null; for (const k in keys) keys[k] = 0; g.input.x = g.input.z = 0; kn.style.transform = st.style.cssText = ''; suspend(); if (g.on && !net && g.ph !== 'over' && !g.paused) act('pause'); save(true) } else unlock() }); addEventListener('pagehide', () => { if (g.on && g.h) bank(); save(true) });
