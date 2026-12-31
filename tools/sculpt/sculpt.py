@@ -166,7 +166,7 @@ def material(k):
         iris=mix(ramp(v,.45,-.45),tuple(x*.35 for x in I_),tuple(min(1.,x*1.35+.015) for x in I_)); iris=mix(math('MULTIPLY',ramp(an.outputs[0],.4,.6),.3),iris,tuple(min(1.,x*1.3+.10) for x in I_)); iris=mix(ramp(q,.50,.585),iris,tuple(x*.12 for x in I_)); wh=mix(ramp(q,.55,1.15),c,mix(1.,c,(.62,.50,.66),'MULTIPLY')); c=mix(ramp(q,.615,.585),wh,iris); c=mix(ramp(pr,.38,.35),c,(.008,.004,.010)); rough=.07; A=1.
     elif k=='glow': em=1.; rough=.5; A=1.
     if k not in ('eye','eyew','glow'):
-        hs=n('HueSaturation',Saturation=1.16,Value=.92); L(c,hs.inputs['Color']); c=hs.outputs[0]; c=mix(ramp(A,.15,1.,.92,0),c,mix(1.,c,cfg.get('shade',[.30,.10,.22]) if False else (.30,.12,.24),'MULTIPLY')) # Verdeckung kühl abdunkeln
+        hs=n('HueSaturation',Saturation=1.16,Value=.92); L(c,hs.inputs['Color']); c=hs.outputs[0]; c=mix(ramp(A,.15,1.,.92,0),c,mix(1.,c,tuple(cfg.get('shade',(.30,.12,.24))),'MULTIPLY')) # Verdeckung kühl abdunkeln
         if k!='metal': c=mix(math('MULTIPLY',conv,.16),c,mix(1.,c,(2.,1.8,1.5),'MULTIPLY'))
     # Skin: Metall und Leuchten kommen je Punkt dazu
     if k not in ('eyew','glow'): metal=math('MAXIMUM',metal,math('MULTIPLY',fs.outputs[1],math('ADD',math('MULTIPLY',ramp(A,.35,.9,1,0),-.4),1.) if not isinstance(A,float) else 1.)); em=math('MAXIMUM',em,math('MULTIPLY',fs.outputs[0],.55)); rough=math('ADD',rough,math('MULTIPLY',math('MULTIPLY',fs.outputs[1],rough),-.45))

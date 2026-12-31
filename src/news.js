@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.9', t: 'Fünf Gegner neu modelliert', l: [
+    ['Gegner', 'Cloud Cherub ist jetzt ein echter kleiner Engel mit Locken, Pausbacken und nackten Füßen'],
+    ['Gegner', 'Grumble Cloud hat ein richtig grimmiges Gesicht und gezackte Blitze'],
+    ['Gegner', 'Armored Rhino hat Hufnägel statt Krallen, Saw Wasp geknickte Insektenbeine und Lumberjack ein sauberes Karohemd'],
+    ['Gleich geblieben', 'Stärke und Verhalten aller Gegner'],
+  ]},
   {v: '5.8', t: 'Skins im Bild', l: [
     ['Neu', 'Im Pfad jedes Helden siehst du alle drei Skins als echtes Bild, auch die, die du noch nicht hast'],
     ['Menü', 'Die Silver Chest für alle drei Tagesaufgaben zeigt jetzt deinen Fortschritt'],
