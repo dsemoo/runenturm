@@ -2,8 +2,7 @@
 import * as T from 'three';
 import {Batch, MAT, WET, SNOW} from './geo.js';
 import {uLin, FX} from './fx.js';
-import {BIOMES} from './data.js';
-export const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+import {BIOMES, rngOf} from './data.js';
 // [Name, Anzahl, Fall, Wind, Größe, Streifen, Farbe, Nässe, Schnee, Nebel, Blitze]
 export const WEATHER = {clear: ['Klar', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], rain: ['Regen', 420, 15, 2.5, .5, 1, 0x9fc4ff, 1, 0, 0, 0], storm: ['Gewitter', 650, 19, 6, .6, 1, 0xb8d0ff, 1, 0, 0, 1],
   snow: ['Schneefall', 320, 2.2, 1, .16, 0, 0xffffff, 0, .7, 0, 0], blizzard: ['Schneesturm', 650, 4, 9, .17, 0, 0xeaf6ff, 0, 1, 1, 0], fog: ['Nebel', 90, .3, .8, .4, 0, 0x8fa8b8, .35, 0, 1, 0],
@@ -107,5 +106,5 @@ export function buildAir(scene) {
   const wet = new T.Points(wg, new T.ShaderMaterial({transparent: true, depthWrite: false, uniforms: wu, vertexShader: 'uniform float t,k,f,w,s;uniform vec3 o;void main(){vec3 b=vec3(28.,11.,24.);vec3 q=position*b;float v=.75+position.z*.5;q.y-=t*f*v;q.x+=t*w*v+sin(t*1.7+position.z*40.)*.4*(1.-step(8.,f));q=mod(q-o,b)+o-b*.5;q.y=mod(position.y*b.y-t*f*v,b.y);vec4 m=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;gl_PointSize=s*k/-m.z;}',
     fragmentShader: 'uniform float lin;uniform vec3 c;uniform float l;void main(){vec2 p=gl_PointCoord-.5;float a=l>.5?step(abs(p.x+p.y*.18),.035)*(1.-abs(p.y)*2.)*.6:smoothstep(.5,.1,length(p))*.85;if(a<.02)discard;gl_FragColor=vec4(pow(max(c,0.),vec3(lin)),a);}'}));
   wet.frustumCulled = false; wet.renderOrder = 3; scene.add(wet);
-  const ls = T.LinearSRGBColorSpace; return {weather(k) { const d = WEATHER[k]; wg.setDrawRange(0, d[1]); wet.visible = d[1] > 0; wu.f.value = d[2]; wu.w.value = d[3]; wu.s.value = d[4]; wu.l.value = d[5]; wu.c.value.setHex(d[6], ls); WET.value = d[7]; SNOW.value = d[8]; return d }, set(th) { u.a.value.setHex(th.sky, ls); u.b.value.setHex(th.fog, ls); u.st.value = th.id === 'star' ? 1.2 : th.id === 'frost' ? .3 : 0; pu.c.value.setHex(th.pt, ls); pu.d.value = th.id === 'frost' ? -1.6 : th.id === 'forge' ? 1.6 : .5 }, tick(x, z) { pu.o.value.set(x, 0, z) }};
+  const ls = T.LinearSRGBColorSpace; return {floor: m, weather(k) { const d = WEATHER[k]; wg.setDrawRange(0, d[1]); wet.visible = d[1] > 0; wu.f.value = d[2]; wu.w.value = d[3]; wu.s.value = d[4]; wu.l.value = d[5]; wu.c.value.setHex(d[6], ls); WET.value = d[7]; SNOW.value = d[8]; return d }, set(th) { u.a.value.setHex(th.sky, ls); u.b.value.setHex(th.fog, ls); u.st.value = th.id === 'star' ? 1.2 : th.id === 'frost' ? .3 : 0; pu.c.value.setHex(th.pt, ls); pu.d.value = th.id === 'frost' ? -1.6 : th.id === 'forge' ? 1.6 : .5 }, tick(x, z) { pu.o.value.set(x, 0, z) }};
 }

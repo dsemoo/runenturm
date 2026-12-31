@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),assert=require('assert');
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));
 await p.addInitScript(()=>Object.defineProperty(Navigator.prototype,'vibrate',{value:undefined}));
 await p.goto('file://'+__dirname+'/index.html',{timeout:90000});await p.waitForFunction(()=>window.RT,null,{timeout:90000});await p.waitForTimeout(1500);
-await p.evaluate(()=>RT.act('play'));await p.waitForTimeout(1200);await p.evaluate(()=>{if(!RT.g.on)document.querySelector('#tl button:not([disabled])')?.click()});
+await p.evaluate(()=>RT.act('play'));await p.waitForTimeout(1200);await p.evaluate(()=>{if(!RT.g.on)document.querySelector('#tgo').click()});
 await p.waitForFunction(()=>RT.g.on,null,{timeout:60000});await p.waitForTimeout(1500);
 await p.evaluate(()=>{RT.g.h.ult=1;window.n=0;document.querySelector('#ux input').addEventListener('change',()=>n++)});await p.waitForFunction(()=>!document.getElementById('ux').hidden,null,{timeout:20000});
 const pts=await p.evaluate(()=>{const r=document.getElementById('bU').getBoundingClientRect();return[[.5,.5],[.25,.5],[.75,.5],[.5,.25],[.5,.75]].map(([x,y])=>{const X=r.left+r.width*x,Y=r.top+r.height*y;return{X,Y,hit:document.elementFromPoint(X,Y)?.matches('#ux input'),el:document.elementFromPoint(X,Y)?.outerHTML.slice(0,90),box:JSON.stringify(document.querySelector('#ux input').getBoundingClientRect()),lab:JSON.stringify(document.querySelector('#ux').getBoundingClientRect()),ph:RT.g.ph}})});assert(pts.every(q=>q.hit),JSON.stringify(pts));

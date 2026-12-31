@@ -7,7 +7,7 @@ const A=await open(),B=await open(),wait=ms=>A.waitForTimeout(ms);
 await A.tap('[data-a=coop]');await A.fill('#nm','Anna');await A.tap('[data-a=host]');await wait(3000);const code=await A.textContent('#lcode');assert(/^\d{4}$/.test(code),'kein Code: '+await A.textContent('#cerr'));
 await B.tap('[data-a=coop]');await B.fill('#nm','Ben');await B.fill('#code',code);await B.tap('[data-a=join]');await wait(8000);
 assert.equal(await A.locator('.sl b').count(),2);assert.equal(await B.locator('.sl b').count(),2);
-await A.evaluate(()=>{});await A.tap('#ltw');await A.locator('.tw button').nth(1).tap();await wait(1500);assert((await B.textContent('#ltw')).includes('Frostspitze'),'Gast sieht Turm nicht');
+await A.evaluate(()=>{});await A.tap('#ltw');await A.locator('.tw').nth(1).tap();await A.tap('#tgo');await wait(1500);assert((await B.textContent('#ltw')).includes('Frostspitze'),'Gast sieht Turm nicht');
 await A.tap('[data-a=lgo]');await wait(9000);
 for(const p of[A,B])assert(await p.isVisible('#hud'),'kein Spiel');
 const t=async p=>(await p.textContent('#mates'))+' | '+(await p.textContent('#flo'));console.log('A:',await t(A),' B:',await t(B));

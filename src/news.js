@@ -1,5 +1,20 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '1.9', t: 'Shop, Aufgaben, Truhen, Ruhm', l: [
+    ['Shop', 'Alle 20 Minuten vier neue Angebote: Helden freischalten oder gleich um bis zu drei Stufen verbessern'],
+    ['Shop', 'Jeden Tag ein Gratis-Geschenk, ein Tagesheld und zwei verbilligte Runen'],
+    ['Täglich', 'Drei Tagesaufgaben und eine Wochenaufgabe. Schaffst du alle drei, gibt es eine Silbertruhe extra'],
+    ['Täglich', 'Tageskalender mit sieben Belohnungen. Ein verpasster Tag wirft dich nicht zurück'],
+    ['Truhen', 'Vier Arten: Holz, Silber, Gold und Legende. Mit Splittern, Erfahrung, Runen und Helden. Die Chancen stehen dabei'],
+    ['Truhen', 'Truhen gibt es ab Ebene 6 nach jedem Lauf, für bezwungene Türme besonders gute'],
+    ['Ruhm', 'Ruhmesweg mit 40 Belohnungen und eigenen Rängen. Ruhm verfällt nie'],
+    ['Ruhm', 'Erfolge mit je vier Sternen'],
+    ['Lob', 'Nach jeder Ebene ein Lob: für Bosse, makellose Ebenen, Tempo und knappe Siege. Ohne Treffer gibt es 50 % mehr Splitter'],
+    ['Lob', 'Vier oder mehr Gegner auf einmal werden jetzt gefeiert'],
+    ['Türme', 'Neue Turmauswahl mit drehendem 3D-Turm, Endboss und Bestmarke'],
+    ['Türme', 'Turm geschafft? Dann dreht sich genau dieser Turm auf der Siegesfeier'],
+    ['Menü', 'Neuer Look: Tafeln mit Rahmen, Lichtkante und Schatten, dazu farbige Symbole'],
+  ]},
   {v: '1.8', t: 'Shader, Rollen, neues Menü', l: [
     ['Grafik', 'Shader-Paket: echte Lichtstrahlen, Wolkenschatten, Spiegelungen auf nassem Boden, weiche Schatten in Ecken, Leuchten und eine eigene Farbstimmung je Turm'],
     ['Grafik', 'Fackeln, Kristalle, Lava und Geschosse strahlen jetzt wirklich: Boden, Mauern und Figuren leuchten in ihrer Farbe mit'],

@@ -1,20 +1,23 @@
 // Oberfläche: Menüs, HUD, Buff-Karten. Fremde Texte nur über textContent.
-import {HEROES, PERKS, PERK, RAR, META, metaCost, BIOMES, FOES, PATH, SKINS} from './data.js';
+import {HEROES, PERKS, PERK, RAR, META, metaCost, BIOMES, PATH, SKINS, level, xpAt} from './data.js';
+export {level};
 import {ROLES} from './roles.js';
 import {NEWS} from './news.js';
 import {g, addPerk, offer, near} from './game.js';
 import {FX} from './fx.js';
 import {sfx} from './audio.js';
+import {ico, ICO} from './icons.js';
+import {praise, multi, badges} from './ui2.js';
 export const $ = id => document.getElementById(id);
 export const svg = (p, c = '') => `<svg class="${c}" viewBox="0 0 24 24"><path d="${p}"/></svg>`;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e };
-export const level = xp => Math.min(50, Math.floor((xp / 250) ** (1 / 1.5) + 1e-9) + 1), xpAt = l => Math.ceil(250 * (l - 1) ** 1.5);
 const STAR = 'M12 3l2.5 6 6.5.5-5 4.3 1.6 6.4L12 16.7 6.4 20.2 8 13.8 3 9.5 9.5 9z';
 const ULTIC = {brokk: STAR, nia: STAR, tilda: STAR, oskar: STAR, rurik: STAR, kaz: STAR, yuki: STAR, grimm: STAR, freya: STAR, zara: STAR, gnome: 'M5 20l3-6M19 20l-3-6M12 20v-5M7 14h10V9a5 5 0 0 0-10 0zM12 9V4M17 10h5', shield: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 3l4-2M21 12l2 4M12 12h.1', mage: 'M14 14a4 4 0 1 1-.1 0M16 12l6-9M12 13l5-10M18 16l4-6M4 6l3 3M3 14h3', knight: 'M12 2v13M8 12h8M12 15v5M4 6v8M2 12h4M20 6v8M18 12h4', archer: 'M2 9c4 0 5 3 8 3s4-3 8-3c-1 5-4 7-8 7s-7-2-8-7zM14 5c2 0 3 2 4 2s2-2 4-2M9 19l1 3'};
 // Symbole der zweiten Attacken
 const SKIC = {gnome: 'M12 9a5 5 0 1 0 .1 0M12 9V5M9 5h6M5 20l2-2M19 20l-2-2', shield: 'M4 5l8-2 8 2v6c0 5-4 8-8 10-4-2-8-5-8-10zM8 11h8M13 8l3 3-3 3', mage: 'M12 3c1 4 5 6 5 10a5 5 0 0 1-10 0c0-3 3-4 5-10zM3 21h18', knight: 'M7 21v-8l-2-4M10 21V6M13 21V5M16 21V7M19 13l-3 5M7 13l3 1', archer: 'M20 5L9 16M20 5h-6M20 5v6M4 20l3-3M3 12l4 1M11 21l1-4', brokk: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM12 8v8M8 12h8', nia: 'M4 20L17 7M17 7l-1-4 5 5zM4 12c4-1 7-5 8-9M12 21c1-4 5-7 9-8', tilda: 'M12 21v-8M12 13c-6 0-8-4-8-9 5 0 8 3 8 9zM12 13c6 0 8-4 8-9-5 0-8 3-8 9M4 21h16', oskar: 'M12 2v20M3 7l18 10M21 7L3 17M12 6l3-2M12 6L9 4M12 18l3 2M12 18l-3 2', rurik: 'M13 2L5 13h6l-2 9 10-13h-6l3-7z', kaz: 'M12 3c3 3 4 7 3 12H9C8 10 9 6 12 3zM9 12l-4 4 4-1M15 12l4 4-4-1M10 18l2 4 2-4', yuki: 'M2 9h13a3 3 0 1 0-3-3M2 14h17a3 3 0 1 1-3 3M2 19h8', grimm: 'M12 3a7 7 0 0 0-7 7v10l3-2 2 2 2-2 2 2 2-2 3 2V10a7 7 0 0 0-7-7zM9 10h.1M15 10h.1', freya: 'M12 7a5 5 0 1 0 .1 0M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M4 20l2-2M18 6l2-2', zara: 'M4 20c4 0 6-3 8-7l8-9M12 13l6 3M14 5l6-1-1 6M4 8l4 2'};
 const WAVE = 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11', MUTE = 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6';
 export const PORT = [];
+for (const k in ICO) document.querySelectorAll('.i-' + k).forEach(e => { e.outerHTML = ico(k) });
 let cards = null, chosen = false, bossE = null, lastHp = -1;
 export const setMuteIcon = m => document.querySelectorAll('[data-a=mute]').forEach(b => { b.innerHTML = svg(m ? MUTE : WAVE) });
 export function show(id) { for (const s of document.querySelectorAll('.scr')) if (s.id !== 'pick' || id !== null) s.hidden = s.id !== id; }
@@ -22,7 +25,7 @@ let tt; export function toast(t, ms = 2600) { const e = $('toast'); e.textConten
 export function banner(a, b = '') { const e = $('ban'); e.children[0].textContent = a; e.children[1].textContent = b; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
 
 export const hooks = { // vom Spielkern gerufen
-  toast, banner,
+  toast, banner, praise, multi,
   floor() { const th = g.arena.th; $('flo').textContent = `Ebene ${g.fl}/15 · ${th.n}`; $('wipe').classList.remove('on'); if (!g.arena.boss) banner(`Ebene ${g.fl}`, th.n); $('boss').hidden = true; if (g.fl === 1) setTimeout(() => g.on && g.fl === 1 && toast('Lauf mit dem Stick. Angriffe treffen von selbst, sobald ein Gegner nah ist.', 5000), 2300) },
   phase(p) { const w = $('wav'); w.hidden = !!g.arena?.boss; w.replaceChildren(...Array.from({length: g.ws}, (_, i) => el('i', i + 1 < g.wv || (i + 1 === g.wv && p !== 'fight') ? 'on' : i + 1 === g.wv ? 'cu' : ''))); if (p === 'travel') $('wipe').classList.add('on'); if (p !== 'pick' && cards && !chosen) hooks.autoPick(); if (p === 'over') { $('pick').hidden = true; cards = null; hooks.onOver() } },
   boss(e) { bossE = e; $('boss').hidden = !e; if (e) { const n = e.d.name; $('boss').children[0].textContent = n; banner(n, 'Boss') } },
@@ -60,7 +63,7 @@ let tab = 0;
 const stat = (n, v) => `<div class="st"><span>${n}</span><i><b style="width:${Math.round(Math.min(1, Math.max(.08, v)) * 100)}%"></b></i></div>`;
 export const ORDER = Object.keys(ROLES).flatMap(r => HEROES.map((h, i) => [h, i]).filter(([h]) => h.role === r).map(([, i]) => i));
 export function menu(S, act) {
-  const i = S.sel, h = HEROES[i], ro = ROLES[h.role], lv = level(S.xp[h.id] || 0), own = S.own.includes(h.id), a = xpAt(lv), b = xpAt(lv + 1), n = $('info'); $('mcoin').textContent = Math.floor(S.coins); $('best').textContent = `${BIOMES[S.tw].n} · ${Math.min(S.tc, BIOMES.length)} von ${BIOMES.length} Türmen bezwungen`; $('nb').hidden = S.seen === NEWS[0].v; n.style.setProperty('--c', h.col); n.style.setProperty('--rc', ro.c);
+  const i = S.sel, h = HEROES[i], ro = ROLES[h.role], lv = level(S.xp[h.id] || 0), own = S.own.includes(h.id), a = xpAt(lv), b = xpAt(lv + 1), n = $('info'); $('mcoin').textContent = Math.floor(S.coins); $('best').textContent = `${BIOMES[S.tw].n} · ${Math.min(S.tc, BIOMES.length)} von ${BIOMES.length} Türmen bezwungen`; $('nb').hidden = S.seen === NEWS[0].v; badges(); n.style.setProperty('--c', h.col); n.style.setProperty('--rc', ro.c);
   const ab = [['Angriff', h.wep, 'M4 20l3-3M7 14l3 3M9 15L20 4M20 4h-4M20 4v4'], [`Fähigkeit · ${h.x2[2]} s`, h.x2, SKIC[h.id]], ['Ultimate', h.ult, ULTIC[h.id]], ['Passiv', h.pas, 'M12 4v16M4 12h16M7 7l10 10M17 7L7 17']], t = ab[tab];
   n.innerHTML = `<div class="hd"><span class="role">${svg(ro.ic)}${ro.n}</span><button class="bt m" id="tpath">Pfad &amp; Skins</button></div><h2>${h.name}</h2><div class="lv"><small>${h.cls}</small><b>Stufe ${lv}</b><div class="xp"><i style="width:${Math.min(100, ((S.xp[h.id] || 0) - a) / (b - a) * 100)}%"></i></div></div><div class="sts">${stat('Leben', h.hp / 215)}${stat('Schaden', h.dmg * h.as / 38)}${stat('Tempo', (h.spd - 4) / 2.5)}${stat('Reichweite', h.rng / 9.5)}</div><div class="abs">${ab.map((q, k) => `<button class="${k === tab ? 'on' : ''}" aria-label="${q[0]}: ${q[1][0]}">${svg(q[2])}</button>`).join('')}</div><p class="ad"><b>${t[1][0]}</b> <em>${t[0]}</em><br>${t[1][1]}</p>`;
   n.querySelectorAll('.abs button').forEach((e, k) => e.onclick = () => { tab = k; sfx('tap'); menu(S, act) });
@@ -83,16 +86,6 @@ export function path(S, act) {
   const list = [[1, h.wep[0], h.wep[1]], ...PATH.map(([l, n, d]) => l === 30 ? [l, 'Neu: ' + h.x30[0], h.x30[1] + ' (alle 9 s)'] : [l, n, d])];
   $('nodes').replaceChildren(...list.map(([l, n, d]) => { const e = el('div', 'nd' + (lv >= l ? ' on' : '')); e.style.setProperty('--c', h.col); e.append(el('i', '', l), el('b', '', n), el('small', '', d), el('small', '', lv >= l ? '✓ frei' : `${Math.ceil(xpAt(l) - xp)} XP fehlen`)); return e }));
   const next = [...$('nodes').children].find(e => !e.classList.contains('on')); $('nodes').scrollLeft = next ? Math.max(0, next.offsetLeft - 200) : 0 }
-// Turm-Bild je Thema: Schmuck über dem gleichen Turm
-const DECO = {crypt: '<circle cx="78" cy="22" r="11" fill="#cfe8e0"/><path d="M8 118v-16h8v16zM84 118v-12h9v12z" fill="#6f8a80"/><path d="M38 34c-2 14 4 20 0 34M62 60c3 12-3 18 1 30" stroke="#3f9a5a" stroke-width="3" fill="none"/>',
-  frost: '<path d="M30 30l5 16 4-16 5 22 5-22 5 14 4-14 5 19 4-19z" fill="#e8f8ff"/><path d="M6 118l10-38 8 38zM78 118l9-30 9 30z" fill="#9fe4ff"/><g fill="#fff"><circle cx="14" cy="24" r="2"/><circle cx="82" cy="44" r="2.5"/><circle cx="20" cy="60" r="1.5"/><circle cx="88" cy="14" r="1.5"/></g>',
-  wood: '<g fill="#3fbf4a"><path d="M14 118C2 90 6 74 20 66c4 16 2 34-6 52zM86 118c14-24 10-44-6-52-4 18-2 36 6 52z"/><path d="M50 18c-18-12-34-4-38 8 14-6 24-2 38-8zm0 0c18-12 34-4 38 8-14-6-24-2-38-8z"/></g><path d="M34 30c4 20-6 30 0 52M66 30c-4 16 6 26 0 40" stroke="#2f8a3a" stroke-width="3" fill="none"/>',
-  forge: '<path d="M32 30c-8-14 8-16 4-28 12 8 10 16 16 18 2-8 8-8 6-16 14 10 12 20 10 26z" fill="#ff7a1c"/><path d="M0 118c14-10 26 2 40-4s30 6 60-2v8H0z" fill="#ff4a10"/><path d="M47 40l5 18-7 14 6 20" stroke="#ffb040" stroke-width="2.5" fill="none"/>',
-  star: '<g fill="#8894b0"><ellipse cx="24" cy="18" rx="22" ry="11"/><ellipse cx="72" cy="14" rx="26" ry="12"/></g><path d="M80 22L68 52h10L66 84l24-40H79l9-22z" fill="#ffe86a"/><path d="M12 40l-6 16M26 50l-6 16M14 78l-6 16M90 80l-6 16" stroke="#a8c8ff" stroke-width="2"/>'};
-const hex = v => '#' + v.toString(16).padStart(6, '0');
-const art = th => `<svg viewBox="0 0 100 120" aria-hidden="true"><rect width="100" height="120" fill="${hex(th.sky)}"/><ellipse cx="50" cy="118" rx="60" ry="30" fill="${hex(th.fog)}"/><path d="M32 118l3-84h30l3 84zM29 36v-12h7v5h9v-5h10v5h9v-5h7v12z" fill="${hex(th.wall)}"/><path d="M33 62h34M33 90h34" stroke="${hex(th.trim)}" stroke-width="3"/><path d="M45 52v-6q5-6 10 0v6zM45 80v-6q5-6 10 0v6zM43 118v-13q7-9 14 0v13z" fill="${hex(th.torch)}"/>${DECO[th.id]}</svg>`;
-export function towers(S, act, inLobby) {
-  $('tl').replaceChildren(...BIOMES.map((th, i) => { const open = i <= S.tc, e = el('div', 'tw' + (open ? '' : ' lk')), boss = FOES.find(f => f.id === th.bosses[2]).name; e.style.setProperty('--c', hex(th.trim)); e.innerHTML = art(th); e.append(el('h3', '', `${i + 1}. ${th.n}`), el('small', '', `${'★'.repeat(i + 1)}${'☆'.repeat(4 - i)} · 15 Ebenen`), el('small', '', `Endboss: ${boss}`), el('small', '', i < S.tc ? '✓ Bezwungen' : S.tb[i] ? `Beste Ebene ${S.tb[i]} / 15` : open ? 'Noch nicht versucht' : `Erst ${BIOMES[i - 1].n} bezwingen`)); const b = el('button', 'bt p', open ? (inLobby ? 'Wählen' : 'Besteigen') : 'Gesperrt'); b.disabled = !open; b.onclick = () => act('tplay', i); e.append(b); return e })); }
 export function lobby(list, code, host, msg, tw) { $('lcode').textContent = code; const t = $('ltw'); t.textContent = tw == null ? 'Turm: …' : `Turm: ${BIOMES[tw].n}${host ? ' ›' : ''}`; t.disabled = !host; $('slots').replaceChildren(...[0, 1, 2].map(i => { const p = list[i], e = el('div', 'sl'); if (!p) { e.textContent = 'Freier Platz'; return e } const h = HEROES[p.hero], im = el('img'); e.style.setProperty('--c', h.col); im.src = PORT[p.hero]; im.alt = ''; e.append(im, el('b', '', p.name + (p.host ? ' (Gastgeber)' : '')), el('span', '', `${ROLES[h.role].n} · ${h.name} · Stufe ${p.lv}`)); return e })); $('lmsg').textContent = msg; const b = document.querySelector('[data-a=lgo]'); b.hidden = !host; b.disabled = list.length < 1 }
 export function over(o) { $('ot').textContent = o.t; $('os').textContent = o.s; $('ost').replaceChildren(...o.st.map(([a, b, c]) => { const e = el('div', c || ''); e.append(el('b', '', a), el('small', '', b)); return e })); $('oxp').textContent = o.xp; show('over') }
 export function pause() { $('plist').replaceChildren(...PERKS.filter(p => g.h.perks[p.id]).map(p => { const e = el('div', 'pl'), d = el('div'); e.style.setProperty('--c', RAR[p.r].c); e.innerHTML = svg(p.ic); d.append(el('b', '', p.n), el('div', '', p.d(g.h.perks[p.id]))); e.append(d); return e })); $('pause').hidden = false }

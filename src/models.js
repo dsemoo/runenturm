@@ -382,6 +382,7 @@ const hsl = {}, tone = (c, o) => { c.getHSL(hsl, 'srgb'); return {...hsl, skin: 
 const SKIN = [null,
   (c, o) => { const t = tone(c, o); if (t.skin || t.l > .93) return o; if (o.g) c.setHSL(.12, 1, .6, 'srgb'); else if (t.l < .3) c.setHSL(.68, .35, .12, 'srgb'); else c.setHSL(.115, .95, .3 + t.l * .42, 'srgb'); return t.l < .3 ? o : {...o, m: 1} },
   (c, o) => { const t = tone(c, o); if (t.skin) return o; if (o.g) { c.setHSL(.52, 1, .65, 'srgb'); return o } if (o.m || t.l > .75) { c.setHSL(.55, .9, .82, 'srgb'); return {...o, g: .35} } if (t.l < .34) { c.setHSL(.74, .7, .13, 'srgb'); return o } c.setHSL(.78 + (t.h % .5) * .3, .85, .3 + t.l * .35, 'srgb'); return {...o, g: .18} }];
+for (const [k, hs] of [['c0', [.075, .5, 1]], ['c1', [.6, .25, 1.9]], ['c2', [.115, .9, 1.7]], ['c3', [.76, .75, 1.3]]]) SKIN[k] = (c, o) => { if (o.g || o.m) return o; tone(c, o); c.setHSL(hs[0], hs[1], Math.min(.8, hsl.l * hs[2]), 'srgb'); return k === 'c2' ? {...o, m: 1} : o };
 export const rig = n => { if (cache[n]) return cache[n]; const [id, sk] = n.split('~'); Batch.tint = SKIN[sk] || null; try { return cache[n] = DEF[id]().done() } finally { Batch.tint = null } };
 
 // ---------- Animation ----------
