@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.2', t: 'Fairer Lohn, flüssiger', l: [
+    ['Splitter', 'Splitter sind wieder etwas wert: Ein Lauf bringt weniger, dafür lohnen sich Aufgaben, Truhen und Sterne. Deine gesparten Splitter bleiben'],
+    ['Splitter', 'Der erste Sieg in einem Turm zählt doppelt'],
+    ['Leistung', 'Die aufwendigsten Karten haben bis zu halb so viele Flächen, das hilft dem Handy'],
+  ]},
   {v: '2.1', t: 'Bestiarium', l: [
     ['Bestiarium', 'Neuer Knopf im Menü: alle 93 Gegner und Bosse in 3D, sortiert nach Türmen'],
     ['Bestiarium', 'Zu jedem Gegner steht, was er tut und wie du ihn schlägst. Bei Bossen steht jeder Angriff mit Tipp dabei'],
