@@ -2,14 +2,16 @@
 const {chromium}=require('playwright'),{PeerServer}=require('peer'),assert=require('assert');
 (async()=>{const srv=PeerServer({port:9123,path:'/',host:'127.0.0.1'}),b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-features=WebRtcHideLocalIpsWithMdns']}),errs=[];
 const open=async()=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
- await p.addInitScript(()=>window.PEER_OPTS={host:'127.0.0.1',port:9123,path:'/',secure:false,config:{iceServers:[]}});await p.goto('file://'+__dirname+'/web/index.html');await p.waitForTimeout(1500);return p};
+ await p.addInitScript(()=>{localStorage.getItem('runenturm')||localStorage.setItem('runenturm',JSON.stringify({ts:1,tc:1}))});await p.addInitScript(()=>window.PEER_OPTS={host:'127.0.0.1',port:9123,path:'/',secure:false,config:{iceServers:[]}});await p.goto('file://'+__dirname+'/web/index.html');await p.waitForTimeout(1500);return p};
 const A=await open(),B=await open(),wait=ms=>A.waitForTimeout(ms);
 await A.tap('[data-a=coop]');await A.fill('#nm','Anna');await A.tap('[data-a=host]');await wait(3000);const code=await A.textContent('#lcode');assert(/^\d{4}$/.test(code),'kein Code: '+await A.textContent('#cerr'));
-await B.tap('[data-a=coop]');await B.fill('#nm','Ben');await B.fill('#code',code);await B.tap('[data-a=join]');await wait(5000);
+await B.tap('[data-a=coop]');await B.fill('#nm','Ben');await B.fill('#code',code);await B.tap('[data-a=join]');await wait(8000);
 assert.equal(await A.locator('.sl b').count(),2);assert.equal(await B.locator('.sl b').count(),2);
+await A.evaluate(()=>{});await A.tap('#ltw');await A.locator('.tw button').nth(1).tap();await wait(1500);assert((await B.textContent('#ltw')).includes('Frostspitze'),'Gast sieht Turm nicht');
 await A.tap('[data-a=lgo]');await wait(9000);
 for(const p of[A,B])assert(await p.isVisible('#hud'),'kein Spiel');
 const t=async p=>(await p.textContent('#mates'))+' | '+(await p.textContent('#flo'));console.log('A:',await t(A),' B:',await t(B));
+for(const p of[A,B])assert((await p.textContent('#flo')).includes('Frostspitze'),'falscher Turm');
 assert((await A.textContent('#mates')).includes('Ben')&&(await B.textContent('#mates')).includes('Anna'));
 await B.screenshot({path:'shots/12_web_gast.png'});
 await B.close();await wait(26000);assert(!(await A.textContent('#mates')).includes('Ben'),'Ben noch da');

@@ -81,9 +81,9 @@ export class Rig {
 
 // gemeinsames Material: Eckfarben + Leuchten/Metall pro Ecke + Randlicht
 let noise;
-function noiseTex() { if (noise) return noise; const n = 128, d = new Uint8Array(n * n * 4), h = (x, y, s) => { x = ((x % s) + s) % s; y = ((y % s) + s) % s; const a = Math.sin(x * 127.1 + y * 311.7 + s) * 43758.5; return a - Math.floor(a) };
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, w = .5; for (const s of [8, 16, 32, 64]) { const u = x / n * s, t = y / n * s, i = Math.floor(u), j = Math.floor(t), f = u - i, g = t - j, F = f * f * (3 - 2 * f), H = g * g * (3 - 2 * g); a += w * ((h(i, j, s) * (1 - F) + h(i + 1, j, s) * F) * (1 - H) + (h(i, j + 1, s) * (1 - F) + h(i + 1, j + 1, s) * F) * H); w *= .55 } d.fill(Math.min(255, a * 235), (y * n + x) * 4, (y * n + x) * 4 + 4) }
-  noise = new T.DataTexture(d, n, n); noise.wrapS = noise.wrapT = T.RepeatWrapping; noise.magFilter = T.LinearFilter; noise.minFilter = T.LinearMipmapLinearFilter; noise.generateMipmaps = true; noise.needsUpdate = true; return noise }
+function noiseTex() { if (noise) return noise; const n = 512, d = new Uint8Array(n * n * 4), h = (x, y, s) => { x = ((x % s) + s) % s; y = ((y % s) + s) % s; const a = Math.sin(x * 127.1 + y * 311.7 + s) * 43758.5; return a - Math.floor(a) };
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, w = .5; for (const s of [8, 16, 32, 64, 128, 256]) { const u = x / n * s, t = y / n * s, i = Math.floor(u), j = Math.floor(t), f = u - i, g = t - j, F = f * f * (3 - 2 * f), H = g * g * (3 - 2 * g); a += w * ((h(i, j, s) * (1 - F) + h(i + 1, j, s) * F) * (1 - H) + (h(i, j + 1, s) * (1 - F) + h(i + 1, j + 1, s) * F) * H); w *= .55 } d.fill(Math.min(255, a * 235), (y * n + x) * 4, (y * n + x) * 4 + 4) }
+  noise = new T.DataTexture(d, n, n); noise.wrapS = noise.wrapT = T.RepeatWrapping; noise.magFilter = T.LinearFilter; noise.minFilter = T.LinearMipmapLinearFilter; noise.generateMipmaps = true; noise.anisotropy = 8; noise.needsUpdate = true; return noise }
 export const WET = {value: 0}, SNOW = {value: 0};
 export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, tintP = 0, world = false} = {}) {
   const M = new T.MeshStandardMaterial({vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}, uWet: WET, uSnow: SNOW};
@@ -99,6 +99,10 @@ export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, ti
         float grain=texture2D(uNoise,vWp.xz*1.9).r-.5,crk=1.-smoothstep(.004,.022,abs(texture2D(uNoise,vWp.xz*.23+.37).r-.47));
         float pud=smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r);
         diffuseColor.rgb*=1.+flo*(grain*.55-crk*.42);
+        vec2 wp=vec2(vWp.x+vWp.z,vWp.y);
+        float wall=(1.-flo)*(1.-step(.05,vFx.x));
+        float wg=texture2D(uNoise,wp*1.3).r-.5,wc=1.-smoothstep(.004,.02,abs(texture2D(uNoise,wp*.31+.61).r-.47));
+        diffuseColor.rgb*=1.+wall*(wg*.45-wc*.3);
         diffuseColor.rgb*=1.-flo*uWet*(.18+.22*pud);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.89,1.),flo*uSnow*smoothstep(.42,.62,texture2D(uNoise,vWp.xz*.29).r)*.75);
         #endif

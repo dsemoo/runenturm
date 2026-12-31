@@ -8,11 +8,12 @@ export const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.i
 export const WEATHER = {clear: ['Klar', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], rain: ['Regen', 420, 15, 2.5, .5, 1, 0x9fc4ff, 1, 0, 0, 0], storm: ['Gewitter', 650, 19, 6, .6, 1, 0xb8d0ff, 1, 0, 0, 1],
   snow: ['Schneefall', 320, 2.2, 1, .16, 0, 0xffffff, 0, .7, 0, 0], blizzard: ['Schneesturm', 650, 4, 9, .17, 0, 0xeaf6ff, 0, 1, 1, 0], fog: ['Nebel', 90, .3, .8, .4, 0, 0x8fa8b8, .35, 0, 1, 0],
   ash: ['Ascheregen', 300, 1.6, 1.4, .13, 0, 0x9a8a84, 0, 0, 0, 0], embers: ['Funkenflug', 220, -2.4, 1, .13, 0, 0xff8a2a, 0, 0, 0, 0]};
-const SKY = {crypt: ['rain', 'fog', 'storm', 'clear'], frost: ['snow', 'blizzard', 'snow', 'clear'], wood: ['rain', 'fog', 'storm', 'clear'], forge: ['ash', 'embers', 'ash', 'clear'], star: ['storm', 'clear', 'rain', 'snow']};
+const SKY = {crypt: ['rain', 'fog', 'storm', 'clear'], frost: ['snow', 'blizzard', 'snow', 'clear'], wood: ['rain', 'fog', 'rain', 'clear'], forge: ['ash', 'embers', 'ash', 'clear'], star: ['storm', 'storm', 'rain', 'storm']};
 const H = Math.PI / 2, M = {m: 1}, S = Math.sin, C = Math.cos;
 
 // Requisiten: b = Batch (schon verschoben), r = Zufall, th = Thema, gl = Lichtpunkte
 const PROPS = {
+  palm(b, r) { const h = 2.3 + r() * .7; b.add('y', 0x7a5a34, [0, h / 2, 0], [.06, 0, .08], [.42, h, .42]); for (let y = .4; y < h; y += .4) b.add('y', 0x5e4426, [0, y, 0], [.06, 0, .08], [.48, .09, .48]); for (let i = 0; i < 9; i++) { const a = i * .698, c = i % 2 ? 0x2f9a3c : 0x54c04a; b.add('K', c, [S(a) * .75, h + .05, C(a) * .75], [C(a) * 1.85, 0, -S(a) * 1.85], [.42, 1.6, .1]) } for (let i = 0; i < 3; i++) b.add('S', 0x8a5a22, [S(i * 2.1) * .2, h - .15, C(i * 2.1) * .2], [0, 0, 0], .16) },
   pillar(b, r, th, gl, h = 2.4) { b.add('b', th.wall, [0, .18, 0], [0, 0, 0], [1.35, .36, 1.35]).add('o', th.wall, [0, h / 2, 0], [0, 0, 0], [.95, h, .95]); for (let y = .75; y < h; y += .75) b.add('o', th.trim, [0, y, 0], [0, 0, 0], [1.02, .08, 1.02]); b.add('b', th.wall, [0, h + .05, 0], [.06, .3, .1], [1.25, .34, 1.25]) },
   broken(b, r, th) { PROPS.pillar(b, r, th, 0, 1.3 + r() * .6); for (let i = 0; i < 4; i++) b.add('I', th.wall, [S(i * 1.9) * .85, .14, C(i * 1.9) * .85], [i, i * 2, 0], .3 + r() * .25) },
   coffin(b, r, th) { b.add('b', 0x59666c, [0, .3, 0], [0, 0, 0], [1.1, .6, 2]).add('b', 0x6d7b80, [.1, .68, .05], [0, .12, .03], [1.15, .2, 2.05]).add('b', 0x8f9d9c, [.1, .8, -.55], [0, .12, 0], [.34, .1, .36]).add('b', 0x8f9d9c, [.1, .8, .15], [0, .12, 0], [.46, .1, .95]).add('B', 0x59ffb4, [.56, .34, .2], [0, 0, 0], [.02, .07, .9], {g: 1.4}).add('B', 0x59ffb4, [-.56, .34, .2], [0, 0, 0], [.02, .07, .9], {g: 1.4}) },
@@ -30,10 +31,10 @@ const PROPS = {
   sphere(b, r, th, gl) { b.add('y', 0x5a5490, [0, .45, 0], [0, 0, 0], [1.1, .9, 1.1]).add('I', 0xb79bff, [0, 1.75, 0], [0, 0, 0], .7, {g: 1.1}); for (let i = 0; i < 3; i++) b.add('R', 0xe8b64a, [0, 1.75, 0], [i * 1.05, i * .8, 0], [1.5 + i * .16, 1.5 + i * .16, 1.8], M); gl.push([0, 1.75, 0, 0xb79bff, 2.8]) },
   statue(b, r, th) { b.add('b', th.wall, [0, .25, 0], [0, 0, 0], [1.3, .5, 1.3]).add('Y', th.wall, [0, 1.3, 0], [Math.PI, 0, 0], [.9, 1.6, .7]).add('b', th.wall, [0, 2.05, 0], [0, 0, 0], [1.05, .4, .6]).add('S', th.wall, [0, 2.5, .05], [0, 0, 0], .52).add('q', th.trim, [0, 1.4, .5], [0, 0, 0], [.18, 1.7, .08], M).add('b', th.trim, [0, 2.05, .5], [0, 0, 0], [.6, .1, .12], M) },
 };
-const SET = {crypt: ['pillar', 'broken', 'coffin', 'grave', 'statue'], frost: ['totem', 'ice', 'brazier', 'ice', 'pillar'], wood: ['shroom', 'stump', 'crystal', 'shroom'], forge: ['obsid', 'anvil', 'skull', 'brazier', 'obsid'], star: ['obelisk', 'sphere', 'pillar', 'crystal']};
+const SET = {crypt: ['pillar', 'broken', 'coffin', 'grave', 'statue'], frost: ['totem', 'ice', 'brazier', 'ice', 'pillar'], wood: ['palm', 'palm', 'totem', 'stump', 'statue'], forge: ['obsid', 'anvil', 'skull', 'brazier', 'obsid'], star: ['obelisk', 'sphere', 'pillar', 'crystal']};
 
-export function buildArena(scene, floor, seed, menu) {
-  const r = rngOf(seed * 7919 + floor * 104729), bi = Math.floor((floor - 1) / 5) % BIOMES.length, th = BIOMES[bi], boss = floor % 5 === 0 && !menu, b = new Batch(), gl = [], pools = [];
+export function buildArena(scene, floor, seed, menu, tw = 0) {
+  const r = rngOf(seed * 7919 + floor * 104729), bi = tw % BIOMES.length, th = BIOMES[bi], boss = floor % 5 === 0 && !menu, b = new Batch(), gl = [], pools = [];
   // ---- Grundriss: immer konvexes Vieleck
   const kind = boss || menu ? 0 : r() * 5 | 0, n = kind === 0 ? 14 : kind === 1 ? 8 : kind === 2 ? 6 : 4, rx = menu ? 6.5 : boss ? 12 : 9.5 + r() * 2.6, rz = menu ? 6.5 : boss ? 10.5 : 8 + r() * 1.6, ang = n === 4 ? H / 2 : n === 8 ? Math.PI / 8 : 0, sk = n === 4 ? 1.32 : 1.08, tr = kind === 4 ? .82 : 1;
   const V = Array.from({length: n}, (_, i) => { const a = ang + i / n * 6.28318, x = S(a) * rx * sk, z = C(a) * rz * sk; return [x * (z < 0 ? tr : 1), z] });

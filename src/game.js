@@ -23,7 +23,7 @@ function giveModel(m) { m.g.removeFromParent(); (pool[m.name] ||= []).push(m) }
 
 // ---------- Lauf starten / beenden ----------
 export function start(o) { // {scene, hero, lvl, up, seed, net, host, name}
-  end(); const def = HEROES[o.hero]; Object.assign(g, {on: true, over: false, paused: false, T: 0, net: o.net || null, host: o.host !== false, seed: o.seed, fl: 0, wv: 0, ws: 1, gw: 0, ph: 'travel', pt: 0, ft: 0, evId: 0, evSeen: 0, foeId: 0, kills: 0, coins: 0, banked: 0, dealt: 0, combo: 0, comboT: 0, bossKills: 0, rerolls: o.up.roll || 0, up: o.up, scene: o.scene, picks: 0, picked: 0, lost: 0});
+  end(); const def = HEROES[o.hero]; Object.assign(g, {on: true, over: false, paused: false, T: 0, net: o.net || null, host: o.host !== false, seed: o.seed, tw: o.tw | 0, fl: 0, wv: 0, ws: 1, gw: 0, ph: 'travel', pt: 0, ft: 0, evId: 0, evSeen: 0, foeId: 0, kills: 0, coins: 0, banked: 0, dealt: 0, combo: 0, comboT: 0, bossKills: 0, rerolls: o.up.roll || 0, up: o.up, scene: o.scene, picks: 0, picked: 0, lost: 0});
   g.h = {def, i: o.hero, lvl: o.lvl, x: 0, z: 3, rot: Math.PI, vx: 0, vz: 0, perks: {}, m: takeModel(def.rig, g.scene), cd: 0, at: -1, atl: .4, n: 0, dg: 0, dgT: 0, inv: 0, ult: .25, spin: 0, blk: 0, down: false, rev: 0, revived: 0, ac: 0, uc: 0, dc: 0, orb: 0, met: 3, nov: 4, rav: 0, buffShot: 0, eq: o.up.start || 0};
   recalc(); g.h.hp = g.S.hp; for (let i = 0; i < (o.up.start || 0); i++) { const p = offer(1)[0]; if (p) addPerk(p.id, true) } if (g.host) nextFloor();
 }
@@ -39,27 +39,27 @@ export function addPerk(id, quiet) { const h = g.h, p = PERK[id]; h.perks[id] = 
 // ---------- Ablauf (Gastgeber) ----------
 export const alive = () => [...(g.h.down ? [] : [g.h]), ...[...g.mates.values()].filter(m => !m.down && !m.stale)];
 const nPl = () => 1 + [...g.mates.values()].filter(m => !m.stale).length;
-const hpS = () => 1.17 ** (g.fl - 1) * (1 + .06 * (g.fl - 1)) * (1 + .7 * (nPl() - 1)), dmS = () => 1.25 + .15 * (g.fl - 1) + .007 * (g.fl - 1) ** 2;
+const hpS = () => 1.4 ** g.tw * 1.17 ** (g.fl - 1) * (1 + .06 * (g.fl - 1)) * (1 + .7 * (nPl() - 1)), dmS = () => (1.25 + .15 * (g.fl - 1) + .007 * (g.fl - 1) ** 2) * (1 + .2 * g.tw);
 function setPh(p) { g.ph = p; g.pt = 0; g.ui?.phase(p) }
 function nextFloor() { g.fl++; g.wv = 0; g.ws = g.fl % 5 === 0 ? 1 : g.fl < 3 ? 2 : 3; enterFloor(); nextWave() }
 export function enterFloor() {
   g.arena?.dispose(); for (const e of g.foes) giveModel(e.m); g.foes.length = 0; for (const e of g.dying) giveModel(e.m); g.dying.length = 0; for (const k of ['shots', 'esh', 'zones', 'pools', 'loot', 'falls', 'late']) g[k].length = 0; for (const t of g.turrets) giveModel(t.m); g.turrets.length = 0; if (g.chest) giveModel(g.chest.m); g.chest = null; FX.clear();
-  g.arena = buildArena(g.scene, g.fl, g.seed); g.ft = 0; const h = g.h, a = g.net ? (g.slot || 0) * 2.09 : 0; h.x = g.net ? Math.sin(a) * 1.3 : 0; h.z = 3.2 + (g.net ? Math.cos(a) * 1.3 : 0); h.vx = h.vz = 0; if (h.down) revive(.5); if ((g.fl - 1) % 5 === 0) h.revived = 0; g.cam.x = h.x; g.cam.z = h.z; for (const m of g.mates.values()) m.ring = matRing(m);
+  g.arena = buildArena(g.scene, g.fl, g.seed, false, g.tw); g.ft = 0; const h = g.h, a = g.net ? (g.slot || 0) * 2.09 : 0; h.x = g.net ? Math.sin(a) * 1.3 : 0; h.z = 3.2 + (g.net ? Math.cos(a) * 1.3 : 0); h.vx = h.vz = 0; if (h.down) revive(.5); if ((g.fl - 1) % 5 === 0) h.revived = 0; g.cam.x = h.x; g.cam.z = h.z; for (const m of g.mates.values()) m.ring = matRing(m);
   music(g.arena.th, g.arena.boss ? 2 : 1); g.ui?.floor(); FX.decal({m: 5, x: h.x, z: h.z, r: 2.4, c: HEROES[h.i].col, life: 1.4, add: 1}); FX.burst(h.x, .4, h.z, HEROES[h.i].col, 24, 4, .5, .8, {g: -5});
 }
 function nextWave() { g.wv++; g.gw++; g.spawnT = g.wv === 1 ? 1.5 : .5; g.bossAdd = 0; const b = g.arena.boss; g.bud = b ? 0 : (5 + g.fl * 1.1 + g.wv * 1.8) * (1 + .4 * (nPl() - 1)); g.bossLeft = b ? 1 : 0; setPh('fight') }
 const capF = () => g.net ? MAXFOES - 4 : Math.min(20, 9 + g.fl * .9);
-function addFoe(type, x, z, o = {}) { if (g.foes.length >= MAXFOES) return; g.foeId = g.foeId % 4095 + 1; const d = FOES[type], cyc = Math.floor((g.fl - 1) / 25), hp = d.hp * hpS() * (d.boss ? 1.55 * (1 + cyc * .5) : 1) * (o.elite ? 3.2 : 1); const e = mkFoe({id: g.foeId, type, x, z, hp, max: hp, elite: o.elite, dmg: d.dmg * dmS() * (o.elite ? 1.35 : 1) * (d.boss ? 1.12 : 1), t: .6 + R() * .7, rage: 0}); if (d.boss) { e.t = 2.2; e.q = []; g.ui?.boss(e); emit(8, x, z, 0, 0, 0, 0, 0, 0) } emit(7, x, z, d.r * (o.elite ? 3 : 2.2), .5, 0, 0, 0, 0); return e }
+function addFoe(type, x, z, o = {}) { if (g.foes.length >= MAXFOES) return; g.foeId = g.foeId % 4095 + 1; const d = FOES[type], hp = d.hp * hpS() * (d.boss ? 1.55 : 1) * (o.elite ? 3.2 : 1); const e = mkFoe({id: g.foeId, type, x, z, hp, max: hp, elite: o.elite, dmg: d.dmg * dmS() * (o.elite ? 1.35 : 1) * (d.boss ? 1.12 : 1), t: .6 + R() * .7, rage: 0}); if (d.boss) { e.t = 2.2; e.q = []; g.ui?.boss(e); emit(8, x, z, 0, 0, 0, 0, 0, 0) } emit(7, x, z, d.r * (o.elite ? 3 : 2.2), .5, 0, 0, 0, 0); return e }
 function mkFoe(e) { const d = FOES[e.type]; Object.assign(e, {d, r: d.r * (e.elite ? 1.3 : 1), rot: e.rot || 0, kx: 0, kz: 0, slowT: 0, iceT: 0, burnT: 0, burnD: 0, ac: e.ac || 0, at: -1, atl: .5, born: 0, fl: 0, spd: 0, m: takeModel(d.id, g.scene), y: 0, sc: (d.sc || 1) * (e.elite ? 1.32 : 1)}); g.foes.push(e); return e }
 function spawner(dt) {
   g.spawnT -= dt; if (g.spawnT > 0) return; const b = g.arena.th, A = g.arena;
-  if (g.bossLeft) { g.bossLeft = 0; addFoe(F[b.boss], 0, -4); return }
+  if (g.bossLeft) { g.bossLeft = 0; addFoe(F[b.bosses[g.fl / 5 - 1]], 0, -4); return }
   if (g.bud > 0 && g.foes.length < capF()) { const n = 2 + (R() * 3 | 0); let [x, z] = A.spot(1), k = 0; while (k++ < 12 && alive().some(h => hyp(h.x - x, h.z - z) < 4.5)) [x, z] = A.spot(1); const lim = Math.min(b.mob.length, 1 + Math.ceil(((g.fl - 1) % 5 + 1) * .75) + (g.fl > 5 ? 1 : 0)), t = F[b.mob[R() * lim | 0]];
     const el = g.fl > 2 && R() < .07 + g.fl * .003 && g.bud > 5; for (let i = 0; i < (el ? 1 : n) && g.bud > 0 && g.foes.length < capF(); i++) { const o = {x: x + (R() - .5) * 2.4, z: z + (R() - .5) * 2.4}; A.clamp(o, .7); g.bud -= FOES[t].val * (el ? 3 : 1); addFoe(t, o.x, o.z, {elite: el}) } g.spawnT = g.foes.length < 4 ? .7 : 1.9 }
 }
 function hostFlow(dt) {
   if (g.ph === 'fight') { spawner(dt); if (!g.foes.length && g.bud <= 0 && !g.bossLeft && g.pt > 1) { setPh('clear'); waveClear() } }
-  else if (g.ph === 'clear') { if (g.pt > (g.wv >= g.ws ? 2.6 : 1.3)) setPh('pick') }
+  else if (g.ph === 'clear') { if (g.pt > (g.wv >= g.ws ? 2.6 : 1.3)) setPh(g.fl >= 15 && g.wv >= g.ws ? 'over' : 'pick') }
   else if (g.ph === 'pick') { const ok = g.picked >= g.gw && [...g.mates.values()].every(m => m.stale || m.pk >= g.gw); g.tl = Math.max(0, 25 - g.pt); if (g.net && g.tl <= 0 && g.picked < g.gw) g.ui.autoPick(); if (ok || (g.net && g.pt > 27)) { if (g.wv < g.ws) nextWave(); else setPh('travel') } }
   else if (g.ph === 'travel') { if (g.pt > .9) nextFloor() }
   if (g.ph !== 'over' && !alive().length && g.h.down) { g.wipe = (g.wipe || 0) + dt; if (g.wipe > (g.net ? 1.2 : .9)) setPh('over') } else g.wipe = 0;
@@ -68,7 +68,7 @@ function waveClear() { // bei allen
   const h = g.h, last = g.wv >= g.ws; g.zones.length = 0; g.esh.length = 0; g.pools.length = 0; for (const e of [...FX.decals]) if (e.m <= 2) FX.drop(e); for (const l of g.loot) l.mag = 1; if (h.down) revive(.4); else heal(g.S.hp * (last ? .1 : .04)); sfx('clear');
   if (last) { const m = takeModel('chest', g.scene); g.chest = {m, t: 0}; m.g.position.set(0, 9, 0); m.B.lid.rotation.x = 0; g.ui?.banner(g.arena.boss ? 'Boss bezwungen' : 'Stockwerk geschafft', `Ebene ${g.fl}`) } g.ui?.bank() }
 function chestTick(dt) { const c = g.chest; if (!c) return; c.t += dt; const m = c.m; if (c.t < .45) { m.g.position.y = 9 * (1 - (c.t / .45) ** 2); return } if (!c.l) { c.l = 1; m.g.position.y = 0; sfx('slam'); FX.shake(.5); FX.puff(0, .2, 0, 0xb0a890, 10, 4, 1.3); FX.decal({m: 3, x: 0, z: 0, r: 4, c: 0xffd27a, life: .4, add: 1}) }
-  if (c.t > .75 && !c.o) { c.o = 1; sfx('chest'); FX.burst(0, .8, 0, 0xffd27a, 50, 6, .7, 1.1); FX.flash(0, 2, 0, 0xffd27a, 90); FX.decal({m: 5, x: 0, z: 0, r: 2.6, c: 0xffd27a, life: 1.8, add: 1}); const n = g.arena.boss ? 26 : 10; for (let i = 0; i < n; i++) loot(0, 0, 'gem', Math.ceil((1 + g.fl * .12) * (g.arena.boss ? 1.6 : 1)), 7); loot(0, 0, 'heart', .2, 4) } if (c.o) { m.B.lid.rotation.x += (-1.9 - m.B.lid.rotation.x) * Math.min(1, dt * 12); for (let i = 0; i < 2; i++) FX.spark((R() - .5) * .8, .6, (R() - .5) * .5, 0xffd27a, .5, .8, 5) } if (c.t > .5 && c.t < .62) m.g.scale.set(1.15, .8, 1.15); else m.g.scale.lerp(new T.Vector3(1.1, 1.1, 1.1), .25) }
+  if (c.t > .75 && !c.o) { c.o = 1; sfx('chest'); FX.burst(0, .8, 0, 0xffd27a, 50, 6, .7, 1.1); FX.flash(0, 2, 0, 0xffd27a, 90); FX.decal({m: 5, x: 0, z: 0, r: 2.6, c: 0xffd27a, life: 1.8, add: 1}); const n = g.arena.boss ? 26 : 10; for (let i = 0; i < n; i++) loot(0, 0, 'gem', Math.ceil((1 + (g.fl + g.tw * 5) * .12) * (g.arena.boss ? 1.6 : 1)), 7); loot(0, 0, 'heart', .2, 4) } if (c.o) { m.B.lid.rotation.x += (-1.9 - m.B.lid.rotation.x) * Math.min(1, dt * 12); for (let i = 0; i < 2; i++) FX.spark((R() - .5) * .8, .6, (R() - .5) * .5, 0xffd27a, .5, .8, 5) } if (c.t > .5 && c.t < .62) m.g.scale.set(1.15, .8, 1.15); else m.g.scale.lerp(new T.Vector3(1.1, 1.1, 1.1), .25) }
 
 // ---------- Angriffe der Gegner ----------
 // Ereignis: [nr, art, zeit, x, z, a, verzögerung, richtung, d, schaden, stil]
@@ -93,7 +93,7 @@ function detonate(q) {
 export function hurt(d, x, z) {
   const h = g.h, S = g.S; if (h.down || h.inv > 0 || h.dgT > 0 || !g.on || g.ph === 'over') return;
   if (h.def.id === 'shield' && h.blk <= 0) { h.blk = 9; h.inv = .4; FX.num(h.x, 2.2, h.z, 'Geblockt', '#8fd0ff', 17); FX.burst(h.x, 1, h.z, 0x8fd0ff, 14, 5, .5, .35); FX.decal({m: 3, x: h.x, z: h.z, r: 1.8, c: 0x8fd0ff, life: .3, add: 1}); sfx('block'); return }
-  d = Math.max(1, d * (1 - Math.min(.6, S.dr)) * (h.spin > 0 ? .1 : 1)); h.hp -= d; h.inv = .35; h.fl = .12; g.combo = 0; FX.num(h.x, 2.1, h.z, Math.round(d), '#ff5a4a', 20); FX.shake(cl(d / S.hp * 2.2, .2, .7)); FX.stop(.045); FX.burst(h.x, 1, h.z, 0xff4030, 10, 4, .45, .4); sfx('hurt'); g.ui?.hurt();
+  d = Math.max(1, d * (1 - Math.min(.6, S.dr)) * (h.spin > 0 ? .25 : 1)); h.hp -= d; h.inv = .35; h.fl = .12; g.combo = 0; FX.num(h.x, 2.1, h.z, Math.round(d), '#ff5a4a', 20); FX.shake(cl(d / S.hp * 2.2, .2, .7)); FX.stop(.045); FX.burst(h.x, 1, h.z, 0xff4030, 10, 4, .45, .4); sfx('hurt'); g.ui?.hurt();
   if (h.perks.thorn) { area(h.x, h.z, 2.8 * S.area, S.dmg * 2 * h.perks.thorn, {kn: 5}); FX.decal({m: 3, x: h.x, z: h.z, r: 3 * S.area, c: 0x9aff6a, life: .32, add: 1}); FX.burst(h.x, .6, h.z, 0x9aff6a, 16, 8, .45, .35) }
   if (h.hp <= 0) { h.hp = 0; if (h.perks.phoenix && !h.phx) { h.phx = 1; revive(1); FX.boom(h.x, h.z, 4, 0xffa030); area(h.x, h.z, 4.5, S.dmg * 6, {kn: 8}); FX.num(h.x, 2.6, h.z, 'Phönix!', '#ffb43a', 26, {l: 1.4}); return } if (h.def.id === 'knight' && !h.revived) { h.revived = 1; revive(.5); FX.num(h.x, 2.6, h.z, 'Eidbruch!', '#4fe0ff', 24, {l: 1.4}); area(h.x, h.z, 3.5, S.dmg * 3, {kn: 8}); return }
     h.down = true; h.rev = 0; h.at = -1; h.spin = 0; FX.debris(h.x, 1, h.z, 0x8a8a9a, 8, 4); FX.stop(.16); FX.shake(.8); sfx('over') } }
@@ -187,7 +187,7 @@ function hzTick(dt) { for (const z of g.arena.hz) if (z.mesh) { const p = (g.ft 
 function kill(e, i) { // bei allen: Wirkung, Beute, Buffs
   g.foes.splice(i, 1); e.gone = 1; const q = g.dmgOut.get(e.id), mine = q && g.T - q.t < 1.2, h = g.h, S = g.S, pk = h.perks; g.dmgOut.delete(e.id); g.kills++; g.combo++; g.comboT = 3.5; if (g.combo % 10 === 0) g.ui?.combo(g.combo);
   FX.debris(e.x, .8, e.z, e.d.c, e.d.boss ? 40 : e.elite ? 16 : 8, e.d.boss ? 9 : 5); FX.burst(e.x, .9, e.z, e.d.boss ? e.d.c : 0xffd0a0, e.d.boss ? 60 : 10, e.d.boss ? 11 : 5, .6, .5); FX.puff(e.x, .4, e.z, 0x3a3444, 5, 2, 1); FX.decal({m: 3, x: e.x, z: e.z, r: 1.4 * e.sc, c: 0xffe0b0, life: .25, add: 1}); sfx('die'); e.dt = e.d.boss ? 1.6 : .4; g.dying.push(e);
-  const n = e.d.boss ? 18 : e.elite ? 7 : R() < .55 ? 1 + (e.d.val > 2 ? 1 : 0) : 0; for (let k = 0; k < n; k++) loot(e.x, e.z, 'gem', Math.ceil(1 + g.fl * .1), e.d.boss ? 7 : 3.5); if (R() < (e.elite ? .6 : .045)) loot(e.x, e.z, 'heart', .14, 3);
+  const n = e.d.boss ? 18 : e.elite ? 7 : R() < .55 ? 1 + (e.d.val > 2 ? 1 : 0) : 0; for (let k = 0; k < n; k++) loot(e.x, e.z, 'gem', Math.ceil(1 + (g.fl + g.tw * 5) * .1), e.d.boss ? 7 : 3.5); if (R() < (e.elite ? .6 : .045)) loot(e.x, e.z, 'heart', .14, 3);
   if (e.d.boss) { g.bossKills++; FX.shake(1.1); FX.stop(.35); sfx('roar'); sfx('boom'); g.slow = 1.1; g.ui?.boss(null); if (g.host) for (const o of g.foes) o.hp = 0 }
   if (mine) { if (!(h.spin > 0)) h.ult = Math.min(1, h.ult + .02 * S.ult); if (pk.shard) for (let k = 0; k < 2 + 2 * pk.shard; k++) g.shots.push({n: 'orb', x: e.x, z: e.z, a: k / (2 + 2 * pk.shard) * PI2 + R(), v: 15, r: .3, t: .5, dmg: S.dmg * .6, c: 0xffe0a0, s: [.12, .12, .5]}); if (pk.soul && e.burnT > 0) { FX.boom(e.x, e.z, 2.6 * S.area, 0xff6a1c); area(e.x, e.z, 2.6 * S.area, S.dmg * 3, {np: 1, burn: 1}); sfx('boom') } } }
 function foeDraw(e, dt) {
@@ -253,7 +253,7 @@ const BOSS = {
 const aim = (b, p) => Math.atan2(p.x - b.x, p.z - b.z), sum = (id, x, z) => { if (g.foes.length < 9 + nPl() * 2) { const o = {x, z}; g.arena.clamp(o, .6); addFoe(F[id], o.x, o.z) } };
 function leap(b, P, q, r, fx) { b.air = 1; q.at(.55, () => { const p = P(), o = {x: p.x, z: p.z}; g.arena.clamp(o, b.r); emit(1, o.x, o.z, r, .95, 0, 0, b.dmg * 1.2, fx); q.at(.35, () => { b.x = o.x; b.z = o.z }); q.at(.72, () => { b.air = 0; b.sw(.8) }) }) }
 function bossAI(e, dt, P, bd, an, go, face) {
-  e.sw ||= t => { e.ac++; e.at = 0; e.atl = t }; if (!e.rage && e.hp < e.max * (g.fl > 25 ? .85 : .5) && !e.air) { e.rage = 1; e.q.length = 0; e.t = 1.6; emit(8, e.x, e.z, 0, 0, 0, 0, 0, 0); e.sw(1.4) }
+  e.sw ||= t => { e.ac++; e.at = 0; e.atl = t }; if (!e.rage && e.hp < e.max * (g.fl === 15 || g.tw > 2 ? .8 : .5) && !e.air) { e.rage = 1; e.q.length = 0; e.t = 1.6; emit(8, e.x, e.z, 0, 0, 0, 0, 0, 0); e.sw(1.4) }
   for (const k of [...e.q]) if ((k.t -= dt) <= 0) { e.q.splice(e.q.indexOf(k), 1); k.f() }
   if (e.spinA > 0) { const s = Math.min(e.spinA, dt * 14); e.spinA -= s; e.rot += s } if (e.busy > 0) { e.busy -= dt; return }
   if (e.t > 0) { if (bd > e.r + 1.6) go(an, e.d.spd * (e.rage ? 1.3 : 1)); else face(5); return }
@@ -272,7 +272,7 @@ function netTick(dt) {
   if (!g.host) { if (!hp || hp.age > 4000) { g.lost += dt; g.ui?.lost(g.lost); if (g.lost > 10) { g.lost = 0; g.hostGone = 1; setPh('over') } } else { if (g.lost) { g.lost = 0; g.ui?.lost(0) } guestSync(Net.hostState(hp.s)) } }
   sendT -= dt; if (sendT <= 0) { sendT = .05; for (const id of g.dmgOut.keys()) if (!g.foes.some(e => e.id === id)) g.dmgOut.delete(id); while (g.ev.length && (g.T * 100 - g.ev[0][2] > 130 || g.ev.length > 40)) g.ev.shift();
     const o = {c: g.host ? 'h' : 'g', n: g.name, h: h.i, lv: h.lvl, rn: g.rn, pk: g.picked, p: [r2(h.x), r2(h.z), r2(((h.rot % PI2) + PI2) % PI2), Math.round(h.hp), S.hp, h.down ? 1 : 0, h.ac, h.uc, h.dc]};
-    if (g.host) Object.assign(o, {ph: g.ph, sd: g.seed, fl: g.fl, wv: g.wv, ws: g.ws, gw: g.gw, ft: r2(g.ft), T: r2(g.T), tl: Math.ceil(g.tl || 0), pl: g.pl, E: encFoes(g.foes), V: g.ev.slice()}); else o.D = encDmg(g.dmgOut); n.send(o) } }
+    if (g.host) Object.assign(o, {ph: g.ph, sd: g.seed, tw: g.tw, fl: g.fl, wv: g.wv, ws: g.ws, gw: g.gw, ft: r2(g.ft), T: r2(g.T), tl: Math.ceil(g.tl || 0), pl: g.pl, E: encFoes(g.foes), V: g.ev.slice()}); else o.D = encDmg(g.dmgOut); n.send(o) } }
 function guestSync(s) { // Stand des Gastgebers übernehmen
   if (s.rn !== g.rn) return; if (s.fl !== g.fl || !g.arena) { g.fl = s.fl; g.wv = s.wv; g.ws = s.ws; g.gw = s.gw; enterFloor(); if (g.evSeen === 0) g.evSeen = s.V.length ? s.V[0][0] - 1 : 0; setPh(s.ph === 'travel' ? 'fight' : s.ph) } const nw = s.gw !== g.gw; g.wv = s.wv; g.ws = s.ws; g.gw = s.gw; g.tl = s.tl; g.T += cl(s.T - g.T, -1, 1) * .1; if (Math.abs(s.T - g.T) > 1) g.T = s.T; if (Math.abs(s.ft - g.ft) > .3) g.ft = s.ft;
   if (s.E) { const ids = new Set(); for (const q of s.E) { ids.add(q.id); let e = g.foes.find(x => x.id === q.id); if (e && e.type !== q.type) { giveModel(e.m); g.foes.splice(g.foes.indexOf(e), 1); e = null } if (!e) { e = mkFoe({id: q.id, type: q.type, x: q.x, z: q.z, rot: q.rot, elite: q.fl & 1, ac: q.ac, hp: q.hp * 1000, max: 1000}); if (e.d.boss) g.ui?.boss(e) } if (q.hp * 1000 < e.hp - 2) e.fl = Math.max(e.fl, .07); e.hp = q.hp * 1000; e.tx = q.x; e.tz = q.z; e.tr = q.rot; e.slowT = q.fl & 2 ? .5 : 0; e.iceT = q.fl & 4 ? .3 : 0; e.air = q.fl & 8 ? 1 : 0; e.rage = q.fl & 16 ? 1 : 0; if (q.ac !== (e.ac & 63)) { e.ac = q.ac; e.at = 0; e.atl = e.d.boss ? 1.3 : e.d.wind * 1.3 } }

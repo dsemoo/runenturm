@@ -39,5 +39,5 @@ export class Net {
       out.push({id: p.peer, host: s.c === 'h', age: Math.max(0, Date.now() - num(p.updatedAt, 0, 1e15, 0)), name: cleanName(s.n), hero: cleanHero(s.h), lv: num(s.lv, 1, 999) | 0, p: okHero(s.p) ? s.p : null, pk: num(s.pk, 0, 1e6), D: s.D, rn: num(s.rn, 0, 1e9), s}) }
     return out;
   }
-  static hostState(s) { return {ph: ['lobby', 'fight', 'clear', 'pick', 'travel', 'over'].includes(s.ph) ? s.ph : 'lobby', rn: num(s.rn, 0, 1e9), sd: num(s.sd, 0, 1e9), fl: num(s.fl, 1, 9999) | 0, wv: num(s.wv, 1, 99) | 0, ws: num(s.ws, 1, 99) | 0, gw: num(s.gw, 0, 1e6), ft: num(s.ft, 0, 1e6), T: num(s.T, 0, 1e7), tl: num(s.tl, 0, 60), pl: Array.isArray(s.pl) ? s.pl.filter(x => typeof x === 'string').slice(0, 3) : [], E: decFoes(s.E), V: Array.isArray(s.V) ? s.V.slice(0, 60).filter(okEv) : []} }
+  static hostState(s) { return {ph: ['lobby', 'fight', 'clear', 'pick', 'travel', 'over'].includes(s.ph) ? s.ph : 'lobby', rn: num(s.rn, 0, 1e9), sd: num(s.sd, 0, 1e9), tw: num(s.tw, 0, 4) | 0, fl: num(s.fl, 1, 9999) | 0, wv: num(s.wv, 1, 99) | 0, ws: num(s.ws, 1, 99) | 0, gw: num(s.gw, 0, 1e6), ft: num(s.ft, 0, 1e6), T: num(s.T, 0, 1e7), tl: num(s.tl, 0, 60), pl: Array.isArray(s.pl) ? s.pl.filter(x => typeof x === 'string').slice(0, 3) : [], E: decFoes(s.E), V: Array.isArray(s.V) ? s.V.slice(0, 60).filter(okEv) : []} }
 }
