@@ -1,12 +1,12 @@
 // Oberfläche: Menüs, HUD, Buff-Karten. Fremde Texte nur über textContent.
-import {HEROES, PERKS, PERK, RAR, META, metaCost, BIOMES, FOES} from './data.js';
+import {HEROES, PERKS, PERK, RAR, META, metaCost, BIOMES, FOES, PATH, SKINS} from './data.js';
 import {g, addPerk, offer, near} from './game.js';
 import {FX} from './fx.js';
 import {sfx} from './audio.js';
 export const $ = id => document.getElementById(id);
 export const svg = (p, c = '') => `<svg class="${c}" viewBox="0 0 24 24"><path d="${p}"/></svg>`;
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e };
-export const level = xp => Math.floor((xp / 70) ** .62) + 1, xpAt = l => Math.ceil(70 * (l - 1) ** (1 / .62));
+export const level = xp => Math.min(50, Math.floor((xp / 250) ** (1 / 1.5) + 1e-9) + 1), xpAt = l => Math.ceil(250 * (l - 1) ** 1.5);
 const STAR = 'M12 3l2.5 6 6.5.5-5 4.3 1.6 6.4L12 16.7 6.4 20.2 8 13.8 3 9.5 9.5 9z';
 const ULTIC = {brokk: STAR, nia: STAR, tilda: STAR, oskar: STAR, rurik: STAR, kaz: STAR, yuki: STAR, grimm: STAR, freya: STAR, zara: STAR, gnome: 'M5 20l3-6M19 20l-3-6M12 20v-5M7 14h10V9a5 5 0 0 0-10 0zM12 9V4M17 10h5', shield: 'M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 3l4-2M21 12l2 4M12 12h.1', mage: 'M14 14a4 4 0 1 1-.1 0M16 12l6-9M12 13l5-10M18 16l4-6M4 6l3 3M3 14h3', knight: 'M12 2v13M8 12h8M12 15v5M4 6v8M2 12h4M20 6v8M18 12h4', archer: 'M2 9c4 0 5 3 8 3s4-3 8-3c-1 5-4 7-8 7s-7-2-8-7zM14 5c2 0 3 2 4 2s2-2 4-2M9 19l1 3'};
 const WAVE = 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11', MUTE = 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6';
@@ -54,10 +54,18 @@ function arrow(c, x, y, col) { const W = FX.W, H = FX.H; if (x > 0 && x < W && y
 // ---------- Menüs ----------
 export function menu(S, act) {
   const i = S.sel, h = HEROES[i], lv = level(S.xp[h.id] || 0), own = S.own.includes(h.id), a = xpAt(lv), b = xpAt(lv + 1), n = $('info'); $('mcoin').textContent = Math.floor(S.coins); $('best').textContent = `Fünf Türme · ${Math.min(S.tc, 5)} bezwungen · ${BIOMES[S.tw].n}`; n.style.setProperty('--c', h.col);
-  n.innerHTML = `<h2>${h.name}</h2><small>${h.cls} · Stufe ${lv}</small><div class="xp"><i style="width:${Math.min(100, ((S.xp[h.id] || 0) - a) / (b - a) * 100)}%"></i></div><dl><dt>${h.wep[0]}</dt><dd>${h.wep[1]}</dd><dt>${h.ult[0]}</dt><dd>${h.ult[1]}</dd><dt>${h.pas[0]}</dt><dd>${h.pas[1]}</dd></dl>`;
-  $('hs').replaceChildren(...HEROES.map((q, k) => { const e = el('button', (k === i ? 'sel ' : '') + (S.own.includes(q.id) ? '' : 'lk')); e.style.setProperty('--c', q.col); const im = el('img'); im.src = PORT[k]; im.alt = q.name; e.append(im); if (!S.own.includes(q.id)) e.append(el('span', '', q.price)); e.onclick = () => act('sel', k); return e }));
+  n.innerHTML = `<h2>${h.name}</h2><small>${h.cls} · Stufe ${lv}</small> <button class="bt" id="tpath">Pfad &amp; Skins ›</button><div class="xp"><i style="width:${Math.min(100, ((S.xp[h.id] || 0) - a) / (b - a) * 100)}%"></i></div><dl><dt>${h.wep[0]}</dt><dd>${h.wep[1]}</dd><dt>${h.ult[0]}</dt><dd>${h.ult[1]}</dd><dt>${h.pas[0]}</dt><dd>${h.pas[1]}</dd></dl>`;
+  $('tpath').onclick = () => act('path');
+  $('hs').replaceChildren(...HEROES.map((q, k) => { const e = el('button', (k === i ? 'sel ' : '') + (S.own.includes(q.id) ? '' : 'lk')); e.style.setProperty('--c', q.col); const im = el('img'); im.src = PORT[k]; im.alt = q.name; e.append(im); if (!S.own.includes(q.id)) e.append(el('span', '', q.price)); e.onclick = () => act(k === S.sel ? 'path' : 'sel', k); return e }));
   const p = document.querySelector('[data-a=play]'); p.textContent = own ? 'Turm wählen' : `Freischalten: ${h.price}`; p.disabled = !own && S.coins < h.price; document.querySelector('[data-a=coop]').disabled = !own }
 export function forge(S, buy) { $('fcoin').textContent = Math.floor(S.coins); $('ups').replaceChildren(...META.map(m => { const l = S.up[m.id] || 0, c = metaCost(m, l), full = l >= m.max, e = el('button', 'up' + (full || S.coins < c ? ' no' : '')); e.innerHTML = svg(PERK[m.ic].ic, 'g'); e.append(el('b', '', `${m.n} ${l}/${m.max}`), el('span', 'c', full ? 'Voll' : c), el('small', '', full ? m.d(l) : `${l ? m.d(l) + ' → ' : ''}${m.d(l + 1)}`)); e.onclick = () => buy(m); return e })) }
+export function path(S, act) {
+  const h = HEROES[S.sel], xp = S.xp[h.id] || 0, lv = level(xp), sk = S.sk[h.id];
+  $('pt').textContent = h.name; $('pl').textContent = lv >= 50 ? 'Stufe 50 · Maximum' : `Stufe ${lv} · noch ${Math.ceil(xpAt(lv + 1) - xp)} XP bis ${lv + 1}`;
+  $('skins').replaceChildren(...SKINS.map(([n, need], i) => { const b = el('button', 'bt' + (i === sk ? ' p' : ''), lv >= need ? n : `${n} · ab Stufe ${need}`); b.disabled = lv < need; b.onclick = () => act('skin', i); return b }));
+  const list = [[1, h.wep[0], h.wep[1]], ...PATH.map(([l, n, d]) => l === 30 ? [l, 'Neu: ' + h.x30[0], h.x30[1] + ' (alle 9 s)'] : [l, n, d])];
+  $('nodes').replaceChildren(...list.map(([l, n, d]) => { const e = el('div', 'nd' + (lv >= l ? ' on' : '')); e.style.setProperty('--c', h.col); e.append(el('i', '', l), el('b', '', n), el('small', '', d), el('small', '', lv >= l ? '✓ frei' : `${Math.ceil(xpAt(l) - xp)} XP fehlen`)); return e }));
+  const next = [...$('nodes').children].find(e => !e.classList.contains('on')); $('nodes').scrollLeft = next ? Math.max(0, next.offsetLeft - 200) : 0 }
 // Turm-Bild je Thema: Schmuck über dem gleichen Turm
 const DECO = {crypt: '<circle cx="78" cy="22" r="11" fill="#cfe8e0"/><path d="M8 118v-16h8v16zM84 118v-12h9v12z" fill="#6f8a80"/><path d="M38 34c-2 14 4 20 0 34M62 60c3 12-3 18 1 30" stroke="#3f9a5a" stroke-width="3" fill="none"/>',
   frost: '<path d="M30 30l5 16 4-16 5 22 5-22 5 14 4-14 5 19 4-19z" fill="#e8f8ff"/><path d="M6 118l10-38 8 38zM78 118l9-30 9 30z" fill="#9fe4ff"/><g fill="#fff"><circle cx="14" cy="24" r="2"/><circle cx="82" cy="44" r="2.5"/><circle cx="20" cy="60" r="1.5"/><circle cx="88" cy="14" r="1.5"/></g>',

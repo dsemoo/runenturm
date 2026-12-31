@@ -48,3 +48,11 @@ input{font:800 16px Alegreya,sans-serif;background:#0d0b14;color:var(--txt);bord
 
 /* wenig Höhe (Browserleisten auf dem iPhone): Waffentexte ausblenden statt überlappen */
 @media(orientation:landscape) and (max-height:370px){#info dl{display:none}}
+
+#info #tpath{min-height:30px;padding:0 10px;margin-left:8px;font-size:13px}
+#skins{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#nodes{flex:1;min-height:0;display:flex;gap:10px;overflow-x:auto;touch-action:pan-x;position:relative;align-items:stretch;max-height:230px}
+.nd{flex:0 0 150px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:#1b1826;clip-path:var(--cut);padding:8px;filter:saturate(.3) brightness(.75)}
+.nd.on{filter:none;background:linear-gradient(color-mix(in srgb,var(--c) 32%,#1b1826),#1b1826)}
+.nd i{font:900 20px Alegreya,serif;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#14101c;flex:none}
+.nd small{font-size:12px;line-height:1.25;color:#ddd5e8}

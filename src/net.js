@@ -14,8 +14,8 @@ export function decFoes(s) { if (typeof s !== 'string' || s.length % 12 || s.len
 export const encDmg = m => [...m].map(([id, d]) => [id, Math.round(d.d), d.s, d.f].map(x => x.toString(36)).join('.')).join(',');
 export function decDmg(s) { const m = new Map(); if (typeof s !== 'string' || s.length > 1200) return m; for (const p of s.split(',')) { const q = p.split('.').map(x => parseInt(x, 36)); if (q.length === 4 && q.every(x => Number.isFinite(x) && x >= 0)) m.set(q[0], {d: q[1], s: q[2], f: q[3]}) } return m }
 export const okEv = e => Array.isArray(e) && e.length === 11 && e.every(Number.isFinite) && e[1] >= 1 && e[1] <= 8 && Math.abs(e[3]) < 21 && Math.abs(e[4]) < 21 && Math.abs(e[5]) <= 40 && e[6] >= 0 && e[6] < 12 && Math.abs(e[8]) < 40 && e[9] >= 0 && e[9] < 1e6;
-const LIM = [[-20, 20], [-20, 20], [-100, 100], [0, 1e7], [1, 1e7], [0, 1], [0, 1e9], [0, 1e9], [0, 1e9]];
-export const okHero = p => Array.isArray(p) && p.length === 9 && p.every((v, i) => Number.isFinite(v) && v >= LIM[i][0] && v <= LIM[i][1]);
+const LIM = [[-20, 20], [-20, 20], [-100, 100], [0, 1e7], [1, 1e7], [0, 1], [0, 1e9], [0, 1e9], [0, 1e9], [0, 1e9]];
+export const okHero = p => Array.isArray(p) && p.length === 10 && p.every((v, i) => Number.isFinite(v) && v >= LIM[i][0] && v <= LIM[i][1]);
 export const cleanName = n => (typeof n === 'string' ? n.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 12) : '') || 'Gefährte';
 export const cleanHero = h => HEROES[h] && Number.isInteger(h) ? h : 0;
 const num = (v, a, b, d = a) => Number.isFinite(v) ? cl(v, a, b) : d;
@@ -36,7 +36,7 @@ export class Net {
   peers() {
     let l; try { l = this.r.peers() } catch { return [] } if (!Array.isArray(l)) return []; const out = [];
     for (const p of l) { const s = p?.presence; if (p?.sameTab) { this.me = p.peer; continue } if (!s || typeof s !== 'object' || (s.c !== 'h' && s.c !== 'g') || typeof p.peer !== 'string') continue;
-      out.push({id: p.peer, host: s.c === 'h', age: Math.max(0, Date.now() - num(p.updatedAt, 0, 1e15, 0)), name: cleanName(s.n), hero: cleanHero(s.h), lv: num(s.lv, 1, 999) | 0, p: okHero(s.p) ? s.p : null, pk: num(s.pk, 0, 1e6), D: s.D, rn: num(s.rn, 0, 1e9), s}) }
+      out.push({id: p.peer, host: s.c === 'h', age: Math.max(0, Date.now() - num(p.updatedAt, 0, 1e15, 0)), name: cleanName(s.n), hero: cleanHero(s.h), lv: num(s.lv, 1, 999) | 0, sk: num(s.sk, 0, 2, 0) | 0, p: okHero(s.p) ? s.p : null, pk: num(s.pk, 0, 1e6), D: s.D, rn: num(s.rn, 0, 1e9), s}) }
     return out;
   }
   static hostState(s) { return {ph: ['lobby', 'fight', 'clear', 'pick', 'travel', 'over'].includes(s.ph) ? s.ph : 'lobby', rn: num(s.rn, 0, 1e9), sd: num(s.sd, 0, 1e9), tw: num(s.tw, 0, 4) | 0, fl: num(s.fl, 1, 9999) | 0, wv: num(s.wv, 1, 99) | 0, ws: num(s.ws, 1, 99) | 0, gw: num(s.gw, 0, 1e6), ft: num(s.ft, 0, 1e6), T: num(s.T, 0, 1e7), tl: num(s.tl, 0, 60), pl: Array.isArray(s.pl) ? s.pl.filter(x => typeof x === 'string').slice(0, 3) : [], E: decFoes(s.E), V: Array.isArray(s.V) ? s.V.slice(0, 60).filter(okEv) : []} }

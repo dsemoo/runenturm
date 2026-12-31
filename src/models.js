@@ -1,6 +1,6 @@
 // Alle Figuren, komplett aus Code gebaut. Blickrichtung +z, linke Seite +x.
 import {Quaternion, Vector3} from 'three';
-import {Rig} from './geo.js';
+import {Rig, Batch} from './geo.js';
 const M = {m: 1}, H = Math.PI / 2;
 
 const shade = (c, k) => ((c >> 16 & 255) * k) << 16 | ((c >> 8 & 255) * k) << 8 | (c & 255) * k;
@@ -377,7 +377,12 @@ function dragon({c, d, b, s, eye, mem, small}) {
 }
 
 const cache = {};
-export const rig = n => cache[n] ||= DEF[n]().done();
+// Skins färben Kleidung und Rüstung um; Haut, Weiß (Augen) und Leuchtteile bleiben erkennbar
+const hsl = {}, tone = (c, o) => { c.getHSL(hsl, 'srgb'); return {...hsl, skin: hsl.h > .025 && hsl.h < .11 && hsl.l > .42 && hsl.l < .86 && !o.m} };
+const SKIN = [null,
+  (c, o) => { const t = tone(c, o); if (t.skin || t.l > .93) return o; if (o.g) c.setHSL(.12, 1, .6, 'srgb'); else if (t.l < .3) c.setHSL(.68, .35, .12, 'srgb'); else c.setHSL(.115, .95, .3 + t.l * .42, 'srgb'); return t.l < .3 ? o : {...o, m: 1} },
+  (c, o) => { const t = tone(c, o); if (t.skin) return o; if (o.g) { c.setHSL(.52, 1, .65, 'srgb'); return o } if (o.m || t.l > .75) { c.setHSL(.55, .9, .82, 'srgb'); return {...o, g: .35} } if (t.l < .34) { c.setHSL(.74, .7, .13, 'srgb'); return o } c.setHSL(.78 + (t.h % .5) * .3, .85, .3 + t.l * .35, 'srgb'); return {...o, g: .18} }];
+export const rig = n => { if (cache[n]) return cache[n]; const [id, sk] = n.split('~'); Batch.tint = SKIN[sk] || null; try { return cache[n] = DEF[id]().done() } finally { Batch.tint = null } };
 
 // ---------- Animation ----------
 const S = Math.sin, C = Math.cos, lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);

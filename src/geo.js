@@ -40,7 +40,7 @@ export class Batch {
   add(g, col, pos = [0, 0, 0], rot = [0, 0, 0], scl = 1, opt = {}, bone = 0, off) {
     const geo = typeof g === 'string' ? G[g] : g, s = typeof scl === 'number' ? [scl, scl, scl] : scl;
     m.compose(pv.set(...pos), rot.isQuaternion ? rot : q.setFromEuler(eu.set(...rot)), sv.set(...s)); if (this.xf) m.premultiply(this.xf);
-    nm.getNormalMatrix(m); c.set(col); const base = this.P.length / 3, P = geo.attributes.position, N = geo.attributes.normal, gr = opt.gr ?? .3;
+    nm.getNormalMatrix(m); c.set(col); if (Batch.tint) opt = Batch.tint(c, opt); const base = this.P.length / 3, P = geo.attributes.position, N = geo.attributes.normal, gr = opt.gr ?? .3;
     const j = 1 + (Math.random() - .5) * .06, flip = m.determinant() < 0; let lo = 1e9, hi = -1e9;
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); this.P.push(v.x + (off ? off[0] : 0), v.y + (off ? off[1] : 0), v.z + (off ? off[2] : 0)); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y);
       v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); this.N.push(v.x, v.y, v.z); this.X.push(opt.g || 0, opt.m || 0); this.S.push(bone, 0, 0, 0); this.W.push(1, 0, 0, 0) }
@@ -51,7 +51,7 @@ export class Batch {
   }
   // beidseitige Fläche aus Punkten; w(i) -> [[knochen,gewicht],...]
   poly(pts, tris, col, opt = {}, bone = 0, off = [0, 0, 0], w) {
-    c.set(col); for (const side of [1, -1]) for (const t of tris) { const [A, B, D] = t.map(i => new T.Vector3(...pts[i])); const n = B.clone().sub(A).cross(D.clone().sub(A)).normalize().multiplyScalar(side); const base = this.P.length / 3;
+    c.set(col); if (Batch.tint) opt = {...opt, ...Batch.tint(c, {})}; for (const side of [1, -1]) for (const t of tris) { const [A, B, D] = t.map(i => new T.Vector3(...pts[i])); const n = B.clone().sub(A).cross(D.clone().sub(A)).normalize().multiplyScalar(side); const base = this.P.length / 3;
       t.forEach((i, o) => { const p = pts[i], k = opt.shade ? opt.shade(i) : 1; this.P.push(p[0] + off[0], p[1] + off[1], p[2] + off[2]); this.N.push(n.x, n.y, n.z); this.C.push(c.r * k, c.g * k, c.b * k); this.X.push(opt.g || 0, 0);
         const ws = w ? w(i) : [[bone, 1]]; this.S.push(ws[0][0], ws[1] ? ws[1][0] : 0, 0, 0); this.W.push(ws[0][1], ws[1] ? ws[1][1] : 0, 0, 0) });
       this.I.push(base, base + (side > 0 ? 1 : 2), base + (side > 0 ? 2 : 1)) }

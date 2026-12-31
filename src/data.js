@@ -1,36 +1,40 @@
 // Spielinhalte: Helden, Gegner, Bosse, Buffs, dauerhafte Verbesserungen, Stockwerk-Themen
 export const HEROES = [
-  {id: 'gnome', rig: 'gnome', name: 'Pim Zahnrad', cls: 'Gnomentüftler', col: '#f0a23a', kind: 'aim', price: 0, hp: 100, dmg: 8.8, as: 2.9, rng: 8, spd: 5.1, area: 1.5,
+  {id: 'gnome', x30: ['Nietenhagel', 'Ein Ring aus Sprengnieten um dich.'], rig: 'gnome', name: 'Pim Zahnrad', cls: 'Gnomentüftler', col: '#f0a23a', kind: 'aim', price: 0, hp: 100, dmg: 8.8, as: 2.9, rng: 8, spd: 5.1, area: 1.5,
     wep: ['Nietenbüchse', 'Schnellfeuer. Jeder 6. Schuss ist eine Sprengniete.'], ult: ['Kesselturm', 'Stellt ein Geschütz auf, das 12 s lang feuert.'], pas: ['Tüfteleifer', 'Sprengnieten reißen alles im Umkreis mit.']},
-  {id: 'shield', rig: 'shield', name: 'Runa Schildbruch', cls: 'Schildmaid', col: '#5fb4ff', kind: 'slash', price: 0, hp: 140, dmg: 19, as: 1.65, rng: 2.7, spd: 5.2, area: 2.9,
+  {id: 'shield', x30: ['Runenwurf', 'Schleudert sieben Äxte im Fächer.'], rig: 'shield', name: 'Runa Schildbruch', cls: 'Schildmaid', col: '#5fb4ff', kind: 'slash', price: 0, hp: 140, dmg: 19, as: 1.65, rng: 2.7, spd: 5.2, area: 2.9,
     wep: ['Runenaxt', 'Breite Hiebe. Jeder 3. Schlag trifft rundum.'], ult: ['Schildsturm', 'Wirbelt 4 s lang, schnell, mit 75 % Schild.'], pas: ['Schildwall', 'Blockt alle 9 s einen Treffer komplett.']},
-  {id: 'mage', rig: 'mage', name: 'Vaela Glutblut', cls: 'Drachenblut-Magierin', col: '#ff6a3a', kind: 'staff', price: 2000, hp: 90, dmg: 18, as: 1.35, rng: 8.5, spd: 5, area: 1.8,
+  {id: 'mage', x30: ['Drachenatem', 'Eine Feuerwalze nach vorn.'], rig: 'mage', name: 'Vaela Glutblut', cls: 'Drachenblut-Magierin', col: '#ff6a3a', kind: 'staff', price: 2000, hp: 90, dmg: 18, as: 1.35, rng: 8.5, spd: 5, area: 1.8,
     wep: ['Klauenstab', 'Feuerkugeln, die beim Aufprall explodieren.'], ult: ['Schuppenregen', 'Zwölf Meteore stürzen auf deine Feinde.'], pas: ['Drachenglut', 'Alle Treffer setzen Gegner in Brand.']},
-  {id: 'knight', rig: 'knight', name: 'Morten Knochentreu', cls: 'Gruftritter', col: '#4fe0ff', kind: 'heavy', price: 5000, hp: 135, dmg: 36, as: 1, rng: 3.1, spd: 4.8, area: 3.4,
+  {id: 'knight', x30: ['Gruftspalte', 'Klingen brechen in einer Linie aus dem Boden.'], rig: 'knight', name: 'Morten Knochentreu', cls: 'Gruftritter', col: '#4fe0ff', kind: 'heavy', price: 5000, hp: 135, dmg: 36, as: 1, rng: 3.1, spd: 4.8, area: 3.4,
     wep: ['Grabgeläut', 'Zweihänder. Langsam, gewaltig, heilt 3 % des Schadens.'], ult: ['Seelenernte', 'Geisterklingen treffen alles im Umkreis und heilen dich.'], pas: ['Eidbruch', 'Steht einmal pro Boss-Etappe von den Toten auf.']},
-  {id: 'archer', rig: 'archer', name: 'Isra Rabenruf', cls: 'Rabenschützin', col: '#a77bff', kind: 'aim', price: 9000, hp: 92, dmg: 17, as: 1.75, rng: 9.5, spd: 5.4, area: 1,
+  {id: 'archer', x30: ['Pfeilregen', 'Pfeile hageln auf das Ziel.'], rig: 'archer', name: 'Isra Rabenruf', cls: 'Rabenschützin', col: '#a77bff', kind: 'aim', price: 9000, hp: 92, dmg: 17, as: 1.75, rng: 9.5, spd: 5.4, area: 1,
     wep: ['Schwingenbogen', 'Pfeile durchbohren zwei Gegner.'], ult: ['Rabenschwarm', 'Zwanzig Geisterraben jagen eure Feinde.'], pas: ['Lauerblick', '+15 % Krit. Nach dem Ausweichen: Dreifachschuss.']},
-  {id: 'brokk', rig: 'brokk', name: 'Brokk Hammerfaust', cls: 'Zwergenschmied', col: '#ff9f2e', kind: 'heavy', price: 1200, hp: 150, dmg: 27, as: 1.05, rng: 2.8, spd: 4.7, area: 3,
+  {id: 'brokk', x30: ['Himmelsamboss', 'Ein riesiger Amboss zerschmettert das Ziel.'], rig: 'brokk', name: 'Brokk Hammerfaust', cls: 'Zwergenschmied', col: '#ff9f2e', kind: 'heavy', price: 1200, hp: 150, dmg: 27, as: 1.05, rng: 2.8, spd: 4.7, area: 3,
     wep: ['Ambosshammer', 'Schmettert einen Kreis vor sich. Langsam, aber breit.'], ult: ['Donnerschlag', 'Drei Schockwellen, die alles einfrieren.'], pas: ['Schmiedewut', 'Jeder 4. Hammerschlag friert Gegner kurz ein.']},
-  {id: 'nia', rig: 'nia', name: 'Nia Dolchtanz', cls: 'Schattendiebin', col: '#ff3f9a', kind: 'slash', price: 1800, hp: 92, dmg: 10.5, as: 3, rng: 2.3, spd: 5.8, area: 2.4,
+  {id: 'nia', x30: ['Klingenkranz', '24 Klingen fliegen in alle Richtungen.'], rig: 'nia', name: 'Nia Dolchtanz', cls: 'Schattendiebin', col: '#ff3f9a', kind: 'slash', price: 1800, hp: 92, dmg: 10.5, as: 3, rng: 2.3, spd: 5.8, area: 2.4,
     wep: ['Zwillingsdolche', 'Sehr schnelle, kurze Stiche.'], ult: ['Schattenklingen', 'Springt nacheinander zu 8 Gegnern. Dabei unverwundbar.'], pas: ['Hinterhalt', '+20 % Krit-Chance.']},
-  {id: 'tilda', rig: 'tilda', name: 'Tilda Dornwurz', cls: 'Hainhüterin', col: '#6fe04a', kind: 'staff', price: 2500, hp: 108, dmg: 10, as: 1.6, rng: 8, spd: 5, area: 1.6,
+  {id: 'tilda', x30: ['Dornenranken', 'Wurzeln brechen unter fünf Gegnern hervor und frieren sie fest.'], rig: 'tilda', name: 'Tilda Dornwurz', cls: 'Hainhüterin', col: '#6fe04a', kind: 'staff', price: 2500, hp: 108, dmg: 10, as: 1.6, rng: 8, spd: 5, area: 1.6,
     wep: ['Dornenstab', 'Drei Blätter, die ihr Ziel suchen.'], ult: ['Lebensbaum', 'Heilt dich und Freunde in der Nähe und schlägt aus dem Boden.'], pas: ['Wurzelkraft', 'Heilt 0,4 % Leben pro Sekunde.']},
-  {id: 'oskar', rig: 'oskar', name: 'Oskar Frostnadel', cls: 'Eisrufer', col: '#7fe4ff', kind: 'staff', price: 3000, hp: 90, dmg: 9.5, as: 1.45, rng: 7.5, spd: 4.9, area: 1.8,
+  {id: 'oskar', x30: ['Eislanze', 'Drei riesige Eislanzen durchschlagen alles.'], rig: 'oskar', name: 'Oskar Frostnadel', cls: 'Eisrufer', col: '#7fe4ff', kind: 'staff', price: 3000, hp: 90, dmg: 9.5, as: 1.45, rng: 7.5, spd: 4.9, area: 1.8,
     wep: ['Eiszepter', 'Drei Eissplitter im Fächer, sie verlangsamen.'], ult: ['Kältesturz', 'Friert alles im weiten Umkreis ein.'], pas: ['Frostherz', '+35 % Schaden gegen verlangsamte Gegner.']},
-  {id: 'rurik', rig: 'rurik', name: 'Rurik Blitzspeer', cls: 'Sturmspeerkämpfer', col: '#ffe23a', kind: 'slash', price: 3500, hp: 118, dmg: 23, as: 1.35, rng: 4.2, spd: 5.2, area: 4.4,
+  {id: 'rurik', x30: ['Kettenblitz', 'Ein Blitz springt durch acht Gegner.'], rig: 'rurik', name: 'Rurik Blitzspeer', cls: 'Sturmspeerkämpfer', col: '#ffe23a', kind: 'slash', price: 3500, hp: 118, dmg: 23, as: 1.35, rng: 4.2, spd: 5.2, area: 4.4,
     wep: ['Sturmspeer', 'Langer, schmaler Stoß, der durch alle geht.'], ult: ['Gewitterwurf', 'Blitze schlagen in bis zu 14 Gegner.'], pas: ['Funkenspitze', 'Jeder 5. Stoß springt als Blitz weiter.']},
-  {id: 'kaz', rig: 'kaz', name: 'Kazimir Pulverfass', cls: 'Sprengmeister', col: '#ff5a2a', kind: 'aim', price: 4000, hp: 104, dmg: 22, as: 0.95, rng: 7, spd: 4.8, area: 2,
+  {id: 'kaz', x30: ['Dicke Berta', 'Eine Riesenbombe mit gewaltiger Explosion.'], rig: 'kaz', name: 'Kazimir Pulverfass', cls: 'Sprengmeister', col: '#ff5a2a', kind: 'aim', price: 4000, hp: 104, dmg: 22, as: 0.95, rng: 7, spd: 4.8, area: 2,
     wep: ['Bombenschleuder', 'Langsame Bomben mit großer Explosion.'], ult: ['Bombenteppich', 'Eine Schneise aus Explosionen nach vorn.'], pas: ['Dicke Lunte', 'Explosionen sind 25 % größer.']},
-  {id: 'yuki', rig: 'yuki', name: 'Yuki Windklinge', cls: 'Windschwertkämpferin', col: '#4affd0', kind: 'slash', price: 5500, hp: 104, dmg: 15, as: 1.9, rng: 3, spd: 5.6, area: 3,
+  {id: 'yuki', x30: ['Wirbelwelle', 'Klingenwellen in alle Richtungen.'], rig: 'yuki', name: 'Yuki Windklinge', cls: 'Windschwertkämpferin', col: '#4affd0', kind: 'slash', price: 5500, hp: 104, dmg: 15, as: 1.9, rng: 3, spd: 5.6, area: 3,
     wep: ['Windklinge', 'Hieb, der eine Klingenwelle nach vorn schickt.'], ult: ['Tausend Schnitte', 'Zwei Sekunden Klingensturm um sie herum.'], pas: ['Rückenwind', 'Jeder 5. Hieb schickt drei Wellen.']},
-  {id: 'grimm', rig: 'grimm', name: 'Grimm Seelenhirte', cls: 'Totenrufer', col: '#9bff5a', kind: 'staff', price: 6500, hp: 100, dmg: 16, as: 1.5, rng: 8, spd: 4.8, area: 1.6,
+  {id: 'grimm', x30: ['Seelenkreis', 'Ein Ring aus Seelenexplosionen.'], rig: 'grimm', name: 'Grimm Seelenhirte', cls: 'Totenrufer', col: '#9bff5a', kind: 'staff', price: 6500, hp: 100, dmg: 16, as: 1.5, rng: 8, spd: 4.8, area: 1.6,
     wep: ['Seelenlaterne', 'Langsame Seelen, die Gegner verfolgen.'], ult: ['Geisterwache', 'Zwei Geisterschützen kämpfen 12 s mit.'], pas: ['Seelenernte', 'Heilt 1 % Leben je Treffer mit Krit.']},
-  {id: 'freya', rig: 'freya', name: 'Freya Sonnenlanze', cls: 'Sonnenritterin', col: '#ffd24a', kind: 'heavy', price: 7500, hp: 140, dmg: 25, as: 1.15, rng: 3.2, spd: 4.9, area: 3.3,
+  {id: 'freya', x30: ['Sonnensäulen', 'Licht trifft drei Gegner und heilt dich.'], rig: 'freya', name: 'Freya Sonnenlanze', cls: 'Sonnenritterin', col: '#ffd24a', kind: 'heavy', price: 7500, hp: 140, dmg: 25, as: 1.15, rng: 3.2, spd: 4.9, area: 3.3,
     wep: ['Sonnenstreitkolben', 'Weite Hiebe. Jeder 6. heilt 4 % Leben.'], ult: ['Heiliges Licht', 'Lichtschlag um sie herum, heilt dich und Freunde.'], pas: ['Gesegnet', 'Nimmt 8 % weniger Schaden.']},
-  {id: 'zara', rig: 'zara', name: 'Zara Sturmfaust', cls: 'Kampfmönchin', col: '#c24aff', kind: 'slash', price: 8500, hp: 112, dmg: 10, as: 3.3, rng: 2.2, spd: 6, area: 2.3,
+  {id: 'zara', x30: ['Himmelstritt', 'Eine Druckwelle schleudert alles weg.'], rig: 'zara', name: 'Zara Sturmfaust', cls: 'Kampfmönchin', col: '#c24aff', kind: 'slash', price: 8500, hp: 112, dmg: 10, as: 3.3, rng: 2.2, spd: 6, area: 2.3,
     wep: ['Eisenfäuste', 'Trommelfeuer aus Schlägen.'], ult: ['Faustgewitter', 'Schlägt 3 s lang alles um sich herum weg.'], pas: ['Im Fluss', 'Je länger die Serie, desto schneller (bis +30 %).']},
 ];
+
+// Stufenpfad jedes Helden; zusätzlich gibt jede Stufe +2 % Leben und Schaden
+export const PATH = [[2, 'Flink', '+5 % Lauftempo'], [3, 'Funke', 'Ulti lädt 10 % schneller'], [5, 'Zäh', '+8 % Leben'], [10, 'Meisterwaffe', '+10 % Angriffstempo'], [20, 'Skin: Königsgold', 'Goldene Rüstung mit dunklem Stoff'], [30, 'Neue Attacke', ''], [40, 'Veteran', '+12 % Schaden'], [50, 'Skin: Sternenglut', 'Leuchtet, mit Sternenschweif']];
+export const SKINS = [['Original', 1], ['Königsgold', 20], ['Sternenglut', 50]];
 
 export const RAR = [{n: 'Gewöhnlich', c: '#9fb0c4'}, {n: 'Selten', c: '#4fa8ff'}, {n: 'Episch', c: '#c06bff'}, {n: 'Legendär', c: '#ffb43a'}];
 const pc = x => Math.round(x * 100) + ' %';
@@ -81,9 +85,10 @@ export const META = [
 export const metaCost = (m, l) => Math.round(m.c * 1.42 ** l / 5) * 5;
 
 export function calcStats(hero, up, lvl, perks) {
-  const h = HEROES[hero], u = k => up[k] || 0, m = 1 + .025 * (lvl - 1);
+  const h = HEROES[hero], u = k => up[k] || 0, m = 1 + .02 * (lvl - 1), at = l => lvl >= l;
   const s = {hp: h.hp * m * (1 + .06 * u('hp')), dmg: h.dmg * m * (1 + .06 * u('dmg')), as: h.as * (1 + .03 * u('as')), dr: (h.id === 'shield' ? .1 : h.id === 'freya' ? .08 : 0) + .03 * u('arm'), crit: .05 + (h.id === 'archer' ? .15 : h.id === 'nia' ? .2 : 0) + .02 * u('crit'),
     ult: 1 + .08 * u('ult'), gold: 1 + .1 * u('gold'), rng: h.rng, spd: h.spd, area: 1, reg: h.id === 'tilda' ? .004 : 0, leech: h.id === 'knight' ? .03 : 0, dcd: 1, mag: 0, size: 1};
+  if (at(2)) s.spd *= 1.05; if (at(3)) s.ult *= 1.1; if (at(5)) s.hp *= 1.08; if (at(10)) s.as *= 1.1; if (at(40)) s.dmg *= 1.12;
   for (const p of PERKS) if (p.st && perks[p.id]) p.st(s, perks[p.id]);
   s.hp = Math.round(s.hp); s.crit = Math.min(1, s.crit); return s;
 }

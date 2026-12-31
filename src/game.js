@@ -25,7 +25,7 @@ function giveModel(m) { m.g.removeFromParent(); (pool[m.name] ||= []).push(m) }
 // ---------- Lauf starten / beenden ----------
 export function start(o) { // {scene, hero, lvl, up, seed, net, host, name}
   end(); const def = HEROES[o.hero]; Object.assign(g, {on: true, over: false, paused: false, T: 0, net: o.net || null, host: o.host !== false, seed: o.seed, tw: o.tw | 0, fl: 0, wv: 0, ws: 1, gw: 0, ph: 'travel', pt: 0, ft: 0, evId: 0, evSeen: 0, foeId: 0, kills: 0, coins: 0, banked: 0, dealt: 0, combo: 0, comboT: 0, bossKills: 0, rerolls: o.up.roll || 0, up: o.up, scene: o.scene, picks: 0, picked: 0, lost: 0});
-  g.h = {def, i: o.hero, lvl: o.lvl, x: 0, z: 3, rot: Math.PI, vx: 0, vz: 0, perks: {}, m: takeModel(def.rig, g.scene), cd: 0, at: -1, atl: .4, n: 0, dg: 0, dgT: 0, inv: 0, ult: .25, spin: 0, blk: 0, down: false, rev: 0, revived: 0, ac: 0, uc: 0, dc: 0, orb: 0, met: 3, nov: 4, rav: 0, buffShot: 0, eq: o.up.start || 0};
+  g.h = {def, i: o.hero, lvl: o.lvl, x: 0, z: 3, rot: Math.PI, vx: 0, vz: 0, perks: {}, m: takeModel(skinned(def, o.skin), g.scene), sk: o.skin || 0, xc: 0, xt: 3, cd: 0, at: -1, atl: .4, n: 0, dg: 0, dgT: 0, inv: 0, ult: .25, spin: 0, blk: 0, down: false, rev: 0, revived: 0, ac: 0, uc: 0, dc: 0, orb: 0, met: 3, nov: 4, rav: 0, buffShot: 0, eq: o.up.start || 0};
   recalc(); g.h.hp = g.S.hp; for (let i = 0; i < (o.up.start || 0); i++) { const p = offer(1)[0]; if (p) addPerk(p.id, true) } if (g.host) nextFloor();
 }
 export function end() { if (!g.on && !g.h) return; g.on = false; for (const l of [g.foes, g.dying]) { for (const e of l) giveModel(e.m); l.length = 0 } for (const m of g.mates.values()) dropMate(m); g.mates.clear(); if (g.h) giveModel(g.h.m); g.h = null; for (const t of g.turrets) giveModel(t.m); if (g.chest) giveModel(g.chest.m); g.chest = null; for (const k of ['shots', 'esh', 'zones', 'pools', 'loot', 'falls', 'turrets', 'late', 'ev']) g[k].length = 0; g.dmgOut.clear(); FX.clear(); if (g.arena) { g.arena.dispose(); g.arena = null } }
@@ -45,7 +45,7 @@ function setPh(p) { g.ph = p; g.pt = 0; g.ui?.phase(p) }
 function nextFloor() { g.fl++; g.wv = 0; g.ws = g.fl % 5 === 0 ? 1 : g.fl < 3 ? 2 : 3; enterFloor(); nextWave() }
 export function enterFloor() {
   g.arena?.dispose(); for (const e of g.foes) giveModel(e.m); g.foes.length = 0; for (const e of g.dying) giveModel(e.m); g.dying.length = 0; for (const k of ['shots', 'esh', 'zones', 'pools', 'loot', 'falls', 'late']) g[k].length = 0; for (const t of g.turrets) giveModel(t.m); g.turrets.length = 0; if (g.chest) giveModel(g.chest.m); g.chest = null; FX.clear();
-  g.arena = buildArena(g.scene, g.fl, g.seed, false, g.tw); g.ft = 0; const h = g.h, a = g.net ? (g.slot || 0) * 2.09 : 0; h.x = g.net ? Math.sin(a) * 1.3 : 0; h.z = 3.2 + (g.net ? Math.cos(a) * 1.3 : 0); h.vx = h.vz = 0; if (h.down) revive(.5); if ((g.fl - 1) % 5 === 0) h.revived = 0; g.cam.x = h.x; g.cam.z = h.z; for (const m of g.mates.values()) m.ring = matRing(m);
+  g.arena = buildArena(g.scene, g.fl, g.seed, false, g.tw); g.ft = 0; const h = g.h, a = g.net ? (g.slot || 0) * 2.09 : 0; h.x = g.net ? Math.sin(a) * 1.3 : 0; h.z = 3.2 + (g.net ? Math.cos(a) * 1.3 : 0); h.vx = h.vz = 0; h.jp = null; if (h.down) revive(.5); if ((g.fl - 1) % 5 === 0) h.revived = 0; g.cam.x = h.x; g.cam.z = h.z; for (const m of g.mates.values()) m.ring = matRing(m);
   music(g.arena.th, g.arena.boss ? 2 : 1); g.ui?.floor(); FX.decal({m: 5, x: h.x, z: h.z, r: 2.4, c: HEROES[h.i].col, life: 1.4, add: 1}); FX.burst(h.x, .4, h.z, HEROES[h.i].col, 24, 4, .5, .8, {g: -5});
 }
 function nextWave() { g.wv++; g.gw++; g.spawnT = g.wv === 1 ? 1.5 : .5; g.bossAdd = 0; const b = g.arena.boss; g.bud = b ? 0 : (5 + g.fl * 1.1 + g.wv * 1.8) * (1 + .4 * (nPl() - 1)); g.bossLeft = b ? 1 : 0; setPh('fight') }
@@ -159,6 +159,32 @@ const NEW = {
     ult(h, vis) { h.spin = 3 }},
 };
 
+export const skinned = (def, sk) => sk ? def.rig + '~' + sk : def.rig;
+// Attacke ab Stufe 30: a = Zielrichtung, t = Zielpunkt
+function special(h, vis) {
+  const S = vis ? {dmg: 0, area: 1} : g.S, col = parseInt(h.def.col.slice(1), 16), a = h.rot, D = S.dmg, A = S.area;
+  const tg = near(h.x, h.z, 12), t = tg ? {x: tg.x, z: tg.z} : {x: h.x + Math.sin(a) * 5, z: h.z + Math.cos(a) * 5};
+  const pr = o => g.shots.push({x: h.x, z: h.z, r: .4, t: 1.3, vis, c: col, ...o}), ring = (n, o) => { for (let i = 0; i < n; i++) pr({a: a + i / n * 6.283, ...o}) };
+  const at = (k, f) => [...g.foes].slice(0, k).forEach((e, i) => later(i * .08, () => f(e)));
+  const line = (step, r, d, o) => { for (let i = 1; i <= 7; i++) later(i * .06, () => smash(h.x + Math.sin(a) * i * step, h.z + Math.cos(a) * i * step, r, col, d, vis, o)) };
+  g.ui && !vis && FX.num(h.x, 2.6, h.z, h.def.x30[0], h.def.col, 18); FX.decal({m: 5, x: h.x, z: h.z, r: 2.2, c: col, life: .5, add: 1}); sfx('legend', .4);
+  ({gnome: () => ring(16, {n: 'orb', v: 14, dmg: D * 2, boom: 1.6 * A, s: .4, trail: col}),
+    shield: () => { for (let i = -3; i <= 3; i++) pr({n: 'axe', a: a + i * .28, v: 14, dmg: D * 2, pierce: 8, r: .7, t: 1, s: 1.1}) },
+    mage: () => line(1.2, 1.7 * A, D * 2.2, {burn: 1}),
+    knight: () => line(1.1, 1.3 * A, D * 1.8, {kn: 5}),
+    archer: () => { for (let i = 0; i < 12; i++) later(i * .07, () => { const x = t.x + (R() - .5) * 4, z = t.z + (R() - .5) * 4; g.falls.push({x, z, t: .3, l: .3, n: 'blade', c: col, f() { FX.burst(x, .4, z, col, 8, 4, .4, .3); if (!vis) area(x, z, 1.4, D * 2) }}) }) },
+    brokk: () => g.falls.push({x: t.x, z: t.z, t: .55, l: .55, n: 'orb', c: col, s: 2.4, f() { smash(t.x, t.z, 4 * A, col, D * 5, vis, {ice: 1}) }}),
+    nia: () => ring(24, {n: 'blade', v: 16, dmg: D * 2, pierce: 2, t: .7, s: .6}),
+    tilda: () => at(5, e => { FX.debris(e.x, .2, e.z, 0x3f9a34, 8, 4); smash(e.x, e.z, 1.5, col, D * 3, vis, {ice: 1}) }),
+    oskar: () => { for (let i = -1; i <= 1; i++) pr({n: 'arrow', a: a + i * .22, v: 18, dmg: D * 4, pierce: 20, r: 1, s: 2.6, trail: 0xa8ecff, ho: {ice: 1}}) },
+    rurik: () => { let p = h; at(8, e => { FX.bolt(p.x, p.z, e.x, e.z, col); p = {x: e.x, z: e.z}; sfx('zap'); if (!vis) area(e.x, e.z, .8, D * 2.5) }) },
+    kaz: () => pr({n: 'orb', a, v: 8, dmg: D * 5, boom: 4.5 * A, s: 1.8, r: .8, t: 1.6, trail: 0xff7a1c}),
+    yuki: () => ring(12, {n: 'blade', v: 15, dmg: D * 2.2, pierce: 4, r: .7, t: .6, s: 1.1, trail: col}),
+    grimm: () => { for (let i = 0; i < 8; i++) later(i * .07, () => smash(h.x + Math.sin(i * .785) * 3, h.z + Math.cos(i * .785) * 3, 1.6 * A, col, D * 3, vis)) },
+    freya: () => { at(3, e => { FX.bolt(e.x, e.z - 9, e.x, e.z, col); smash(e.x, e.z, 2 * A, col, D * 3, vis) }); if (!vis) heal(g.S.hp * .05) },
+    zara: () => { FX.decal({m: 3, x: h.x, z: h.z, r: 5 * A, c: col, life: .4, add: 1, a: 1.6}); smash(h.x, h.z, 4.5 * A, col, D * 6, vis, {kn: 9}) }})[h.def.id]();
+}
+
 // normaler Angriff; vis = nur Anzeige
 function attack(h, a, vis) {
   const id = h.def.id, S = vis ? {dmg: 0, area: 1} : g.S, pk = vis ? {} : h.perks; h.n = (h.n || 0) + 1; const pr = o => g.shots.push({x: h.x + Math.sin(a) * .6, z: h.z + Math.cos(a) * .6, r: .3, t: 1.3, vis, ...o}), m = pk.multi || 0;
@@ -175,20 +201,22 @@ function heroTick(dt) {
   else {
     let ix = g.input.x, iz = g.input.z, l = hyp(ix, iz); if (l > 1) { ix /= l; iz /= l; l = 1 } const onIce = A.hz.some(z => z.k === 'ice' && hyp(z.x - h.x, z.z - h.z) < z.r), v = S.spd * (h.spin > 0 ? 1.35 : 1) * (h.slowT > 0 ? .6 : 1);
     if (h.dgT > 0) { h.dgT -= dt; if (h.dgT <= 0) { h.vx *= .3; h.vz *= .3 } FX.spark(h.x, .8, h.z, parseInt(h.def.col.slice(1), 16), .9, .25) } else { const k = 1 - Math.exp(-dt * (onIce ? 1.7 : 16)); h.vx += (ix * v - h.vx) * k; h.vz += (iz * v - h.vz) * k }
-    h.x += h.vx * dt; h.z += h.vz * dt; A.clamp(h, .4); for (const e of g.foes) if (e.d.boss && !e.air) { const dx = h.x - e.x, dz = h.z - e.z, d = hyp(dx, dz), m = e.r + .4; if (d < m && d > .01) { h.x = e.x + dx / d * m; h.z = e.z + dz / d * m } }
+    h.pcd = (h.pcd || 0) - dt; if (!h.jp && h.pcd <= 0) { const p = A.pads.find(p => hyp(p.x - h.x, p.z - h.z) < .85); if (p) { h.jp = {t: 0, x: h.x, z: h.z, tx: p.tx, tz: p.tz}; sfx('swing'); FX.burst(p.x, .3, p.z, 0x57e6ff, 24, 6, .5, .5) } }
+    if (h.jp) { const J = h.jp; J.t = Math.min(1, J.t + dt / .7); h.x = J.x + (J.tx - J.x) * J.t; h.z = J.z + (J.tz - J.z) * J.t; h.inv = Math.max(h.inv, .15); if (J.t >= 1) { h.jp = null; h.pcd = 1.4; FX.burst(h.x, .2, h.z, 0x57e6ff, 16, 5, .4, .4); FX.shake(.12) } } else { h.x += h.vx * dt; h.z += h.vz * dt; A.clamp(h, .4) } for (const e of g.foes) if (e.d.boss && !e.air) { const dx = h.x - e.x, dz = h.z - e.z, d = hyp(dx, dz), m = e.r + .4; if (d < m && d > .01) { h.x = e.x + dx / d * m; h.z = e.z + dz / d * m } }
     if (!(h.spin > 0)) h.ult = Math.min(1, h.ult + dt * S.ult / 70); if (h.ult >= 1 && !h.rdy) { h.rdy = 1; sfx('ready'); g.ui?.ready() } if (h.ult < 1) h.rdy = 0; if (S.reg) h.hp = Math.min(S.hp, h.hp + S.hp * S.reg * dt);
     // Angriff
     h.cd -= dt * (h.def.id === 'zara' ? 1 + Math.min(.3, g.combo * .01) : 1); const T_ = near(h.x, h.z, S.rng * (h.def.rng < 4 ? S.area : Math.min(1.4, S.area))); let want = l > .1 ? Math.atan2(ix, iz) : h.rot; if (T_ && h.dgT <= 0) want = Math.atan2(T_.x - h.x, T_.z - h.z);
     h.rot += angD(h.rot, want) * Math.min(1, dt * 16);
     if (T_ && h.cd <= 0 && h.dgT <= 0 && h.spin <= 0) { h.cd = 1 / S.as; h.atl = Math.min(.62, h.cd * .95); h.at = 0; h.alt = !h.alt; h.fired = 0; h.ac++; h.aim = T_ }
     if (h.at >= 0) { h.at += dt / h.atl; if (!h.fired && h.at > (h.def.kind === 'aim' ? .08 : .27)) { h.fired = 1; const t = g.foes.includes(h.aim) ? h.aim : T_, a = t ? Math.atan2(t.x - h.x, t.z - h.z) : h.rot; attack(h, a, false); if (h.perks.echo && R() < .15 * h.perks.echo) later(.12, () => { if (!h.down && g.h === h) { attack(h, a, false); FX.num(h.x, 2.4, h.z, 'Echo', '#c06bff', 14) } }) } if (h.at >= 1) h.at = -1 }
+    if (h.lvl >= 30) { h.xt -= dt; if (h.xt <= 0 && near(h.x, h.z, 9) && h.spin <= 0) { h.xt = 9; h.xc++; special(h, false) } }
     // Gefahren am Boden
     for (const z of A.hz) { if (hyp(z.x - h.x, z.z - h.z) > z.r) continue; if (z.k === 'lava' || z.k === 'pool') { h.slowT = Math.max(h.slowT, .1); z.tk = (z.tk || 0) - dt; if (z.tk <= 0) { z.tk = .6; hurt((z.k === 'lava' ? 9 : 6) * (1 + g.fl * .05), z.x, z.z) } } else if (z.up) hurt(12 * (1 + g.fl * .05), z.x, z.z) }
     procs(dt);
   }
   spinTick(h, dt, false); drawHero(h, dt, S.size) }
 function spinTick(h, dt, vis) { if (!(h.spin > 0)) return; h.spin -= dt; h.sp = (h.sp || 0) - dt; if (h.sp <= 0) { h.sp = .17; FX.decal({m: 4, x: h.x, z: h.z, y: .8, r: 3.1 * (vis ? 1 : g.S.area), dir: R() * 6, h: 3.1, c: parseInt(h.def.col.slice(1), 16), life: .25, add: 1}); sfx('swing'); if (!vis) { const S = g.S; if (area(h.x, h.z, 3 * S.area, S.dmg * .75, {kn: 2.5})) FX.shake(.12) } } }
-function drawHero(h, dt, size) { const m = h.m, v = hyp(h.vx, h.vz); m.g.position.set(h.x, h.down ? .12 : 0, h.z); m.g.rotation.set(h.down ? -1.45 : 0, h.spin > 0 ? g.T * 17 : h.rot, 0); if (h.dgT > 0) { const u = 1 - h.dgT / .3; m.g.rotation.x = 0; m.g.position.y = Math.sin(u * 3.14) * .5; m.g.children[0].rotation.x = u * PI2; m.g.children[0].position.y = Math.sin(u * 3.14) * .3 } else { m.g.children[0].rotation.x = 0; m.g.children[0].position.y = 0 }
+function drawHero(h, dt, size) { const m = h.m, v = hyp(h.vx, h.vz); if (h.sk === 2 && !h.down && R() < dt * 14) FX.spark(h.x + (R() - .5) * .8, .3 + R() * 1.4, h.z + (R() - .5) * .8, R() < .5 ? 0x7fe8ff : 0xc88aff, .3, .6, 1); m.g.position.set(h.x, h.down ? .12 : h.jp ? Math.sin(h.jp.t * 3.1416) * 3 : g.arena && !g.arena.inside(h.x, h.z, -.2) ? 1.8 : 0, h.z); m.g.rotation.set(h.down ? -1.45 : 0, h.spin > 0 ? g.T * 17 : h.rot, 0); if (h.dgT > 0) { const u = 1 - h.dgT / .3; m.g.rotation.x = 0; m.g.position.y = Math.sin(u * 3.14) * .5; m.g.children[0].rotation.x = u * PI2; m.g.children[0].position.y = Math.sin(u * 3.14) * .3 } else { m.g.children[0].rotation.x = 0; m.g.children[0].position.y = 0 }
   animate(m, {t: g.T, spd: h.down ? 0 : cl(v / 5, 0, 1.25), atk: h.spin > 0 ? .5 : h.at, kind: h.def.kind, wind: .25, alt: h.alt}, dt); m.mesh.material = h.fl > 0 ? MAT.flash : h.inv > .5 && Math.sin(g.T * 30) > 0 ? MAT.elite : MAT.norm; m.g.scale.setScalar(size); if (h.def.id === 'mage' && R() < .3) FX.spark(h.x + (R() - .5) * .5, 1.5, h.z, 0xff7a1c, .3, .5, 2) }
 function procs(dt) {
   const h = g.h, S = g.S, pk = h.perks; if (!g.foes.length) return;
@@ -202,10 +230,10 @@ function orbitTick(dt) { const h = g.h, n = h.perks.orbit ? h.perks.orbit + 1 : 
 function shotsTick(dt) {
   for (const s of g.shots) { s.t -= dt; if (s.hom) { const e = near(s.x, s.z, 14, x => !s.hs?.has(x)); if (e) s.a += angD(s.a, Math.atan2(e.x - s.x, e.z - s.z)) * Math.min(1, dt * s.hom) } s.x += Math.sin(s.a) * s.v * dt; s.z += Math.cos(s.a) * s.v * dt;
     if (s.n === 'wave') { if ((s.w = (s.w || 0) - dt) <= 0) { s.w = .05; FX.decal({m: 4, x: s.x, z: s.z, y: .8, r: 1.3, dir: s.a, h: 1.1, c: s.c, life: .2, add: 1}) } } else FX.shot(s.n, s.x, 1, s.z, s.a, s.s || 1, s.c); if (s.trail && R() < dt * 45) FX.spark(s.x, 1, s.z, s.trail, s.boom ? .75 : .42, .28);
-    let dead = s.t <= 0; if (!s.hom && (g.arena.obs.some(o => hyp(o.x - s.x, o.z - s.z) < o.r * .85) || !g.arena.inside(s.x, s.z, -.3))) dead = true;
+    let dead = s.t <= 0; if (!s.hom && (g.arena.obs.some(o => hyp(o.x - s.x, o.z - s.z) < o.r * .85) || !g.arena.shot(s.x, s.z))) dead = true;
     if (!dead || s.boom) for (const e of g.foes) if (e.born > .2 && !s.hs?.has(e) && hyp(e.x - s.x, e.z - s.z) < e.r + s.r) { if (s.boom) { dead = true; break } if (!s.vis) hit(e, s.dmg, {...s.ho, x: s.x - Math.sin(s.a), z: s.z - Math.cos(s.a), c: s.c}); (s.hs ||= new Set()).add(e); s.pierce = (s.pierce || 1) - 1; if (s.pierce <= 0) { dead = true; break } }
     if (dead) { s.dead = 1; if (s.boom) { FX.boom(s.x, s.z, s.boom, s.c); sfx('boom'); if (!s.vis) area(s.x, s.z, s.boom, s.dmg, {kn: 3}) } else FX.burst(s.x, 1, s.z, s.c, 4, 3, .35, .25) } } g.shots = g.shots.filter(s => !s.dead);
-  const h = g.h; for (const s of g.esh) { s.t -= dt; s.x += s.vx * dt; s.z += s.vz * dt; FX.shot(s.o.n, s.x, .9, s.z, s.a, s.o.n === 'arrow' ? 1.25 : .5 + Math.sin(g.T * 20) * .05, s.o.c); if (s.o.n === 'orb' && R() < dt * 16) FX.spark(s.x, .9, s.z, s.o.c, .8, .3); if (!h.down && hyp(h.x - s.x, h.z - s.z) < s.o.r + .34 && h.dgT <= 0) { hurt(s.dmg, s.x, s.z); s.t = 0 } if (g.arena.obs.some(o => hyp(o.x - s.x, o.z - s.z) < o.r * .8) || !g.arena.inside(s.x, s.z, -.5)) s.t = 0; if (s.t <= 0) FX.burst(s.x, .9, s.z, s.o.c, 4, 2, .4, .25) } g.esh = g.esh.filter(s => s.t > 0);
+  const h = g.h; for (const s of g.esh) { s.t -= dt; s.x += s.vx * dt; s.z += s.vz * dt; FX.shot(s.o.n, s.x, .9, s.z, s.a, s.o.n === 'arrow' ? 1.25 : .5 + Math.sin(g.T * 20) * .05, s.o.c); if (s.o.n === 'orb' && R() < dt * 16) FX.spark(s.x, .9, s.z, s.o.c, .8, .3); if (!h.down && hyp(h.x - s.x, h.z - s.z) < s.o.r + .34 && h.dgT <= 0) { hurt(s.dmg, s.x, s.z); s.t = 0 } if (g.arena.obs.some(o => hyp(o.x - s.x, o.z - s.z) < o.r * .8) || !g.arena.shot(s.x, s.z)) s.t = 0; if (s.t <= 0) FX.burst(s.x, .9, s.z, s.o.c, 4, 2, .4, .25) } g.esh = g.esh.filter(s => s.t > 0);
   for (const z of g.zones) { z.t -= dt; if (z.t < .28 && !z.ping && z.dmg >= 18 && z.k < 4) { z.ping = 1; sfx('tap') } if (z.t <= 0) detonate(z) } g.zones = g.zones.filter(z => z.t > 0);
   for (const p of g.pools) { const d = hyp(h.x - p.x, h.z - p.z); if (p.wave) { p.r += p.v * dt; if (!p.hit && Math.abs(d - p.r) < .45) { if (h.dgT > 0) p.hit = 1; else { p.hit = 1; hurt(p.dmg, p.x, p.z) } } p.dead = p.r > p.max } else { p.t -= dt; p.dead = p.t <= 0; if (d < p.r) { h.slowT = Math.max(h.slowT || 0, SK[p.fx]?.slow ? .3 : .1); if ((p.tk = (p.tk || 0) - dt) <= 0) { p.tk = .6; hurt(p.dmg, p.x, p.z) } } } } g.pools = g.pools.filter(p => !p.dead);
   for (const f of g.falls) { f.t -= dt; const u = Math.max(0, f.t / f.l), blade = f.n === 'blade'; FX.shot(f.n, f.x + (blade ? 0 : u * 5), .6 + u * (blade ? 5 : 11), f.z - (blade ? 0 : u * 3), 0, f.s || 1.5, f.c); if (!blade) for (let i = 0; i < 2; i++) FX.spark(f.x + u * 5, .6 + u * 11, f.z - u * 3, f.c, 1.6, .35); if (f.t <= 0) f.f() } g.falls = g.falls.filter(f => f.t > 0);
@@ -238,10 +266,10 @@ function foeAI(e, dt) { // nur Gastgeber
   // aus dem Weg der anderen gehen
   for (const o of g.foes) if (o !== e) { const dx = e.x - o.x, dz = e.z - o.z, l = hyp(dx, dz), m = (e.r + o.r) * 1.05; if (l < m && l > .01) { e.x += dx / l * (m - l) * .35; e.z += dz / l * (m - l) * .35 } }
   if (e.st === 'w') { if (e.dash && e.t < .22) { e.dash = 0; e.kx = Math.sin(e.da) * 30; e.kz = Math.cos(e.da) * 30 } if (e.t <= 0) { e.st = ''; e.t = d.cd * (.8 + R() * .5); if (d.ai === 'boom') { e.hp = 0; e.self = 1 } } A.clamp(e, e.r); return }
-  if (e.st === 'j') { const J = e.jmp, u = 1 - e.t / J.T; if (u > .5) { const k = Math.min(1, (u - .5) * 2); e.x = J.x0 + (J.x1 - J.x0) * k; e.z = J.z0 + (J.z1 - J.z0) * k; e.air = k < 1 } if (e.t <= 0) { e.st = ''; e.air = false; e.t = d.cd } A.clamp(e, e.r); return }
+  if (e.st === 'j') { const J = e.jmp, u = 1 - e.t / J.T; if (u > .5) { const k = Math.min(1, (u - .5) * 2); e.x = J.x0 + (J.x1 - J.x0) * k; e.z = J.z0 + (J.z1 - J.z0) * k; e.air = k < 1 } if (e.t <= 0) { e.st = ''; e.air = false; e.t = d.cd } if (!e.air) A.clamp(e, e.r); return }
   const w = d.wind / (e.elite ? 1.1 : 1), atk = () => { e.st = 'w'; e.t = w; swing(w * 1.35); e.rot = an }, D = e.dmg, el = e.elite;
   // um Hindernisse herum
-  let mv = an; for (const o of A.obs) { const dx = o.x - e.x, dz = o.z - e.z, l = hyp(dx, dz); if (l < o.r + e.r + .7) { const oa = Math.atan2(dx, dz), df = angD(oa, an); if (Math.abs(df) < 1.4) mv = oa + (df >= 0 ? 1.55 : -1.55) } }
+  const wp = A.way(e, P); let mv = wp ? Math.atan2(wp[0] - e.x, wp[1] - e.z) : an; for (const o of A.obs) { const dx = o.x - e.x, dz = o.z - e.z, l = hyp(dx, dz); if (l < o.r + e.r + .7) { const oa = Math.atan2(dx, dz), df = angD(oa, an); if (Math.abs(df) < 1.4) mv = oa + (df >= 0 ? 1.55 : -1.55) } }
   const hop = (T, rad) => { const t = {x: P.x, z: P.z}; A.clamp(t, e.r); atk(); e.st = 'j'; e.t = T; e.jmp = {x0: e.x, z0: e.z, x1: t.x, z1: t.z, T}; emit(1, t.x, t.z, rad * (el ? 1.25 : 1), T, 0, 0, D, 0) };
   if (d.id === 'gob' && e.t <= 0 && bd > 2.6 && bd < 6) hop(.85, 1.5);
   else if (d.ai === 'leap') { if (e.t <= 0 && bd < d.rng) hop(w, 2.7); else if (bd > 1.8) go(mv, d.spd); else face(4) }
@@ -302,14 +330,14 @@ let sendT = 0;
 function netTick(dt) {
   const n = g.net, h = g.h; if (!n) return; const ps = n.peers(), S = g.S;
   const hp = g.host ? null : ps.find(p => p.id === g.hostId);
-  for (const p of ps) { if (!g.pl.includes(p.id) || !p.p) continue; let m = g.mates.get(p.id); if (!m) { const def = HEROES[p.hero]; m = {id: p.id, name: p.name, def, i: p.hero, lv: p.lv, x: p.p[0], z: p.p[1], rot: 0, vx: 0, vz: 0, at: -1, atl: .4, n: 0, spin: 0, dgT: 0, ac: p.p[6], uc: p.p[7], dc: p.p[8], m: takeModel(def.rig, g.scene), seen: new Map()}; m.ring = matRing(m); g.mates.set(p.id, m); g.ui?.mates() }
+  for (const p of ps) { if (!g.pl.includes(p.id) || !p.p) continue; let m = g.mates.get(p.id); if (!m) { const def = HEROES[p.hero]; m = {id: p.id, name: p.name, def, i: p.hero, lv: p.lv, x: p.p[0], z: p.p[1], rot: 0, vx: 0, vz: 0, at: -1, atl: .4, n: 0, spin: 0, dgT: 0, ac: p.p[6], uc: p.p[7], dc: p.p[8], xc: p.p[9], sk: p.sk, m: takeModel(skinned(def, p.sk), g.scene), seen: new Map()}; m.ring = matRing(m); g.mates.set(p.id, m); g.ui?.mates() }
     m.age = p.age; m.stale = p.age > 4000; m.pk = p.pk; [m.tx, m.tz, m.tr, m.hp, m.max] = p.p; const d = !!p.p[5]; if (d !== m.down) { m.down = d; g.ui?.mates(); if (d) FX.num(m.x, 2.4, m.z, m.name + ' liegt am Boden', '#ff8a7a', 17, {l: 2}) }
-    if (p.p[6] !== m.ac) { m.ac = p.p[6]; m.at = 0; m.atl = Math.min(.55, .95 / m.def.as); m.alt = !m.alt; m.fired = 0 } if (p.p[7] !== m.uc) { m.uc = p.p[7]; doUlt(m, true) } if (p.p[8] !== m.dc) { m.dc = p.p[8]; m.dgT = .3 }
+    if (p.p[6] !== m.ac) { m.ac = p.p[6]; m.at = 0; m.atl = Math.min(.55, .95 / m.def.as); m.alt = !m.alt; m.fired = 0 } if (p.p[7] !== m.uc) { m.uc = p.p[7]; doUlt(m, true) } if (p.p[8] !== m.dc) { m.dc = p.p[8]; m.dgT = .3 } if (p.p[9] !== m.xc) { m.xc = p.p[9]; special(m, true) }
     if (g.host) for (const [id, q] of decDmg(p.D)) { const o = m.seen.get(id) || {d: 0, s: 0, f: 0}; const e = g.foes.find(x => x.id === id); if (e) { const dd = q.d - o.d; if (dd > 0) { e.hp -= dd; e.fl = .08; e.t0 = g.T; const a = Math.atan2(e.x - m.x, e.z - m.z), kn = e.d.boss || dd < e.max * .02 ? 0 : 2.4 / (e.d.val > 2.5 ? 2.5 : 1); e.kx += Math.sin(a) * kn; e.kz += Math.cos(a) * kn } if (q.s > o.s) e.slowT = 2; if (q.f > o.f && !e.d.boss) e.iceT = 1.5; m.seen.set(id, {d: Math.max(o.d, q.d), s: q.s, f: q.f}) } } }
   for (const [id, m] of g.mates) { if (!ps.some(p => p.id === id && g.pl.includes(id)) || m.age > 20000) { dropMate(m); g.mates.delete(id); g.ui?.mates(); g.ui?.toast(m.name + ' hat den Turm verlassen') } }
   if (!g.host) { if (!hp || hp.age > 4000) { g.lost += dt; g.ui?.lost(g.lost); if (g.lost > 10) { g.lost = 0; g.hostGone = 1; setPh('over') } } else { if (g.lost) { g.lost = 0; g.ui?.lost(0) } guestSync(Net.hostState(hp.s)) } }
   sendT -= dt; if (sendT <= 0) { sendT = .05; for (const id of g.dmgOut.keys()) if (!g.foes.some(e => e.id === id)) g.dmgOut.delete(id); while (g.ev.length && (g.T * 100 - g.ev[0][2] > 130 || g.ev.length > 40)) g.ev.shift();
-    const o = {c: g.host ? 'h' : 'g', n: g.name, h: h.i, lv: h.lvl, rn: g.rn, pk: g.picked, p: [r2(h.x), r2(h.z), r2(((h.rot % PI2) + PI2) % PI2), Math.round(h.hp), S.hp, h.down ? 1 : 0, h.ac, h.uc, h.dc]};
+    const o = {c: g.host ? 'h' : 'g', n: g.name, h: h.i, lv: h.lvl, sk: h.sk, rn: g.rn, pk: g.picked, p: [r2(h.x), r2(h.z), r2(((h.rot % PI2) + PI2) % PI2), Math.round(h.hp), S.hp, h.down ? 1 : 0, h.ac, h.uc, h.dc, h.xc]};
     if (g.host) Object.assign(o, {ph: g.ph, sd: g.seed, tw: g.tw, fl: g.fl, wv: g.wv, ws: g.ws, gw: g.gw, ft: r2(g.ft), T: r2(g.T), tl: Math.ceil(g.tl || 0), pl: g.pl, E: encFoes(g.foes), V: g.ev.slice()}); else o.D = encDmg(g.dmgOut); n.send(o) } }
 function guestSync(s) { // Stand des Gastgebers übernehmen
   if (s.rn !== g.rn) return; if (s.fl !== g.fl || !g.arena) { g.fl = s.fl; g.wv = s.wv; g.ws = s.ws; g.gw = s.gw; enterFloor(); if (g.evSeen === 0) g.evSeen = s.V.length ? s.V[0][0] - 1 : 0; setPh(s.ph === 'travel' ? 'fight' : s.ph) } const nw = s.gw !== g.gw; g.wv = s.wv; g.ws = s.ws; g.gw = s.gw; g.tl = s.tl; g.T += cl(s.T - g.T, -1, 1) * .1; if (Math.abs(s.T - g.T) > 1) g.T = s.T; if (Math.abs(s.ft - g.ft) > .3) g.ft = s.ft;

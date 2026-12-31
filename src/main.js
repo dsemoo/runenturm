@@ -7,7 +7,7 @@ import {FX} from './fx.js';
 import {buildArena, buildAir} from './world.js';
 import {buzz} from './haptic.js';
 import {HEROES, FOES, BIOMES, metaCost} from './data.js';
-import {g, start, end, step, dodge, ult} from './game.js';
+import {g, start, end, step, dodge, ult, skinned} from './game.js';
 import * as UI from './ui.js';
 import {$, show, toast} from './ui.js';
 import {unlock, setMute, music, sfx, suspend} from './audio.js';
@@ -32,13 +32,13 @@ let mTw = -1, mArena = null, mHero = null, mSel = -1, mRing = null;
 function menuScene(on) { if (!on) { if (mArena) { mArena.dispose(); mArena = null } if (mHero) { scene.remove(mHero.g); mHero.dispose(); mHero = null; mSel = -1 } if (mRing) { FX.drop(mRing); mRing = null } return }
   if (mArena && mTw !== S.tw) { mArena.dispose(); mArena = null; mSel = -1; if (mHero) { scene.remove(mHero.g); mHero.dispose(); mHero = null } }
   if (!mArena) { FX.clear(); mTw = S.tw; mArena = buildArena(scene, 1, 77, true, S.tw); theme(mArena.th); air.weather(mArena.wx); music(mArena.th, 0) }
-  if (mSel !== S.sel) { mSel = S.sel; if (mHero) { scene.remove(mHero.g); mHero.dispose() } const h = HEROES[S.sel]; mHero = rig(h.rig).make(MAT.norm); mHero.k = h.kind; mHero.t = 0; scene.add(mHero.g); if (mRing) FX.drop(mRing); mRing = FX.decal({m: 5, x: 0, z: 0, r: 1.7, c: h.col, life: 1e9, add: 1}); FX.burst(0, .3, 0, h.col, 26, 3, .5, .8, {g: -4}) } }
+  if (mSel !== S.sel) { mSel = S.sel; if (mHero) { scene.remove(mHero.g); mHero.dispose() } const h = HEROES[S.sel]; mHero = rig(skinned(h, S.sk[h.id])).make(MAT.norm); mHero.k = h.kind; mHero.t = 0; scene.add(mHero.g); if (mRing) FX.drop(mRing); mRing = FX.decal({m: 5, x: 0, z: 0, r: 1.7, c: h.col, life: 1e9, add: 1}); FX.burst(0, .3, 0, h.col, 26, 3, .5, .8, {g: -4}) } }
 function toMenu() { end(); net?.leave(); net = null; $('hud').hidden = true; $('wipe').classList.remove('on'); $('pick').hidden = true; menuScene(true); show('menu'); UI.menu(S, act) }
 
 // ---------- Lauf ----------
 let banked = 0, xpB = 0;
 function bank() { const c = Math.floor(g.coins) - banked; const x = Math.round(g.kills + (g.fl - 1) * 12 * (1 + g.tw * .5) + g.bossKills * 60) - xpB; banked += c; xpB += x; S.coins += c; S.xp[g.h.def.id] += Math.max(0, x); S.best = Math.max(S.best, g.fl); S.tb[g.tw] = Math.max(S.tb[g.tw], g.fl); save() }
-function run(o) { menuScene(false); banked = 0; xpB = 0; g.hostGone = 0; g.ui = UI.hooks; UI.hooks.bank = bank; UI.hooks.onOver = over; const h = HEROES[S.sel]; show(null); $('menu').hidden = true; start({scene, hero: S.sel, lvl: UI.level(S.xp[h.id]), up: S.up, seed: Math.random() * 1e9 | 0, tw: S.tw, ...o}); UI.hudStart(); if (g.arena) theme(g.arena.th) }
+function run(o) { menuScene(false); banked = 0; xpB = 0; g.hostGone = 0; g.ui = UI.hooks; UI.hooks.bank = bank; UI.hooks.onOver = over; const h = HEROES[S.sel]; show(null); $('menu').hidden = true; start({scene, hero: S.sel, skin: S.sk[h.id], lvl: UI.level(S.xp[h.id]), up: S.up, seed: Math.random() * 1e9 | 0, tw: S.tw, ...o}); UI.hudStart(); if (g.arena) theme(g.arena.th) }
 function over() { const lv0 = UI.level(S.xp[g.h.def.id]), won = g.fl >= 15 && !!g.chest; bank(); if (won) { const first = S.tc <= g.tw, p = 300 * (g.tw + 1); S.tc = Math.max(S.tc, g.tw + 1); S.coins += p; banked += p; g.first = first } S.runs++; save(true); const lv = UI.level(S.xp[g.h.def.id]); setTimeout(() => { if (!g.on || g.ph !== 'over') return; $('hud').hidden = true; UI.over({t: won ? 'Turm bezwungen!' : g.hostGone ? 'Der Gastgeber ist weg' : 'Der Turm hat gesiegt', s: won ? (g.tw >= 4 ? 'Du hast alle Türme bezwungen.' : g.first ? `Neuer Turm frei: ${BIOMES[g.tw + 1].n}` : 'Wieder geschafft.') : g.hostGone ? 'Deine Beute ist gesichert.' : g.fl >= S.best ? `Neue Bestmarke: Ebene ${g.fl}` : `Du bist bis Ebene ${g.fl} gekommen.`, st: [[g.fl, 'Ebene'], [g.kills, 'Gegner'], [g.bossKills, g.bossKills === 1 ? 'Boss' : 'Bosse'], [Math.round(g.dealt).toLocaleString('de'), 'Schaden'], ['+' + banked, 'Runensplitter', 'c']], xp: `${g.h.def.name}: +${xpB} Erfahrung${lv > lv0 ? `, jetzt Stufe ${lv}` : ''}`}); document.querySelector('[data-a=oagain]').textContent = net && !g.hostGone ? 'Zur Lobby' : 'Nochmal' }, 900) }
 
 // ---------- Koop ----------
@@ -48,7 +48,7 @@ async function open(host) {
   unlock(); S.name = $('nm').value.trim() ? cleanName($('nm').value) : ''; save(); const code = host ? String(1000 + Math.random() * 9000 | 0) : $('code').value.replace(/\D/g, ''); if (code.length !== 4) { $('cerr').textContent = 'Der Code hat vier Ziffern.'; return } $('cerr').textContent = 'Verbinde …'; const bs = document.querySelectorAll('#coop .bt'); bs.forEach(b => b.disabled = true);
   try { const n = await Net.open(code, host); if ($('coop').hidden) { n.leave(); return } if (host) { await new Promise(r => setTimeout(r, 500)); if (n.peers().some(p => p.host && p.age < 4000)) { n.leave(); bs.forEach(b => b.disabled = false); return open(true) } } net = n; rn = Date.now() % 1e9 | 0; lastRn = -1; joinT = 0; order = []; $('cerr').textContent = ''; show('lobby'); menuScene(true); net.iv = setInterval(lobbyTick, 150); lobbyTick() } catch (e) { $('cerr').textContent = e.message } bs.forEach(b => b.disabled = false) }
 function lobbyTick() {
-  if (!net || g.on || document.hidden) return; const ps = net.peers().filter(p => p.age < 5000), me = {id: net.me, name: myName(), hero: S.sel, lv: UI.level(S.xp[HEROES[S.sel].id]), host: net.host}; const base = {n: me.name, h: S.sel, lv: me.lv, p: null, D: null};
+  if (!net || g.on || document.hidden) return; const ps = net.peers().filter(p => p.age < 5000), me = {id: net.me, name: myName(), hero: S.sel, lv: UI.level(S.xp[HEROES[S.sel].id]), host: net.host}; const base = {n: me.name, sk: S.sk[HEROES[S.sel].id], h: S.sel, lv: me.lv, p: null, D: null};
   if (net.host) { order = order.filter(i => ps.some(p => p.id === i)); for (const p of ps) if (!p.host && !order.includes(p.id)) order.push(p.id); const l = order.slice(0, 2).map(i => ps.find(p => p.id === i)); net.send({...base, c: 'h', ph: 'lobby', rn, pl: [net.me, ...order.slice(0, 2)].filter(Boolean), tw: S.tw, E: '', V: [], pk: 0}); if (!$('lobby').hidden) UI.lobby([me, ...l], net.code, true, l.length ? 'Alle da? Dann los.' : 'Gib deinen Freunden den Code.', S.tw) }
   else { net.send({...base, c: 'g', rn: 0, pk: 0}); const h = ps.find(p => p.host); if (!h) { joinT += .15; if (!$('lobby').hidden) UI.lobby([me], net.code, false, joinT > 6 ? 'Unter diesem Code ist gerade kein Spiel offen.' : 'Suche den Gastgeber …', null); return } joinT = 0; const s = Net.hostState(h.s), mine = s.pl.includes(net.me); if (!$('lobby').hidden) UI.lobby([h, me, ...ps.filter(p => p !== h && s.pl.includes(p.id))], net.code, false, s.ph !== 'lobby' ? 'Der Lauf ist schon unterwegs. Beim nächsten bist du dabei.' : s.pl.length >= 3 && !mine ? 'Die Gruppe ist voll.' : 'Warte, bis der Gastgeber startet.', s.tw);
     if (s.ph !== 'lobby' && s.ph !== 'over' && mine && s.rn !== lastRn) { lastRn = s.rn; g.pl = s.pl; g.slot = s.pl.indexOf(net.me); g.hostId = h.id; g.rn = s.rn; g.name = me.name; run({net, host: false, seed: s.sd, tw: s.tw}) } } }
@@ -65,6 +65,8 @@ function act(a, k) {
   if (a === 'sel') { S.sel = k; menuScene(true); UI.menu(S, act) }
   if (a === 'play') { if (!S.own.includes(h.id)) { if (S.coins >= h.price) { S.coins -= h.price; S.own.push(h.id); save(); sfx('legend'); FX.burst(0, 1, 0, h.col, 60, 7, .7, 1); UI.menu(S, act) } } else towers() }
   if (a === 'towers' && net?.host) towers(); if (a === 'tplay' && k <= S.tc) { S.tw = k; save(); if (net) { show('lobby'); menuScene(true) } else run({}) }
+  if (a === 'path') { show('path'); UI.path(S, act) }
+  if (a === 'skin') { S.sk[h.id] = k; save(); mSel = -1; menuScene(true); UI.path(S, act) }
   if (a === 'forge') { show('forge'); UI.forge(S, buy) } if (a === 'back') { if (net) show('lobby'); else { show('menu'); UI.menu(S, act) } }
   if (a === 'coop') { $('nm').value = S.name; $('cerr').textContent = ''; show('coop') } if (a === 'host') open(true); if (a === 'join') open(false); if (a === 'leave') toMenu(); if (a === 'lgo') hostGo();
   if (a === 'hprev' || a === 'hnext') { let i = S.sel; do i = (i + (a === 'hnext' ? 1 : HEROES.length - 1)) % HEROES.length; while (!S.own.includes(HEROES[i].id)); S.sel = i; save(); menuScene(true); lobbyTick() }
@@ -91,7 +93,7 @@ $('gl').addEventListener('pointerdown', e => { if (!g.on || stick !== null || e.
 addEventListener('pointermove', e => { if (e.pointerId !== stick) return; let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l } kn.style.transform = `translate(${dx}px,${dy}px)`; const v = l < 7 ? 0 : 1 / Math.max(30, Math.min(50, l)); g.input.x = dx * v; g.input.z = dy * v });
 const up = e => { if (e.pointerId !== stick) return; stick = null; g.input.x = g.input.z = 0; kn.style.transform = st.style.cssText = ''; setIn() }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
 $('bD').addEventListener('pointerdown', e => { e.preventDefault(); dodge() }); $('bU').addEventListener('pointerdown', e => { e.preventDefault(); if (g.h?.ult < 1) sfx('nope'); ult() });
-for (const n of ['pointerdown', 'touchend', 'click']) addEventListener(n, unlock, {passive: true}); for (const n of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (!e.target.closest('#ups,#plist,#hs,#tl,#path')) e.preventDefault() }, {passive: false});
+for (const n of ['pointerdown', 'touchend', 'click']) addEventListener(n, unlock, {passive: true}); for (const n of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (!e.target.closest('#ups,#plist,#hs,#tl,#nodes,#info')) e.preventDefault() }, {passive: false});
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stick = null; for (const k in keys) keys[k] = 0; g.input.x = g.input.z = 0; kn.style.transform = st.style.cssText = ''; suspend(); if (g.on && !net && g.ph !== 'over' && !g.paused) act('pause'); save(true) } else unlock() }); addEventListener('pagehide', () => { if (g.on && g.h) bank(); save(true) });
 
 // ---------- Bildschleife ----------
