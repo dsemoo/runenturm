@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '6.3', t: 'Bongo, neu geformt', l: [
+    ['Neu', 'Bongo ist komplett neu modelliert: freches Grinsen mit echten Zähnen, riesige bandagierte Fäuste, Robe über einer Schulter und Gebetsperlen'],
+    ['Grafik', 'Eigenes Studiolicht für alle Figuren: Gold und Eisen spiegeln, Gesichter haben mehr Tiefe'],
+    ['Grafik', 'Thump hat schärfere Oberflächen'],
+    ['Gleich geblieben', 'Stärke, Tempo und Fähigkeiten aller Helden'],
+  ]},
   {v: '6.2', t: 'Thump, neu geformt', l: [
     ['Neu', 'Thump ist der erste Held der neuen Klasse: komplett neu modelliert, mit ausdrucksstarkem Gesicht, Muskeln, Fingern und Hauern'],
     ['Grafik', 'Schulterplatten mit Dornen, kantige Armschienen, Lederschurz und ein Hammer mit leuchtenden Runen'],

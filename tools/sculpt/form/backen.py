@@ -27,6 +27,13 @@ def eben(v,f): # Treppchen des Gitters ausbügeln, ohne zu schrumpfen
     e=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1),axis=0); dg=np.maximum(np.bincount(e.ravel(),minlength=len(v)),1)[:,None]
     for q in (.5,-.52)*2: z=np.zeros_like(v); np.add.at(z,e[:,0],v[e[:,1]]); np.add.at(z,e[:,1],v[e[:,0]]); v=v+q*(z/dg-v)
     return v
+def abwickeln(P,F,s): # UV je Dreiecksecke mit xatlas; s: gewünschte Schärfe je Dreieck (größer = mehr Textur)
+    import xatlas; at=xatlas.Atlas(); gr=[np.nonzero(s==x)[0] for x in np.unique(s)]
+    for g in gr: u,k=np.unique(F[g],return_inverse=True); at.add_mesh((P[u]*s[g[0]]).astype('f4'),k.reshape(-1,3).astype('u4'))
+    po=xatlas.PackOptions(); po.resolution=TS; po.padding=4; at.generate(xatlas.ChartOptions(),po); assert at.atlas_count==1,'UV passt nicht auf ein Bild'
+    uv=np.zeros((len(F),3,2),'f4'); m=max(at.width,at.height)
+    for n,g in enumerate(gr): _,fi,u=at[n]; assert len(fi)==len(g); uv[g]=(u*[at.width/m,at.height/m])[fi]
+    a=(uv*TS).astype(float); e,h=a[:,1]-a[:,0],a[:,2]-a[:,0]; print('Inseln',at.chart_count,'Textur genutzt %.0f %%'%(np.abs(e[:,0]*h[:,1]-e[:,1]*h[:,0]).sum()/2/TS**2*100)); assert 0<=uv.min() and uv.max()<=1; return uv.reshape(-1,2)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; col=sc.collection
 def act(o): bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o
 HI=[];LO=[];SK=['']+[k for k in ('1','2')]; ges=sum(t.tris for t in fg.S.values()); inf={}
@@ -40,9 +47,10 @@ for k,t in fg.S.items():
     if m=='holz': a=noise(v*np.array([1,1,.09]),75); h=.0045*a; ton=(.62+.62*a)[:,None]
     if m=='eisen': a=noise(v,11); b=noise(v,38); kr=np.clip(noise(v*np.array([1.,.10,.6]),95)-.80,0,1)*5; h=.0006*b-.0005*kr; ton=(.90+.14*a+.10*kr)[:,None]; ro=ro+(.16*(a-.45)+.06*(b-.5))[:,None]
     if m=='gold': a=noise(v,22); h=.0011*a; ton=(.90+.16*a)[:,None]; ro=ro+.16*(a[:,None]-.5)
+    if m=='stoff': a=noise(v,85); b=noise(v,12); h=.0009*a; ton=(.90+.10*b+.08*a)[:,None]
     if m=='haar': a=noise(v,34); h=.0010*a; ton=(.90+.18*a)[:,None]
     if m=='horn': a=noise(v,30); ton=(.90+.14*a)[:,None]; h=.0008*a
-    kante=np.clip((cu-5)/30,0,1); fuge=np.clip((-cu-5)/34,0,1); v2=v+n*h[:,None]; KS={'haut':(.14,.40),'leder':(.42,.50),'holz':(.45,.5),'eisen':(.75,.55),'gold':(.55,.65),'haar':(.40,.34),'horn':(.10,.35)}.get(m,(0,0)); src=getattr(t,'src',None) or t.col
+    kante=np.clip((cu-5)/30,0,1); fuge=np.clip((-cu-5)/34,0,1); v2=v+n*h[:,None]; KS={'haut':(.14,.40),'leder':(.42,.50),'holz':(.45,.5),'eisen':(.75,.55),'gold':(.55,.65),'stoff':(.34,.45),'haar':(.40,.34),'horn':(.10,.35)}.get(m,(0,0)); src=getattr(t,'src',None) or t.col
     cols=[];fx=[]
     for s in SK:
         q=tausch(src,s) if s else None; bc=fg.hexc(t.col) if q is None else np.clip(q[0],0,1); mt=max(t.metal,q[1][1] if q is not None else 0); gl=max(t.glow,.12*q[1][0] if q is not None else 0); bc=bc*(1-min(1,q[1][0])*np.array([.42,.10,.12])) if q is not None and not t.glow else bc # leuchtende Skins gedämpft, sonst verschwinden die Formen
@@ -69,10 +77,9 @@ for p in me.polygons:
         if fr: break
     hid[p.index]=not fr
 import bmesh; bm=bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.faces[i] for i in np.nonzero(hid)[0]],context='FACES'); bm.to_mesh(me); bm.free(); say('verdeckt',hid.sum(),'bleiben',len(me.polygons))
-bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.35,island_margin=0,area_weight=.3); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT')
+me.uv_layers.new(name='uv')
 nv=len(me.vertices); nl=len(me.loops); vz=np.empty(nv*3,'f4'); me.vertices.foreach_get('co',vz); vz=vz.reshape(-1,3); lv=np.empty(nl,'i4'); me.loops.foreach_get('vertex_index',lv); uv=np.empty(nl*2,'f4'); me.uv_layers[0].data.foreach_get('uv',uv); uv=uv.reshape(-1,2); te=np.empty(nv,'i4'); me.attributes['teil'].data.foreach_get('value',te); G=np.stack([vz[:,0],vz[:,2],-vz[:,1]],1)
-gk=np.array([fg.DICHTE.get(k,1.) for k in fg.S]); s=gk[te[lv]]*np.where(fg.wichtig(G[lv]),1.55,1.); s=np.repeat(s.reshape(-1,3).max(1),3); uv*=s[:,None]; me.uv_layers[0].data.foreach_set('uv',uv.ravel())
-bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.pack_islands(margin=3./TS,rotate=True,scale=True); bpy.ops.object.mode_set(mode='OBJECT'); say('abgewickelt')
+gk=np.array([fg.DICHTE.get(k,1.) for k in fg.S]); s=(gk[te[lv]]*np.where(fg.wichtig(G[lv]),1.55,1.)).reshape(-1,3).max(1).round(3); uv=abwickeln(vz,lv.reshape(-1,3),s); me.uv_layers[0].data.foreach_set('uv',uv.ravel()); say('abgewickelt')
 sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.use_denoising=False
 w=bpy.data.worlds.new('w'); sc.world=w; w.light_settings.distance=.22
 # Verschattung auf das feine Netz; das schlanke ist dabei ausgeblendet

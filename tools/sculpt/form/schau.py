@@ -9,7 +9,7 @@ tot=0
 for k,t in fg.S.items():
     v,f=t.mesh(q); n=nrm(v,f); c=fg.mal(k,v.astype(float),n,np.tile(fg.hexc(t.col),(len(v),1))); tot+=len(f)
     if k=='auge': c=fg.auge(v.astype(float))
-    if k[0:2] in('ko','ho','wi','kg','ru'): v=v+np.array([0,0,-4.])
+    v=v-np.array([0,0,4.])*(v[:,2:3]>2) # Waffen und Hände zurück an den Körper
     me=bpy.data.meshes.new(k); me.from_pydata(np.c_[v[:,0],-v[:,2],v[:,1]].tolist(),[],f.tolist()); me.shade_smooth(); a=me.color_attributes.new('Col','FLOAT_COLOR','POINT'); a.data.foreach_set('color',np.c_[lin(c),np.ones(len(c))].astype('f4').ravel()); o=bpy.data.objects.new(k,me); sc.collection.objects.link(o)
     m=bpy.data.materials.new(k); B=m.node_tree.nodes['Principled BSDF']; vc=m.node_tree.nodes.new('ShaderNodeVertexColor'); vc.layer_name='Col'; m.node_tree.links.new(vc.outputs[0],B.inputs['Base Color']); B.inputs['Roughness'].default_value=t.rough; B.inputs['Metallic'].default_value=t.metal
     if t.glow: m.node_tree.links.new(vc.outputs[0],B.inputs['Emission Color']); B.inputs['Emission Strength'].default_value=2

@@ -1,6 +1,6 @@
 # Thump, der Troll-Schmied. Modelliert in der Haltung des Skeletts (Arme schräg, Hammer 4 m davor, damit nichts verschmilzt)
 from form import *
-pi=np.pi; S={}
+S={}
 def T(n,*a,**k): S[n]=Ton(n,*a,**k); return S[n]
 U=V(.814,-.581,0); N=V(.581,.814,0); Hd=V(1.056,.591,0) # Handrichtung, Handrücken, Griffmitte
 hd=lambda n,u,z:tuple(Hd+N*n+U*u+V(0,0,z))
@@ -29,10 +29,7 @@ s.add(tube([(-.03,1.352,.372),(.06,1.348,.385),(.15,1.382,.345),(.225,1.40,.25)]
 E=V(.121,1.285,.308)
 s.cut(ell(tuple(E+V(.004,-.004,.055)),(.098,.084,.07)),.03)
 s.cut(custom(lambda p:np.maximum(ln(p-V(.0,1.146,.42))-.0,0)+9,(0,1.1,.4),.1),0)
-def lid(up):
-    a=V(-.20,1,-.05) if up else V(.12,-1,.10); a=a/ln(a); o=.036 if up else .042
-    return custom(lambda p:smax(smax(ln(p-E)-.1005,-(ln(p-E)-.082),.006),o-(p-E)@a,.012),tuple(E),.1)
-s.add(lid(1),'head',.010).add(lid(0),'head',.014)
+s.add(lid(E,.0865,1),'head',.010).add(lid(E,.0865,0),'head',.014)
 s.add(tube([(.055,1.205,.425),(.12,1.19,.405),(.19,1.215,.345)],[.018,.024,.014],8),'head',.03) # Tränensack
 # Mundspalt mit Lippen
 def M(y,z,r): return tube([(0,1.120+y,.492+z),(.075,1.116+y,.476+z),(.150,1.128+y,.425+z),(.215,1.172+y,.335+z)],r,14)
@@ -74,10 +71,6 @@ for sd in (1,-1): # Brauen und Koteletten
 # ---------- Leder ----------
 R1=lambda a,rx,rz,y,zc:(rx*np.sin(a),y,zc+rz*np.cos(a))
 g=T('guertel','#6a3a1c',.0065,1500,True,.62)
-def ring(y,rx,rz,h_,t,zc=.03,ty=0): # umlaufendes Band mit runden Kanten
-    def f(p):
-        q=p-V(0,y,zc); l=np.sqrt((q[...,0]/rx)**2+(q[...,2]/rz)**2); d=(l-1)*min(rx,rz); a=np.abs(d)-t+.008; b=np.abs(q[...,1]-ty*q[...,2])-h_+.008; return np.sqrt(np.maximum(a,0)**2+np.maximum(b,0)**2)+np.minimum(np.maximum(a,b),0)-.008
-    return custom(f,(0,y,zc),max(rx,rz)+.04)
 g.add(ring(.485,.392,.352,.058,.020),'hip',0).groove(ring(.527,.412,.372,.001,.001),-.0,.006)
 def bahn(a,w,y0,y1,out,rag): # Schürzenstreifen: dicke Lederbahn, unten ausgefranst
     c=V(np.sin(a)*.395,0,.03+np.cos(a)*.355); nx=V(np.sin(a)*.9,0,np.cos(a)); nx/=ln(nx); tx=V(nx[2],0,-nx[0])
@@ -101,10 +94,6 @@ b.add(riemen(),'body',0)
 # ---------- Eisen ----------
 i=T('eisen','#7b89a6',.0062,2800,True,.34,1)
 Ps=V(.545,1.035,0); An=V(np.sin(.55),np.cos(.55),0)
-def schale(c,r,t,ax,lo,hi=9): # Kugelschale mit Dicke, an der Achse abgeschnitten
-    c=V(*c); r=V(*r)
-    def f(p): q=p-c; a=ln(q/r); d=a*(a-1)/(ln(q/(r*r))+1e-9); y=q@ax; return smax(smax(np.abs(d)-t,lo-y,.010),y-hi,.010)
-    return custom(f,tuple(c),float(r.max())+t)
 i.add(schale(Ps,(.262,.250,.262),.016,An,.045),'arm*',0).add(schale(Ps-An*.055,(.285,.270,.285),.014,An,-.045,.085),'arm*',0)
 fx=V(.835,.748,0)
 def mansch(c,r0,r1,h_,t): # Armschiene, kantig (acht Flächen)
@@ -114,10 +103,6 @@ def mansch(c,r0,r1,h_,t): # Armschiene, kantig (acht Flächen)
     return custom(f,tuple(c),max(r0,r1)*1.1+h_)
 i.add(mansch((.868,.725,0),.182,.164,.074,.017),'fore*',0)
 gd=T('gold','#ffb627',.0055,4200,True,.26,1)
-def reif(c,ax,r,t,sq=1.): # Zierreif um eine Achse, abgeflacht
-    c=V(*c)
-    def f(p): q=p-c; y=q@ax; l=ln(q-y[...,None]*ax); return np.sqrt((l-r)**2+(y*sq)**2)-t
-    return custom(f,tuple(c),r+t)
 gd.add(reif(Ps-An*.100,An,.281,.0235,.8),'arm*',0).add(reif(Ps+An*.045,An,.262,.017),'arm*',0)
 for k in range(5):
     a=k*pi*2/5+.3; t1=np.cross(An,V(0,0,1)); gd.add(ell(tuple(Ps-An*.028+(t1*np.cos(a)+V(0,0,1)*np.sin(a))*.300),.024),'arm*',.004)
@@ -157,12 +142,8 @@ def rune(face): # Ambossrune: zwei Winkel und ein Strich, eingelassen
 rune(0); rune(1); rune(-1)
 
 # ---------- Bemalung: weiche Verläufe wie mit dem Pinsel, Farbe in Spielkoordinaten ----------
-hexc=lambda c:np.array([int(c[i:i+2],16)/255 for i in (1,3,5)])
-def blob(p,c,r,sym=True):
-    q=p.copy(); q[:,0]=np.abs(q[:,0]) if sym else q[:,0]; return np.exp(-((((q-np.array(c))/np.array(r))**2).sum(1)))[:,None]
 def mal(n,p,no,c,skin=''): # c: Grundfarbe je Punkt (n,3) in sRGB
     y=p[:,1:2]; up=no[:,1:2]
-    lay=lambda c,f,k:c*(1-f)+c*np.array(k)*f
     if n=='haut':
         hell=1-(1-c)*np.array([.56,.42,.45]); f=np.clip(blob(p,(0,.66,.36),(.27,.25,.22))*1.0+blob(p,(0,1.07,.40),(.16,.07,.14))*.55+blob(p,(.17,.98,.33),(.15,.11,.10))*.28,0,.85); c=c*(1-f)+hell*f
         f=np.clip(blob(p,(0,1.185,.53),(.085,.075,.075))*.75+blob(p,(.19,1.20,.37),(.07,.05,.07))*.35+blob(p,(.42,1.35,.08),(.17,.07,.05))*.62,0,1); c=c*(1-f)+(c*.4+np.array([.92,.36,.62])*.6)*f # Nase, Wangen, Ohrmuscheln rosig
@@ -177,10 +158,7 @@ def mal(n,p,no,c,skin=''): # c: Grundfarbe je Punkt (n,3) in sRGB
     elif n in('gold','kgold','niete'): c=lay(c,np.clip(up,0,1)*.4,(1.1,1.18,1.45)); c=lay(c,np.clip(-up,0,1)*.5,(.80,.52,.45))
     return c
 E_R=.0865
-def auge(p,iris='#ffa01a',blick=(-.06,-.10,1)): # Iris mit Verlauf, dunkler Ring, Pupille, Glanzpunkt
-    sd=np.sign(p[:,:1]); g=(p-E*np.c_[sd,np.ones((len(p),2))])/E_R; b=np.array(blick,float); b/=np.linalg.norm(b); d=np.arccos(np.clip(g@b,-1,1))[:,None]; ir=hexc(iris); st=lambda a,e:np.clip((d-a)/e,0,1)
-    c=np.tile(hexc('#fff8ee'),(len(p),1)); c=c*(1-.28*np.clip((g[:,1:2]-.15)*1.6,0,1)); i=ir*(.62+.75*np.clip(.42-(g-b)[:,1:2]*1.1,0,1)); i=i*(1-st(.50,.06))+ir*.22*st(.50,.06); c=i*(1-st(.60,.03))+c*st(.60,.03); c=.03*(1-st(.27,.03))+c*st(.27,.03)
-    l=np.array([.30,.34,1.]); l/=np.linalg.norm(l); k=np.clip((.13-np.arccos(np.clip(g@l,-1,1))[:,None])/.03,0,1); return c*(1-k)+k
+auge=lambda p:augen(p,E,E_R,'#ffa01a')
 AUGE=dict(E=E,r=E_R)
 for k_ in('eisen','kopf'): S[k_].src='#8996ac'
 OFFEN={'riemen','guertel'} # wird bei Bewegung sichtbar: nichts wegschneiden

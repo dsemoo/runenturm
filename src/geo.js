@@ -102,9 +102,16 @@ let noise;
 function noiseTex() { if (noise) return noise; const n = 512, d = new Uint8Array(n * n * 4), h = (x, y, s) => { x = ((x % s) + s) % s; y = ((y % s) + s) % s; const a = Math.sin(x * 127.1 + y * 311.7 + s) * 43758.5; return a - Math.floor(a) };
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, w = .5; for (const s of [8, 16, 32, 64, 128, 256]) { const u = x / n * s, t = y / n * s, i = Math.floor(u), j = Math.floor(t), f = u - i, g = t - j, F = f * f * (3 - 2 * f), H = g * g * (3 - 2 * g); a += w * ((h(i, j, s) * (1 - F) + h(i + 1, j, s) * F) * (1 - H) + (h(i, j + 1, s) * (1 - F) + h(i + 1, j + 1, s) * F) * H); w *= .55 } d.fill(Math.min(255, a * 235), (y * n + x) * 4, (y * n + x) * 4 + 4) }
   noise = new T.DataTexture(d, n, n); noise.wrapS = noise.wrapT = T.RepeatWrapping; noise.magFilter = T.LinearFilter; noise.minFilter = T.LinearMipmapLinearFilter; noise.generateMipmaps = true; noise.anisotropy = 8; noise.needsUpdate = true; return noise }
+// Fotostudio nur für die Figuren: Lichtflächen, die sich in Gold und Eisen spiegeln. Die Welt behält ihr eigenes Umgebungslicht
+export const STUDIO = {t: null, p: .56};
+export function studio(R) { const s = new T.Scene(), add = (c, k, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m) };
+  const r = new T.Mesh(new T.SphereGeometry(20, 24, 16), new T.MeshBasicMaterial({side: T.BackSide, vertexColors: true})), n = r.geometry.attributes.position, c = [], a = new T.Color(0x2a1f3a), b = new T.Color(0xb9c4ff), q = new T.Color(); for (let i = 0; i < n.count; i++) { q.lerpColors(a, b, (n.getY(i) / 20 + 1) / 2); c.push(q.r, q.g, q.b) } r.geometry.setAttribute('color', new T.Float32BufferAttribute(c, 3)); s.add(r);
+  add(0xffe9c8, 9, 7, 5, 6, 8, 7); add(0xfff4e4, 6, 2, 9, -9, 3, 5); add(0xa58bff, 7, 2.5, 10, -7, 3, -8); add(0x8fd0ff, 5, 2.5, 10, 9, 2, -6); add(0xffa766, 1.6, 9, 4, 0, -8, 5);
+  const p = new T.PMREMGenerator(R); STUDIO.t = p.fromScene(s, .02).texture; p.dispose(); s.traverse(o => { o.geometry?.dispose(); o.material?.dispose() }) }
 export const WIND = {value: 0}, WET = {value: 0}, SNOW = {value: 0};
 export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, tintP = 0, world = false, maps} = {}) {
   const M = new T.MeshStandardMaterial(maps ? {map: maps.c, normalMap: maps.n, normalScale: new T.Vector2(1, -1), roughnessMap: maps.o, roughness: 1} : {vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}, uWet: WET, uSnow: SNOW, uWind: WIND};
+  if (maps && STUDIO.t) { M.envMap = STUDIO.t; M.envMapIntensity = STUDIO.p }
   M.userData.u = u; if (maps) M.defines = {...M.defines, SCULPT: 1}; if (world) M.defines = {...M.defines, WORLDN: 1};
   M.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);

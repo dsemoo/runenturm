@@ -3,7 +3,7 @@ import {look, load} from './sculpt.js';
 import {TRACKS, pick} from './tracks.js';
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {MAT, looks, WIND} from './geo.js';
+import {MAT, looks, WIND, studio} from './geo.js';
 import {warte} from './sculpt.js';
 import {rig, animate} from './models.js';
 import {FX, uLin} from './fx.js';
@@ -27,7 +27,7 @@ import {S, save, onChange} from './save.js';
 import {Net, cleanName} from './net.js';
 
 const R = new T.WebGLRenderer({canvas: $('gl'), antialias: true, powerPreference: 'high-performance'}); R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = 1.08; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap;
-const scene = new T.Scene(), cam = new T.PerspectiveCamera(34, 2, .5, 120); { const p = new T.PMREMGenerator(R); scene.environment = p.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .38; p.dispose() }
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(34, 2, .5, 120); { const p = new T.PMREMGenerator(R); scene.environment = p.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .38; p.dispose() } studio(R);
 const sun = new T.DirectionalLight(0xffffff, 2.2), hemi = new T.HemisphereLight(0xffffff, 0x444444, 1), own = new T.PointLight(0xffd8a0, 9, 9, 1.4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, {left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 50}); sun.shadow.bias = -.0006; sun.shadow.normalBias = .03; sun.shadow.intensity = .82; scene.add(sun, sun.target, hemi, own);
 FX.init(scene, $('ov')); const air = buildAir(scene), dome = buildSky(scene), post = makePost(R, scene, cam, sun);
 // Automatische Tests laufen ohne Grafikkarte, dort bleibt der Shader aus (#shader erzwingt ihn)

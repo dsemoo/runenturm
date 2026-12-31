@@ -87,6 +87,8 @@ class Ton:
         for b,w in W.items():
             if b[-1]=='*': l=p[:,0]>0; out[b[:-1]+'L']=out.get(b[:-1]+'L',0)+w*l; out[b[:-1]+'R']=out.get(b[:-1]+'R',0)+w*~l
             else: out[b]=out.get(b,0)+w
+        for a,b in (('handL','off'),('handR','wep')): # Hände und Waffen hängen an eigenen Knochen
+            if a in out: out[b]=out.get(b,0)+out.pop(a)
         return out
     def mesh(s,q=1.):
         vox=s.vox*q; lo=np.full(3,9.); hi=np.full(3,-9.)
@@ -99,3 +101,28 @@ class Ton:
             r=d[3:][::-1]; d=np.concatenate([r,d[3:]],0); lo=lo.copy(); lo[0]=.5*vox-(len(r))*vox
         d=np.pad(d,1,constant_values=.05); v,f,_,_=marching_cubes(d,0.); v=(v-1)*vox+lo
         return v.astype(F),f
+# ---------- Bausteine für alle Figuren ----------
+pi=np.pi
+def ring(y,rx,rz,h_,t,zc=.03,ty=0): # umlaufendes Band mit runden Kanten
+    def f(p):
+        q=p-V(0,y,zc); l=np.sqrt((q[...,0]/rx)**2+(q[...,2]/rz)**2); d=(l-1)*min(rx,rz); a=np.abs(d)-t+.008; b=np.abs(q[...,1]-ty*q[...,2])-h_+.008; return np.sqrt(np.maximum(a,0)**2+np.maximum(b,0)**2)+np.minimum(np.maximum(a,b),0)-.008
+    return custom(f,(0,y,zc),max(rx,rz)+.04)
+def schale(c,r,t,ax,lo,hi=9): # Kugelschale mit Dicke, an der Achse abgeschnitten
+    c=V(*c); r=V(*r)
+    def f(p): q=p-c; a=ln(q/r); d=a*(a-1)/(ln(q/(r*r))+1e-9); y=q@ax; return smax(smax(np.abs(d)-t,lo-y,.010),y-hi,.010)
+    return custom(f,tuple(c),float(r.max())+t)
+def reif(c,ax,r,t,sq=1.): # Zierreif um eine Achse, abgeflacht
+    c=V(*c)
+    def f(p): q=p-c; y=q@ax; l=ln(q-y[...,None]*ax); return np.sqrt((l-r)**2+(y*sq)**2)-t
+    return custom(f,tuple(c),r+t)
+def lid(E,r,up,o=None,a=None): # Augenlid mit Dicke um einen Augapfel (E, Radius r); o: wie weit geöffnet, a: Neigung
+    a=V(*a) if a is not None else V(-.20,1,-.05) if up else V(.12,-1,.10); a=a/ln(a); o=(.036 if up else .042) if o is None else o
+    return custom(lambda p:smax(smax(ln(p-E)-r-.014,-(ln(p-E)-r+.0045),.006),o-(p-E)@a,.012),tuple(E),r+.0135)
+hexc=lambda c:np.array([int(c[i:i+2],16)/255 for i in (1,3,5)])
+def blob(p,c,r,sym=True):
+    q=p.copy(); q[:,0]=np.abs(q[:,0]) if sym else q[:,0]; return np.exp(-((((q-np.array(c))/np.array(r))**2).sum(1)))[:,None]
+lay=lambda c,f,k:c*(1-f)+c*np.array(k)*f # Lasur: Farbe c mit Faktor k abtönen
+def augen(p,E,R,iris,blick=(-.06,-.10,1),pup=.27): # Iris mit Verlauf, dunkler Ring, Pupille, Glanzpunkt
+    sd=np.sign(p[:,:1]); g=(p-E*np.c_[sd,np.ones((len(p),2))])/R; b=np.array(blick,float); b/=np.linalg.norm(b); d=np.arccos(np.clip(g@b,-1,1))[:,None]; ir=hexc(iris); st=lambda a,e:np.clip((d-a)/e,0,1)
+    c=np.tile(hexc('#fff8ee'),(len(p),1)); c=c*(1-.28*np.clip((g[:,1:2]-.15)*1.6,0,1)); i=ir*(.62+.75*np.clip(.42-(g-b)[:,1:2]*1.1,0,1)); i=i*(1-st(.50,.06))+ir*.22*st(.50,.06); c=i*(1-st(.60,.03))+c*st(.60,.03); c=.03*(1-st(pup,.03))+c*st(pup,.03)
+    l=np.array([.30,.34,1.]); l/=np.linalg.norm(l); k=np.clip((.13-np.arccos(np.clip(g@l,-1,1))[:,None])/.03,0,1); return c*(1-k)+k

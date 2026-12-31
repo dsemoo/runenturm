@@ -8,6 +8,7 @@ Verbindlich für jede Figur. Maßstab ist seit 6.2 **Thump** (`tools/sculpt/form
 - Gesicht: Brauenwulst, Lider mit Dicke, Tränensack, Nase mit Flügeln, offener Mund mit Zähnen. Hände haben einzelne Finger und einen abgesetzten Daumen.
 - Metall sind Platten mit abgeschrägten Kanten, Gold nur als Zierreif.
 - Nur eigene Entwürfe. Vorbilder geben die Klasse vor, nie die Figur.
+- Abwicklung mit xatlas (`pip install xatlas`), Gesicht bekommt 1,55-fache Schärfe. Figuren haben ein eigenes Umgebungslicht (`studio()` in geo.js), die Welt nicht.
 - Budget: rund 19.000 Dreiecke und 1024er Texturen für Helden.
 
 1. **Form zuerst.** Eigene Silhouette, die man als schwarzen Schatten erkennt. Nichts darf wie gestapelte Kugeln oder Klötze aussehen. Schwache Form wird neu entworfen, nicht mit Texturen überdeckt.
