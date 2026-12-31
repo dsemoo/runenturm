@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.3', t: 'Feinschliff', l: [
+    ['Besser', 'Beim Auftritt eines Bosses blenden sich Knöpfe und Zahlen kurz aus, du siehst ihn ganz'],
+    ['Besser', 'Hochformat: Im Hauptmenü verdeckt nichts mehr den Kopf deines Helden'],
+  ]},
   {v: '5.2', t: 'Parade', l: [
     ['Neu', 'Weichst du im letzten Moment aus, schleuderst du auch Pfeile und Feuerkugeln zurück auf den nächsten Gegner'],
     ['Neu', 'Auch Schockwellen von Bossen lassen sich jetzt parieren. Pro Rolle klappt eine Parade'],

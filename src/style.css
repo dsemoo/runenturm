@@ -215,3 +215,5 @@ body:has(>#bin.on)>#hud{animation:binh 1.75s both}@keyframes binh{0%,84%{opacity
 .wr{display:grid;grid-template-columns:auto auto;gap:0 12px;align-items:center;text-align:left;padding:7px 12px;border-radius:14px;border:3px solid #0d0a16;background:linear-gradient(#5a3a22,#33200f);box-shadow:inset 0 0 0 2px #c08a3a,0 5px 12px #0009;color:#fff}.wr b{font-size:16px}.wr small{grid-column:1;font-size:12px;opacity:.85}.wr i{grid-column:2;grid-row:1/3;font-style:normal;font-weight:800;color:#8af0ff}.wr:disabled{filter:grayscale(.8) brightness(.7)}.wr:active{transform:translateY(2px)}
 body:has(#pick:not([hidden])) #toast,body:has(#way:not([hidden])) #toast{bottom:auto;top:calc(var(--t) + 6px);left:auto;right:calc(var(--r) + 6px);transform:none;max-width:27vw;font-size:13px}
 #wares .have{align-self:center;color:#8ff3ff;font-weight:700;font-size:15px;text-shadow:0 2px 0 #0008}
+/* Beim Auftritt eines Bosses gehört ihm das Bild; die Knöpfe bleiben bedienbar */
+.rb,#stick,#ov{transition:opacity .22s,transform .08s}.auftritt .rb,.auftritt #stick,.auftritt #ov{opacity:0}
