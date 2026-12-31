@@ -1,6 +1,14 @@
 # Grafik-Standard von Rune Tower
 
-Verbindlich für jede Figur. Maßstab sind Fuse (Goblin), Cleave (Wikinger) und Skullking.
+Verbindlich für jede Figur. Maßstab ist seit 6.2 **Thump** (`tools/sculpt/form/thump.py`).
+
+## Ton-Stufe (seit 6.2)
+- Figuren werden als Abstandsfelder geformt (`form.py`: verschmelzen, einschneiden, Rillen, Platten mit Dicke), nicht aus Grundkörpern gesteckt. Ablauf: `alles.sh <modell> <id>`, danach `tools/portraits.sh`.
+- Große ruhige Flächen, Farbe in Verläufen. Struktur nur dort, wo das Material sie braucht. Keine Knet-Oberfläche.
+- Gesicht: Brauenwulst, Lider mit Dicke, Tränensack, Nase mit Flügeln, offener Mund mit Zähnen. Hände haben einzelne Finger und einen abgesetzten Daumen.
+- Metall sind Platten mit abgeschrägten Kanten, Gold nur als Zierreif.
+- Nur eigene Entwürfe. Vorbilder geben die Klasse vor, nie die Figur.
+- Budget: rund 19.000 Dreiecke und 1024er Texturen für Helden.
 
 1. **Form zuerst.** Eigene Silhouette, die man als schwarzen Schatten erkennt. Nichts darf wie gestapelte Kugeln oder Klötze aussehen. Schwache Form wird neu entworfen, nicht mit Texturen überdeckt.
 2. **Proportionen.** Heroisch-stilisiert: großer Kopf, breite Schultern, kräftige Hände und Füße. Schuhe sind Stiefel mit Schaft, Kappe und Sohle, keine Pfoten.

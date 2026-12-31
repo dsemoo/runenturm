@@ -1,5 +1,16 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '6.2', t: 'Thump, neu geformt', l: [
+    ['Neu', 'Thump ist der erste Held der neuen Klasse: komplett neu modelliert, mit ausdrucksstarkem Gesicht, Muskeln, Fingern und Hauern'],
+    ['Grafik', 'Schulterplatten mit Dornen, kantige Armschienen, Lederschurz und ein Hammer mit leuchtenden Runen'],
+    ['Grafik', 'Auch Royal Gold und Starfire sind neu bemalt'],
+    ['Gleich geblieben', 'Stärke, Tempo und Fähigkeiten von Thump'],
+  ]},
+  {v: '6.1', t: 'Freie Sicht im Feuer', l: [
+    ['Besser', 'Beim Ultimate stehen Feuer, Eis und Gift als Ring um deinen Helden, statt ihn zu verdecken'],
+    ['Grafik', 'Flammen sind unterschiedlich groß, neigen sich und sprühen Glut'],
+    ['Gleich geblieben', 'Schaden, Reichweite und Dauer aller Ultimates'],
+  ]},
   {v: '6.0', t: 'Auf allen Vieren', l: [
     ['Neu', 'Alle Vierbeiner greifen mit einem echten Ausfallschritt an und stehen dabei fest auf dem Boden'],
     ['Bosse', 'Deepwing hat geschwungene Flügel statt flacher Dreiecke'],

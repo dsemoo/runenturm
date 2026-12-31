@@ -1,0 +1,101 @@
+# Ton-Stufe: Figuren als Abstandsfelder formen (weich verschmelzen, einschneiden, Platten mit Dicke), dann hochaufgelöstes Netz.
+# Koordinaten wie im Spiel: x links, y oben, z vorn. Alle Längen in Metern.
+import numpy as np
+from skimage.measure import marching_cubes
+F=np.float32
+def V(*a): return np.array(a,F)
+def rot(rx=0,ry=0,rz=0):
+    c,s=np.cos,np.sin; X=np.array([[1,0,0],[0,c(rx),-s(rx)],[0,s(rx),c(rx)]]); Y=np.array([[c(ry),0,s(ry)],[0,1,0],[-s(ry),0,c(ry)]]); Z=np.array([[c(rz),-s(rz),0],[s(rz),c(rz),0],[0,0,1]]); return (Z@Y@X).astype(F)
+ln=lambda q:np.sqrt((q*q).sum(-1))
+smin=lambda a,b,k:np.minimum(a,b)-np.maximum(k-np.abs(a-b),0)**2/(4*k) if k>0 else np.minimum(a,b)
+smax=lambda a,b,k:-smin(-a,-b,k)
+# Grundformen: (Funktion, Mitte, Reichweite)
+def ell(c,r,R=None):
+    c=V(*c); r=V(*r) if np.ndim(r) else V(r,r,r)
+    def f(p):
+        q=p-c; q=q@R if R is not None else q; a=ln(q/r); b=ln(q/(r*r))+1e-9; return a*(a-1)/b
+    return f,c,float(r.max())
+def box(c,h,r=.01,R=None,ch=0):
+    c=V(*c); h=V(*h)
+    def f(p):
+        q=p-c; u=np.abs(q@R if R is not None else q); q=u-h+r; d=ln(np.maximum(q,0))+np.minimum(q.max(-1),0)-r
+        if ch: # schräg geschliffene Kanten
+            for i,j in ((0,1),(1,2),(0,2)): d=smax(d,(u[...,i]-h[i]+u[...,j]-h[j]+ch)/1.4142,.004)
+        return d
+    return f,c,float(ln(h))
+def cap(a,b,ra,rb=None):
+    a,b=V(*a),V(*b); rb=ra if rb is None else rb; ba=b-a; L=float(ba@ba)+1e-9
+    def f(p): q=p-a; h=np.clip(q@ba/L,0,1); return ln(q-h[...,None]*ba)-(ra+(rb-ra)*h)
+    return f,(a+b)/2,float(np.sqrt(L))/2+max(ra,rb)
+def curve(P,n=14):
+    P=np.array(P,float); t=np.linspace(0,len(P)-1,n); out=[]
+    for u in t: # Catmull-Rom
+        i=min(int(u),len(P)-2); s=u-i; p=[P[max(0,min(len(P)-1,i+j))] for j in(-1,0,1,2)]; out.append(.5*(2*p[1]+(p[2]-p[0])*s+(2*p[0]-5*p[1]+4*p[2]-p[3])*s*s+(3*p[1]-p[0]-3*p[2]+p[3])*s**3))
+    return np.array(out,F)
+def tube(P,r,n=14,flat=None,groove=0,gn=5,up=(0,1,0),tw=0):
+    """geschwungener Strang. r: Radien an den Stützpunkten; flat=(Richtung, Faktor) drückt ihn flach; groove: Rillen längs"""
+    C=curve(P,n); rr=np.interp(np.linspace(0,1,n),np.linspace(0,1,len(r)),r).astype(F); S=None; fd=None
+    if flat: fd=V(*flat[0]); fd/=ln(fd); fk=flat[1]
+    c=(C.min(0)+C.max(0))/2; R=float(ln(C-c).max()+rr.max())
+    def f(p):
+        best=None
+        for i in range(n-1):
+            a,b=C[i],C[i+1]; ba=b-a; L=float(ba@ba)+1e-9; q=p-a; h=np.clip(q@ba/L,0,1); w=q-h[...,None]*ba
+            if flat: w=w+((w@fd)*(1/fk-1))[...,None]*fd
+            l=ln(w); rad=rr[i]+(rr[i+1]-rr[i])*h
+            if groove:
+                t=ba/np.sqrt(L); e=np.cross(t,V(*up)); e=e/(ln(e)+1e-6); g=np.cross(t,e); an=np.arctan2(w@g,w@e)+tw*(i+h)/n; rad=rad*(1-groove*(1-np.abs(np.sin(an*gn/2)))**2.2)
+            d=l-rad; d=d*fk if flat and fk<1 else d; best=d if best is None else np.minimum(best,d)
+        return best
+    return f,c,R
+def custom(f,c,R): return f,V(*c),R
+class Ton:
+    def __init__(s,name,col,vox=.006,tris=1000,sym=False,rough=.6,metal=0,glow=0,tau=.03): s.n=name; s.col=col; s.vox=vox; s.tris=tris; s.sym=sym; s.rough=rough; s.metal=metal; s.glow=glow; s.o=[]; s.tau=tau; s.paints=[]; s.disp=None
+    def add(s,pr,bone,k=.03): s.o.append(('+',pr,k,bone)); return s
+    def cut(s,pr,k=.02): s.o.append(('-',pr,k,None)); return s
+    def both(s,pr,k=.02): s.o.append(('&',pr,k,None)); return s
+    def groove(s,pr,depth,k=.02): s.o.append(('g',pr,depth,k)); return s  # weiche Rille entlang einer Form
+    def field(s,p,lo=None,vox=None):
+        """p: (…,3). Mit Gitter (lo,vox) wird jede Form nur in ihrer Umgebung gerechnet"""
+        d=np.full(p.shape[:-1],9.,F); q=p
+        if s.sym: q=p.copy(); q[...,0]=np.abs(q[...,0])
+        for t,(f,c,R),k,b in s.o:
+            sl=...
+            if lo is not None and t in '+g':
+                m=R+(k if t=='+' else b*3)+.05; a=np.floor((c-m-lo)/vox).astype(int); e=np.ceil((c+m-lo)/vox).astype(int); 
+                if s.sym and c[0]-m<0: a[0]=0
+                a=np.maximum(a,0); e=np.minimum(e,p.shape[:3]); 
+                if (e<=a).any(): continue
+                sl=tuple(slice(i,j) for i,j in zip(a,e))
+            x=f(q[sl])
+            if t=='+': d[sl]=smin(d[sl],x,k)
+            elif t=='-': d[sl]=smax(d[sl],-x,k)
+            elif t=='&': d[sl]=smax(d[sl],x,k)
+            else: d[sl]=d[sl]+k*np.exp(-(x/b)**2)
+        if s.disp is not None: d=d+s.disp(q,d)
+        return d
+    def bones(s,p):
+        """Gewichte je Knochen aus der Nähe zu den Formen; 'arm'/'leg'… bekommt L oder R nach der Seite"""
+        q=p.copy(); 
+        if s.sym: q[:,0]=np.abs(q[:,0])
+        W={}; ds=[]
+        for t,(f,c,R),k,b in s.o:
+            if t=='+': ds.append((b,f(q)))
+        m=np.min([d for _,d in ds],0)
+        for b,d in ds: W[b]=W.get(b,0)+np.exp(-np.clip((d-m)/s.tau,0,40))
+        out={}
+        for b,w in W.items():
+            if b[-1]=='*': l=p[:,0]>0; out[b[:-1]+'L']=out.get(b[:-1]+'L',0)+w*l; out[b[:-1]+'R']=out.get(b[:-1]+'R',0)+w*~l
+            else: out[b]=out.get(b,0)+w
+        return out
+    def mesh(s,q=1.):
+        vox=s.vox*q; lo=np.full(3,9.); hi=np.full(3,-9.)
+        for t,(f,c,R),k,b in s.o:
+            if t=='+': lo=np.minimum(lo,c-R-.02); hi=np.maximum(hi,c+R+.02)
+        if s.sym: lo[0]=-vox*2.5
+        n=np.ceil((hi-lo)/vox).astype(int)+1; g=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*vox for i in range(3)],indexing='ij'),-1).astype(F)
+        d=s.field(g,lo,vox)
+        if s.sym: # halbe Figur rechnen und spiegeln: Ebene liegt bei x=0 zwischen den Punkten
+            r=d[3:][::-1]; d=np.concatenate([r,d[3:]],0); lo=lo.copy(); lo[0]=.5*vox-(len(r))*vox
+        d=np.pad(d,1,constant_values=.05); v,f,_,_=marching_cubes(d,0.); v=(v-1)*vox+lo
+        return v.astype(F),f

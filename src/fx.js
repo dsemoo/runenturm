@@ -9,7 +9,7 @@ const hsl = {}; export const elem = c => { c.getHSL(hsl, T.LinearSRGBColorSpace)
 const FLY = [null, {g: -3.2, dr: 3.2, life: 1.2, size: 1.7}, {g: 13, dr: 1.2, life: 1.15, size: 1}, {g: -1.4, dr: 3.4, life: 1.5, size: .95}];
 const SHAPE = `uniform float lin;varying vec4 v;varying vec2 q;void main(){vec2 P=gl_PointCoord-.5;float k=floor(q.x),ro=fract(q.x)*6.283,d=length(P)*2.,a;vec3 c=v.rgb;
 if(k<.5){a=max(0.,1.-d);a=a*a+smoothstep(.45,.1,d)*.7;c=mix(c,vec3(1.),smoothstep(.35,0.,d)*.35);}
-else if(k<1.5){float h=.5-P.y;P.x+=sin(h*8.+ro+q.y*9.)*.09*h;float w=.36*sqrt(max(0.,1.-h))*smoothstep(0.,.35,h),f=abs(P.x)/max(w,.001);a=smoothstep(1.,.45,f)*step(h,.98);float o=clamp((1.-f)*1.3*(1.15-h)*(.35+q.y),0.,1.);c=mix(c*vec3(.95,.3,.12),c,smoothstep(0.,.35,o));c=mix(c,vec3(1.,.88,.45),smoothstep(.35,.85,o));a*=.9;}
+else if(k<1.5){float h=.5-P.y;P.x+=sin(h*8.+ro+q.y*9.)*.09*h+(ro-3.14)*.06*h*h;float w=.36*sqrt(max(0.,1.-h))*smoothstep(0.,.35,h),f=abs(P.x)/max(w,.001);a=smoothstep(1.,.45,f)*step(h,.98);float o=clamp((1.-f)*1.3*(1.15-h)*(.35+q.y),0.,1.);c=mix(c*vec3(.95,.3,.12),c,smoothstep(0.,.35,o));c=mix(c,vec3(1.,.88,.45),smoothstep(.35,.85,o));a*=.9;}
 else if(k<2.5){float s=sin(ro),e=cos(ro);P=vec2(P.x*e-P.y*s,P.x*s+P.y*e);float f=abs(P.x)*5.2+abs(P.y)*2.1;a=smoothstep(1.,.9,f);c=mix(c*.55,c,step(0.,P.x*.8+P.y*.2));c=mix(c,vec3(1.),smoothstep(.78,.95,f)*.8);a*=.85;}
 else if(k<3.5){a=smoothstep(.72,.88,d)*smoothstep(1.,.93,d)+.22*step(d,.9)+smoothstep(.2,.08,length(P+vec2(.17,.17))*2.)*.9;}
 else if(k>4.5&&k<5.5){float g=atan(P.y,P.x)+ro,y=.36+.6*pow(abs(cos(g*3.5)),5.)*(.7+.3*sin(g*3.+ro*5.));a=smoothstep(y,y*.6,d);c=mix(c*c*.8,vec3(1.),smoothstep(y*.6,y*.1,d)*.75);a*=.75;}
@@ -82,7 +82,8 @@ export const FX = {
     for (const m of [this.deb, ...Object.values(this.shots)]) { m.setColorAt(0, tc.set(0xffffff)); m.count = 0; m.frustumCulled = false; scene.add(m) }
   },
   // ---------- Partikel ----------
-  burst(x, y, z, col, n = 10, sp = 5, size = .5, life = .5, o) { const c = raw(col), k = o?.k ?? elem(c), f = FLY[k]; if (f) { life *= f.life; size *= f.size; o = {...o, k, g: f.g, dr: f.dr} } for (let i = 0; i < n; i++) { const a = R() * 6.283, u = R() * 1.6 - .5, s = sp * (.35 + R() * .75); this.glow.add(x, y, z, Math.cos(a) * s, u * s * .8 + 1, Math.sin(a) * s, life * (.5 + R() * .7), size * (.5 + R() * .8), c, o || {g: 7}) } },
+  // Große Ausbrüche aus Flammen, Eis oder Gift stehen als Ring um die Mitte und vorn kleiner: die Figur bleibt sichtbar
+  burst(x, y, z, col, n = 10, sp = 5, size = .5, life = .5, o) { const c = raw(col), k = o?.k ?? elem(c), f = FLY[k]; if (f) { life *= f.life; size *= f.size; o = {...o, k, g: f.g, dr: f.dr} } const big = f && n > 18; if (big && k === 1) n = 18 + (n - 18) * .4; for (let i = 0; i < n; i++) { const a = R() * 6.283, u = R() * 1.6 - .5, s = sp * (.35 + R() * .75), C = Math.cos(a), S = Math.sin(a), q = big ? .8 + R() * .9 : 0; if (k === 1 && i % 3 === 2) { this.glow.add(x + C * q, y, z + S * q, C * s, u * s * .8 + 2, S * s, life * (.7 + R() * .8), size * .22, c, {g: -1.5}); continue } this.glow.add(x + C * q, y, z + S * q, C * s, u * s * .8 + 1, S * s, life * (.5 + R() * .7), size * (.4 + R() ** 2 * 1.1) * (big && S > 0 ? .6 : 1), c, o || {g: 7}) } },
   // Treffermarke: 5 Aufprallstern, 6 Schnitt, 7 Krallen
   mark(x, y, z, k, col, size) { this.glow.add(x, y, z, 0, 0, 0, k === 5 ? .15 : .24, size, raw(col), {k, gr: .25, dr: 0}) },
   puff(x, y, z, col, n = 6, sp = 2, size = 1, life = .7) { const c = raw(col); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R(); this.smoke.add(x + Math.cos(a) * .2, y + R() * .2, z + Math.sin(a) * .2, Math.cos(a) * sp, .5 + R(), Math.sin(a) * sp, life * (.7 + R() * .5), size * (.6 + R() * .6), c, {gr: 1.1, a: .26, dr: 3}) } },
