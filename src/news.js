@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.4', t: 'Schmiede und Heldenpfad', l: [
+    ['Menü', 'Neue Runenschmiede: jede Rune hat ihre eigene Farbe, dazu siehst du die Stufen auf einen Blick'],
+    ['Menü', 'Neuer Heldenpfad mit Bildern und Fortschritt. Die nächste Belohnung leuchtet golden'],
+    ['Menü', 'Im Hochformat zeigt der Heldenpfad alle Belohnungen untereinander'],
+  ]},
   {v: '2.3', t: 'Fallen erklärt', l: [
     ['Hinweise', 'Begegnest du einer Falle oder einem Helfer zum ersten Mal, steht kurz da, was sie tun'],
     ['Bosse', 'Das Sockenmonster und der Spiegelritter schlagen weniger hart zu'],
