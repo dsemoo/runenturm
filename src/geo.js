@@ -84,19 +84,26 @@ let noise;
 function noiseTex() { if (noise) return noise; const n = 128, d = new Uint8Array(n * n * 4), h = (x, y, s) => { x = ((x % s) + s) % s; y = ((y % s) + s) % s; const a = Math.sin(x * 127.1 + y * 311.7 + s) * 43758.5; return a - Math.floor(a) };
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, w = .5; for (const s of [8, 16, 32, 64]) { const u = x / n * s, t = y / n * s, i = Math.floor(u), j = Math.floor(t), f = u - i, g = t - j, F = f * f * (3 - 2 * f), H = g * g * (3 - 2 * g); a += w * ((h(i, j, s) * (1 - F) + h(i + 1, j, s) * F) * (1 - H) + (h(i, j + 1, s) * (1 - F) + h(i + 1, j + 1, s) * F) * H); w *= .55 } d.fill(Math.min(255, a * 235), (y * n + x) * 4, (y * n + x) * 4 + 4) }
   noise = new T.DataTexture(d, n, n); noise.wrapS = noise.wrapT = T.RepeatWrapping; noise.magFilter = T.LinearFilter; noise.minFilter = T.LinearMipmapLinearFilter; noise.generateMipmaps = true; noise.needsUpdate = true; return noise }
+export const WET = {value: 0}, SNOW = {value: 0};
 export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, tintP = 0, world = false} = {}) {
-  const M = new T.MeshStandardMaterial({vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}};
+  const M = new T.MeshStandardMaterial({vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}, uWet: WET, uSnow: SNOW};
   M.userData.u = u; if (world) M.defines = {...M.defines, WORLDN: 1};
   M.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fx;varying vec2 vFx;varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFx=fx;vWp=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFx;varying vec3 vWp;uniform vec3 uRim,uTint;uniform float uFlash,uTintP;uniform sampler2D uNoise;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFx;varying vec3 vWp;uniform vec3 uRim,uTint;uniform float uFlash,uTintP;uniform sampler2D uNoise;uniform float uWet,uSnow;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         #ifdef WORLDN
         float nz=texture2D(uNoise,vWp.xz*.17+vWp.y*.13).r+texture2D(uNoise,vWp.xz*.61+vWp.y*.37).r;diffuseColor.rgb*=mix(.62+nz*.42,1.,vFx.x);
+        float flo=(1.-smoothstep(.12,.3,vWp.y))*smoothstep(-.12,-.04,vWp.y)*(1.-step(.05,vFx.x));
+        float grain=texture2D(uNoise,vWp.xz*1.9).r-.5,crk=1.-smoothstep(.004,.022,abs(texture2D(uNoise,vWp.xz*.23+.37).r-.47));
+        float pud=smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r);
+        diffuseColor.rgb*=1.+flo*(grain*.55-crk*.42);
+        diffuseColor.rgb*=1.-flo*uWet*(.18+.22*pud);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.89,1.),flo*uSnow*smoothstep(.42,.62,texture2D(uNoise,vWp.xz*.29).r)*.75);
         #endif
         diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTintP);diffuseColor.rgb*=1.-min(vFx.x*.6,.85);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,vFx.y);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,vFx.y);\n#ifdef WORLDN\nroughnessFactor=mix(roughnessFactor,.12,uWet*(1.-smoothstep(.12,.3,vWp.y))*smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r));\n#endif')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vFx.y*.8;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=vColor.rgb*min(vFx.x*.62,1.05)+uRim*rm+uFlash*vec3(1.,.93,.85);`);

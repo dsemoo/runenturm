@@ -29,7 +29,7 @@ function portraits() { const s = new T.Scene(); s.environment = scene.environmen
 // ---------- Menüszene ----------
 let mArena = null, mHero = null, mSel = -1, mRing = null;
 function menuScene(on) { if (!on) { if (mArena) { mArena.dispose(); mArena = null } if (mHero) { scene.remove(mHero.g); mHero.dispose(); mHero = null; mSel = -1 } if (mRing) { FX.drop(mRing); mRing = null } return }
-  if (!mArena) { FX.clear(); const f = Math.max(1, S.best); mArena = buildArena(scene, (Math.floor((f - 1) / 5) % 5) * 5 + 1, 77, true); theme(mArena.th); music(mArena.th, 0) }
+  if (!mArena) { FX.clear(); const f = Math.max(1, S.best); mArena = buildArena(scene, (Math.floor((f - 1) / 5) % 5) * 5 + 1, 77, true); theme(mArena.th); air.weather(mArena.wx); music(mArena.th, 0) }
   if (mSel !== S.sel) { mSel = S.sel; if (mHero) { scene.remove(mHero.g); mHero.dispose() } const h = HEROES[S.sel]; mHero = rig(h.rig).make(MAT.norm); mHero.k = h.kind; mHero.t = 0; scene.add(mHero.g); if (mRing) FX.drop(mRing); mRing = FX.decal({m: 5, x: 0, z: 0, r: 1.7, c: h.col, life: 1e9, add: 1}); FX.burst(0, .3, 0, h.col, 26, 3, .5, .8, {g: -4}) } }
 function toMenu() { end(); net?.leave(); net = null; $('hud').hidden = true; $('wipe').classList.remove('on'); $('pick').hidden = true; menuScene(true); show('menu'); UI.menu(S, act) }
 
@@ -86,11 +86,12 @@ for (const n of ['pointerdown', 'touchend', 'click']) addEventListener(n, unlock
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stick = null; for (const k in keys) keys[k] = 0; g.input.x = g.input.z = 0; kn.style.transform = st.style.cssText = ''; suspend(); if (g.on && !net && g.ph !== 'over' && !g.paused) act('pause'); save(true) } else unlock() }); addEventListener('pagehide', () => { if (g.on && g.h) bank(); save(true) });
 
 // ---------- Bildschleife ----------
-let last = 0, acc = 0, cnt = 0, thm = null; const cp = new T.Vector3(), ct = new T.Vector3(0, 1, 0); cam.position.set(0, 4, 9);
+let last = 0, acc = 0, cnt = 0, thm = null, sky = null, bolt = 0; const cp = new T.Vector3(), ct = new T.Vector3(0, 1, 0); cam.position.set(0, 4, 9);
 function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; const rdt = Math.min(.05, Math.max(0, raw || .016)), dt = FX.stopT > 0 ? rdt * .06 : rdt;
-  if (raw < .2) { acc += raw; if (++cnt === 100) { const a = acc / cnt; cnt = 0; acc = 0; if (a > .0235 && ratio > 1) { ratio = Math.max(1, ratio - .25); size() } } }
-  if (!window.RT.manual) step(dt); if (g.arena && thm !== g.arena) { thm = g.arena; theme(thm.th) } if (!g.arena) thm = null; if (!g.paused) FX.tick(dt, rdt);
+  if (raw < .2) { acc += raw; if (++cnt === 100) { const a = acc / cnt; cnt = 0; acc = 0; if (a > .027 && ratio > Math.min(1.6, dprMax)) { ratio = Math.max(Math.min(1.6, dprMax), ratio - .2); size() } } }
+  if (!window.RT.manual) step(dt); if (g.arena && thm !== g.arena) { thm = g.arena; theme(thm.th); sky = air.weather(thm.wx); if (sky[9]) { scene.fog.near = 15; scene.fog.far = 40 } if (g.h && sky[1]) UI.toast(sky[0] + ' zieht auf', 1800) }
+  if (g.arena && sky?.[10]) { if (bolt <= 0 && Math.random() < rdt / 5) { bolt = .28; sfx('boom') } bolt -= rdt; hemi.intensity = g.arena.th.hemiI + (bolt > 0 && (bolt * 14 | 0) % 2 ? 3.5 : 0) } if (!g.arena) thm = null; if (!g.paused) FX.tick(dt, rdt);
   if (g.h && g.arena) { const f = g.h.down ? [...g.mates.values()].find(m => !m.down && !m.stale) || g.h : g.h, D = (portrait ? 23 : 15.8) + (g.arena.boss ? 2.6 : 0), k = 1 - Math.exp(-rdt * 7); g.cam.x += (f.x * .92 - g.cam.x) * k; g.cam.z += (f.z * .92 - g.cam.z) * k; const s = FX.shakeV * FX.shakeV * .9, q = now / 1000; ct.set(g.cam.x + Math.sin(q * 61) * s, .6, g.cam.z - .3 + Math.sin(q * 73) * s); cp.set(g.cam.x + Math.sin(q * 53) * s, D * .81, g.cam.z + D * .6); cam.position.copy(cp); own.position.set(g.h.x, 2.6, g.h.z + .6); UI.hud() }
   else if (mHero) { const t = now / 1000; mHero.t += rdt; cam.position.lerp(cp.set(Math.sin(t * .25) * .5, portrait ? 2.5 : 1.75, portrait ? 8.6 : 5.3), .08); ct.set(0, portrait ? .6 : .92, 0); mHero.g.rotation.y = Math.sin(t * .4) * .35 + .15; const c = mHero.t % 5; animate(mHero, {t, spd: 0, atk: c > 3.5 && c < 4.3 ? (c - 3.5) / .8 : -1, kind: mHero.k}, rdt); own.position.set(1.4, 2.4, 2.4) }
   cam.lookAt(ct); const lx = g.h ? g.cam.x : 0, lz = g.h ? g.cam.z : 0; sun.position.set(lx - 8, 17, lz + 7); sun.target.position.set(lx, 0, lz); air.tick(lx, lz); FX.flush(); cam.updateMatrixWorld(); if (!window.RT.noRender) R.render(scene, cam); FX.overlay(cam, rdt, UI.bars(cam)) }

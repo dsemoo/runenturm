@@ -1,9 +1,14 @@
 // Turm-Stockwerke: aus Startwert erzeugt, auf allen Geräten gleich
 import * as T from 'three';
-import {Batch, MAT} from './geo.js';
+import {Batch, MAT, WET, SNOW} from './geo.js';
 import {FX} from './fx.js';
 import {BIOMES} from './data.js';
 export const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+// [Name, Anzahl, Fall, Wind, Größe, Streifen, Farbe, Nässe, Schnee, Nebel, Blitze]
+export const WEATHER = {clear: ['Klar', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], rain: ['Regen', 420, 15, 2.5, .5, 1, 0x9fc4ff, 1, 0, 0, 0], storm: ['Gewitter', 650, 19, 6, .6, 1, 0xb8d0ff, 1, 0, 0, 1],
+  snow: ['Schneefall', 320, 2.2, 1, .16, 0, 0xffffff, 0, .7, 0, 0], blizzard: ['Schneesturm', 650, 4, 9, .17, 0, 0xeaf6ff, 0, 1, 1, 0], fog: ['Nebel', 90, .3, .8, .4, 0, 0x8fa8b8, .35, 0, 1, 0],
+  ash: ['Ascheregen', 300, 1.6, 1.4, .13, 0, 0x9a8a84, 0, 0, 0, 0], embers: ['Funkenflug', 220, -2.4, 1, .13, 0, 0xff8a2a, 0, 0, 0, 0]};
+const SKY = {crypt: ['rain', 'fog', 'storm', 'clear'], frost: ['snow', 'blizzard', 'snow', 'clear'], wood: ['rain', 'fog', 'storm', 'clear'], forge: ['ash', 'embers', 'ash', 'clear'], star: ['storm', 'clear', 'rain', 'snow']};
 const H = Math.PI / 2, M = {m: 1}, S = Math.sin, C = Math.cos;
 
 // Requisiten: b = Batch (schon verschoben), r = Zufall, th = Thema, gl = Lichtpunkte
@@ -75,7 +80,8 @@ export function buildArena(scene, floor, seed, menu) {
   const lb = []; for (const q of gl) if (q[4] > 1.7) lb.push(q); const lg = new T.BufferGeometry(), lp = [], lc = [], lu = []; for (const q of lb) { const R = q[4] * 1.15; cc.setHex(q[3], T.LinearSRGBColorSpace); for (const [i, j] of [[-1, -1], [-1, 1], [1, 1], [-1, -1], [1, 1], [1, -1]]) { lp.push(q[0] + i * R, .03, q[2] + (q[2] < -5 ? 1 : 0) + j * R); lc.push(cc.r, cc.g, cc.b); lu.push(i, j) } } lg.setAttribute('position', new T.Float32BufferAttribute(lp, 3)); lg.setAttribute('col', new T.Float32BufferAttribute(lc, 3)); lg.setAttribute('u', new T.Float32BufferAttribute(lu, 2));
   const lm = new T.Mesh(lg, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'attribute vec3 col;attribute vec2 u;varying vec2 q;varying vec3 v;void main(){q=u;v=col;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 q;varying vec3 v;void main(){float a=max(0.,1.-length(q));gl_FragColor=vec4(v,a*a*.4);}'})); lm.frustumCulled = false; lm.renderOrder = 2; if (lb.length) g.add(lm);
   scene.add(g);
-  return {g, th, bi, boss, obs, hz, inside, rx, rz,
+  const wx = menu ? 'rain' : SKY[th.id][rngOf(seed * 31 + floor * 977)() * 4 | 0];
+  return {wx, g, th, bi, boss, obs, hz, inside, rx, rz,
     clamp(o, q) { for (let k = 0; k < 2; k++) for (const e of E) { const d = e.nx * o.x + e.nz * o.z - (e.d - q); if (d > 0) { o.x -= e.nx * d; o.z -= e.nz * d } } for (const p of obs) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz), m = p.r + q * .8; if (d < m) { const k = d > .001 ? m / d : 0; o.x = p.x + (k ? dx * k : m); o.z = p.z + dz * k } } },
     spot(q = 1) { for (let i = 0; i < 60; i++) { const x = (Math.random() - .5) * 2 * rx, z = (Math.random() - .5) * 2 * rz; if (inside(x, z, q + .4) && obs.every(o => Math.hypot(o.x - x, o.z - z) > o.r + q)) return [x, z] } return [0, 0] },
     dispose() { scene.remove(g); g.traverse(o => { o.geometry?.dispose(); if (o.isPoints || o === lm) o.material.dispose() }); for (const h of hz) h.dec && FX.drop(h.dec) }};
@@ -88,5 +94,10 @@ export function buildAir(scene) {
   m.position.y = -15; m.renderOrder = -1; m.frustumCulled = false; scene.add(m);
   const N = 130, g = new T.BufferGeometry(), p = new Float32Array(N * 3); for (let i = 0; i < N * 3; i++) p[i] = Math.random(); g.setAttribute('position', new T.BufferAttribute(p, 3)); const pu = {t: FX.uT, k: FX.uK, c: {value: new T.Color()}, o: {value: new T.Vector3()}, d: {value: 1}};
   const pt = new T.Points(g, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: pu, vertexShader: 'uniform float t,k,d;uniform vec3 o;varying float a;void main(){vec3 b=vec3(26.,8.,20.);vec3 q=position*b;q.y+=d*t*(.4+position.x*.7);q.x+=sin(t*.5+position.z*20.)*1.2;q=mod(q-o,b)+o-vec3(13.,.3,12.);a=(.4+.6*sin(t*2.+position.y*30.))*smoothstep(-.3,1.,q.y)*smoothstep(7.7,5.,q.y);vec4 p=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*p;gl_PointSize=(.1+position.z*.14)*k/-p.z;}', fragmentShader: 'uniform vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c,smoothstep(1.,.1,d)*max(0.,a)*.75);}'})); pt.frustumCulled = false; pt.renderOrder = 7; scene.add(pt);
-  const ls = T.LinearSRGBColorSpace; return {set(th) { u.a.value.setHex(th.sky, ls); u.b.value.setHex(th.fog, ls); u.st.value = th.id === 'star' ? 1.2 : th.id === 'frost' ? .3 : 0; pu.c.value.setHex(th.pt, ls); pu.d.value = th.id === 'frost' ? -1.6 : th.id === 'forge' ? 1.6 : .5 }, tick(x, z) { pu.o.value.set(x, 0, z) }};
+  const M_ = 650, wg = new T.BufferGeometry(), wp = new Float32Array(M_ * 3); for (let i = 0; i < M_ * 3; i++) wp[i] = Math.random(); wg.setAttribute('position', new T.BufferAttribute(wp, 3));
+  const wu = {t: FX.uT, k: FX.uK, o: pu.o, c: {value: new T.Color()}, f: {value: 0}, w: {value: 0}, s: {value: .2}, l: {value: 0}};
+  const wet = new T.Points(wg, new T.ShaderMaterial({transparent: true, depthWrite: false, uniforms: wu, vertexShader: 'uniform float t,k,f,w,s;uniform vec3 o;void main(){vec3 b=vec3(28.,11.,24.);vec3 q=position*b;float v=.75+position.z*.5;q.y-=t*f*v;q.x+=t*w*v+sin(t*1.7+position.z*40.)*.4*(1.-step(8.,f));q=mod(q-o,b)+o-b*.5;q.y=mod(position.y*b.y-t*f*v,b.y);vec4 m=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;gl_PointSize=s*k/-m.z;}',
+    fragmentShader: 'uniform vec3 c;uniform float l;void main(){vec2 p=gl_PointCoord-.5;float a=l>.5?step(abs(p.x+p.y*.18),.035)*(1.-abs(p.y)*2.)*.6:smoothstep(.5,.1,length(p))*.85;if(a<.02)discard;gl_FragColor=vec4(c,a);}'}));
+  wet.frustumCulled = false; wet.renderOrder = 3; scene.add(wet);
+  const ls = T.LinearSRGBColorSpace; return {weather(k) { const d = WEATHER[k]; wg.setDrawRange(0, d[1]); wet.visible = d[1] > 0; wu.f.value = d[2]; wu.w.value = d[3]; wu.s.value = d[4]; wu.l.value = d[5]; wu.c.value.setHex(d[6], ls); WET.value = d[7]; SNOW.value = d[8]; return d }, set(th) { u.a.value.setHex(th.sky, ls); u.b.value.setHex(th.fog, ls); u.st.value = th.id === 'star' ? 1.2 : th.id === 'frost' ? .3 : 0; pu.c.value.setHex(th.pt, ls); pu.d.value = th.id === 'frost' ? -1.6 : th.id === 'forge' ? 1.6 : .5 }, tick(x, z) { pu.o.value.set(x, 0, z) }};
 }

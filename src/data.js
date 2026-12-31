@@ -2,13 +2,13 @@
 export const HEROES = [
   {id: 'gnome', rig: 'gnome', name: 'Pim Zahnrad', cls: 'Gnomentüftler', col: '#f0a23a', kind: 'aim', price: 0, hp: 100, dmg: 8.8, as: 2.9, rng: 8, spd: 5.1, area: 1.5,
     wep: ['Nietenbüchse', 'Schnellfeuer. Jeder 6. Schuss ist eine Sprengniete.'], ult: ['Kesselturm', 'Stellt ein Geschütz auf, das 12 s lang feuert.'], pas: ['Tüfteleifer', 'Sprengnieten reißen alles im Umkreis mit.']},
-  {id: 'shield', rig: 'shield', name: 'Runa Schildbruch', cls: 'Schildmaid', col: '#5fb4ff', kind: 'slash', price: 0, hp: 155, dmg: 19, as: 1.65, rng: 2.7, spd: 5.2, area: 2.9,
-    wep: ['Runenaxt', 'Breite Hiebe. Jeder 3. Schlag trifft rundum.'], ult: ['Schildsturm', 'Wirbelt 4 s lang, unverwundbar und schnell.'], pas: ['Schildwall', 'Blockt alle 6 s einen Treffer komplett.']},
-  {id: 'mage', rig: 'mage', name: 'Vaela Glutblut', cls: 'Drachenblut-Magierin', col: '#ff6a3a', kind: 'staff', price: 350, hp: 90, dmg: 18, as: 1.35, rng: 8.5, spd: 5, area: 1.8,
+  {id: 'shield', rig: 'shield', name: 'Runa Schildbruch', cls: 'Schildmaid', col: '#5fb4ff', kind: 'slash', price: 0, hp: 140, dmg: 19, as: 1.65, rng: 2.7, spd: 5.2, area: 2.9,
+    wep: ['Runenaxt', 'Breite Hiebe. Jeder 3. Schlag trifft rundum.'], ult: ['Schildsturm', 'Wirbelt 4 s lang, schnell, mit 90 % Schild.'], pas: ['Schildwall', 'Blockt alle 9 s einen Treffer komplett.']},
+  {id: 'mage', rig: 'mage', name: 'Vaela Glutblut', cls: 'Drachenblut-Magierin', col: '#ff6a3a', kind: 'staff', price: 2500, hp: 90, dmg: 18, as: 1.35, rng: 8.5, spd: 5, area: 1.8,
     wep: ['Klauenstab', 'Feuerkugeln, die beim Aufprall explodieren.'], ult: ['Schuppenregen', 'Zwölf Meteore stürzen auf deine Feinde.'], pas: ['Drachenglut', 'Alle Treffer setzen Gegner in Brand.']},
-  {id: 'knight', rig: 'knight', name: 'Morten Knochentreu', cls: 'Gruftritter', col: '#4fe0ff', kind: 'heavy', price: 800, hp: 135, dmg: 36, as: 1, rng: 3.1, spd: 4.8, area: 3.4,
+  {id: 'knight', rig: 'knight', name: 'Morten Knochentreu', cls: 'Gruftritter', col: '#4fe0ff', kind: 'heavy', price: 6000, hp: 135, dmg: 36, as: 1, rng: 3.1, spd: 4.8, area: 3.4,
     wep: ['Grabgeläut', 'Zweihänder. Langsam, gewaltig, heilt 3 % des Schadens.'], ult: ['Seelenernte', 'Geisterklingen treffen alles im Umkreis und heilen dich.'], pas: ['Eidbruch', 'Steht einmal pro Boss-Etappe von den Toten auf.']},
-  {id: 'archer', rig: 'archer', name: 'Isra Rabenruf', cls: 'Rabenschützin', col: '#a77bff', kind: 'aim', price: 1500, hp: 92, dmg: 17, as: 1.75, rng: 9.5, spd: 5.4, area: 1,
+  {id: 'archer', rig: 'archer', name: 'Isra Rabenruf', cls: 'Rabenschützin', col: '#a77bff', kind: 'aim', price: 12000, hp: 92, dmg: 17, as: 1.75, rng: 9.5, spd: 5.4, area: 1,
     wep: ['Schwingenbogen', 'Pfeile durchbohren zwei Gegner.'], ult: ['Rabenschwarm', 'Zwanzig Geisterraben jagen eure Feinde.'], pas: ['Lauerblick', '+15 % Krit. Nach dem Ausweichen: Dreifachschuss.']},
 ];
 
@@ -30,7 +30,7 @@ export const PERKS = [
   {id: 'chain', n: 'Kettenblitz', r: 1, max: 4, d: n => `20 % Chance: Blitz springt auf ${1 + n} Gegner`, syn: ['storm'], ic: 'M13 2L5 13h6l-2 9 9-12h-6z'},
   {id: 'echo', n: 'Echo-Schlag', r: 1, max: 3, d: n => `${15 * n} % Chance, doppelt anzugreifen`, ic: 'M4 20L14 6M10 20L20 6M12 4l4 4M18 4l3 3'},
   {id: 'thorn', n: 'Dornenpanzer', r: 1, max: 3, d: n => `Wirst du getroffen: Dornenstoß mit ${200 * n} % Schaden`, ic: 'M12 6a6 6 0 1 0 .1 0M12 6V1M12 18v5M6 12H1M18 12h5M8 8L4 4M16 8l4-4M8 16l-4 4M16 16l4 4'},
-  {id: 'leech', n: 'Blutpakt', r: 1, max: 3, d: n => `${2 * n} % des Schadens heilen dich (max. 3,5 % Leben pro s)`, st: (s, n) => s.leech += .02 * n, syn: ['bers'], ic: 'M12 3c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12zM9 15a3 3 0 0 0 3 3'},
+  {id: 'leech', n: 'Blutpakt', r: 1, max: 3, d: n => `${2 * n} % des Schadens heilen dich (max. 2,5 % Leben pro s)`, st: (s, n) => s.leech += .02 * n, syn: ['bers'], ic: 'M12 3c4 6 6 8 6 12a6 6 0 0 1-12 0c0-4 2-6 6-12zM9 15a3 3 0 0 0 3 3'},
   {id: 'orbit', n: 'Kreisende Äxte', r: 1, max: 4, d: n => `${n + 1} Runenäxte umkreisen dich`, ic: 'M12 9a3 3 0 1 0 .1 0M4 7a10 10 0 0 1 8-5M20 7a10 10 0 0 1 0 10M12 22a10 10 0 0 1-8-5M1 6l5 2M20 4v5M11 20l3 3'},
   {id: 'exec', n: 'Henkersrune', r: 1, max: 3, d: n => `+${40 * n} % Schaden gegen Gegner unter 35 % Leben`, ic: 'M6 3v18M6 4c8-2 13 2 13 7-5 0-8 1-13 4'},
   {id: 'mine', n: 'Sprengschritt', r: 1, max: 3, d: n => `Ausweichen hinterlässt eine Explosion (${250 * n} %)`, syn: ['dodge'], ic: 'M10 9a6.5 6.5 0 1 0 .1 0M14 10l3-4M17 6c0-3 3-3 4-1M19 9l3 1M21 2l1-1'},
