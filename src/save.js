@@ -1,0 +1,14 @@
+// Spielstand: lokal + Cloud (falls angemeldet). Die Cloud wird nie überschrieben, bevor sie gelesen wurde.
+import {HEROES, META} from './data.js';
+import {cap} from './net.js';
+const KEY = 'runenturm', n = (v, m = 1e12) => Number.isFinite(v) && v > 0 ? Math.min(v, m) : 0;
+function clean(o) { o = o && typeof o === 'object' ? o : {}; const s = {ts: n(o.ts, 1e15), coins: n(o.coins), up: {}, xp: {}, own: ['gnome', 'shield'], sel: 0, best: n(o.best, 9999) | 0, runs: n(o.runs) | 0, mute: !!o.mute, name: typeof o.name === 'string' ? o.name.slice(0, 12) : ''}; for (const m of META) s.up[m.id] = Math.min(m.max, n(o.up?.[m.id]) | 0); for (const h of HEROES) { s.xp[h.id] = n(o.xp?.[h.id]); if (Array.isArray(o.own) && o.own.includes(h.id) && !s.own.includes(h.id)) s.own.push(h.id) } if (HEROES[o.sel]) s.sel = o.sel; return s }
+const local = () => { try { return clean(JSON.parse(localStorage.getItem(KEY))) } catch { return clean() } };
+export const S = local(); const ts0 = S.ts, base = JSON.parse(JSON.stringify(S)); let doc = null, tm, changed;
+const wr = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} };
+const push = () => { clearTimeout(tm); if (doc) doc.set({j: JSON.stringify(S)})?.catch?.(() => {}) };
+export function save(now) { S.ts = Date.now(); wr(); clearTimeout(tm); now ? push() : tm = setTimeout(push, 1500) }
+export const onChange = f => changed = f;
+(async () => { try { const [u, db] = await Promise.all([cap('user', 20000), cap('db', 20000)]); if (!u || !db) return; const id = await u.id(); if (!id) return; const d = db.doc(`data/users/${id}/save`), sn = await d.get();
+  let need = true; if (sn.exists) { const c = clean(JSON.parse(sn.data()?.j || 'null')); if (c.ts > ts0) { const add = Math.max(0, S.coins - base.coins); for (const h of HEROES) c.xp[h.id] += Math.max(0, S.xp[h.id] - base.xp[h.id]); c.coins += add; c.best = Math.max(c.best, S.best); Object.assign(S, c); need = add > 0; if (add) S.ts = Date.now(); wr() } else need = S.ts > c.ts }
+  doc = d; if (need) push(); changed?.() } catch {} })();
