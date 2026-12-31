@@ -4,19 +4,42 @@ import {G, MAT} from './geo.js';
 const raw = h => new T.Color().setHex(typeof h === 'string' ? parseInt(h.slice(1), 16) : h, T.LinearSRGBColorSpace), R = Math.random;
 const dummy = new T.Object3D(), tc = new T.Color(), tv = new T.Vector3();
 
+// Element aus der Farbe: 1 Flamme, 2 Eissplitter, 3 Giftblase, 0 Lichtpunkt. So bekommt jede Stelle im Spiel von selbst die passende Form
+const hsl = {}; export const elem = c => { c.getHSL(hsl, T.LinearSRGBColorSpace); const h = hsl.h * 360, l = hsl.l; return hsl.s < .7 ? 0 : h > 8 && h < 33.5 && l < .67 ? 1 : h > 180 && h < 207 && l > .74 ? 2 : h > 84 && h < 116 && l > .45 ? 3 : 0 };
+const FLY = [null, {g: -3.2, dr: 3.2, life: 1.2, size: 1.7}, {g: 13, dr: 1.2, life: 1.15, size: 1}, {g: -1.4, dr: 3.4, life: 1.5, size: .95}];
+const SHAPE = `uniform float lin;varying vec4 v;varying vec2 q;void main(){vec2 P=gl_PointCoord-.5;float k=floor(q.x),ro=fract(q.x)*6.283,d=length(P)*2.,a;vec3 c=v.rgb;
+if(k<.5){a=max(0.,1.-d);a=a*a+smoothstep(.45,.1,d)*.7;c=mix(c,vec3(1.),smoothstep(.35,0.,d)*.35);}
+else if(k<1.5){float h=.5-P.y;P.x+=sin(h*8.+ro+q.y*9.)*.09*h;float w=.36*sqrt(max(0.,1.-h))*smoothstep(0.,.35,h),f=abs(P.x)/max(w,.001);a=smoothstep(1.,.45,f)*step(h,.98);float o=clamp((1.-f)*1.3*(1.15-h)*(.35+q.y),0.,1.);c=mix(c*vec3(.95,.3,.12),c,smoothstep(0.,.35,o));c=mix(c,vec3(1.,.88,.45),smoothstep(.35,.85,o));a*=.9;}
+else if(k<2.5){float s=sin(ro),e=cos(ro);P=vec2(P.x*e-P.y*s,P.x*s+P.y*e);float f=abs(P.x)*5.2+abs(P.y)*2.1;a=smoothstep(1.,.9,f);c=mix(c*.55,c,step(0.,P.x*.8+P.y*.2));c=mix(c,vec3(1.),smoothstep(.78,.95,f)*.8);a*=.85;}
+else if(k<3.5){a=smoothstep(.72,.88,d)*smoothstep(1.,.93,d)+.22*step(d,.9)+smoothstep(.2,.08,length(P+vec2(.17,.17))*2.)*.9;}
+else{float s=sin(ro),e=cos(ro);P=vec2(P.x*e-P.y*s,P.x*s+P.y*e);a=smoothstep(.02,0.,abs(P.x*P.y)*6.)*max(0.,1.-d);a+=smoothstep(.3,0.,d);c=mix(c,vec3(1.),.45);}
+if(a<.01)discard;gl_FragColor=vec4(pow(c,vec3(lin))*(lin>1.?1.9:1.),a*v.a);}`;
+
+// gezackte Blitze: helle Bänder mit Verästelung, zittern alle 45 ms neu
+class Bolts {
+  constructor() { const N = this.N = 1400, g = this.g = new T.BufferGeometry(); this.p = new Float32Array(N * 3); this.c = new Float32Array(N * 4); this.u = new Float32Array(N); g.setAttribute('position', new T.BufferAttribute(this.p, 3)); g.setAttribute('col', new T.BufferAttribute(this.c, 4)); g.setAttribute('u', new T.BufferAttribute(this.u, 1)); this.l = [];
+    this.m = new T.Mesh(g, new T.ShaderMaterial({transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: {lin: uLin}, vertexShader: 'attribute vec4 col;attribute float u;varying vec4 v;varying float w;void main(){v=col;w=u;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float lin;varying vec4 v;varying float w;void main(){float d=abs(w),k=smoothstep(.3,.1,d);gl_FragColor=vec4(pow(mix(v.rgb,vec3(1.),k),vec3(lin))*(lin>1.?2.:1.),(k+pow(1.-d,2.5)*.55)*v.a);}'})); this.m.frustumCulled = false; this.m.renderOrder = 6 }
+  add(x1, z1, x2, z2, c) { if (this.l.length > 15) this.l.shift(); this.l.push({x1, z1, x2, z2, c, t: .2, j: 0}) }
+  path(b) { const L = Math.hypot(b.x2 - b.x1, b.z2 - b.z1) || 1, n = Math.max(5, Math.min(20, L * 3.2 | 0)), nx = -(b.z2 - b.z1) / L, nz = (b.x2 - b.x1) / L, P = [], w = R() * 6.283, A = Math.min(.45, L * .1); for (let i = 0; i <= n; i++) { const u = i / n, e = i && i < n ? Math.sin(u * 3.14) * Math.sin(u * 7 + w) * A + (R() - .5) * Math.min(.5, L * .18) : 0; P.push([b.x1 + (b.x2 - b.x1) * u + nx * e, 1 + (i && i < n ? (R() - .5) * .5 : 0), b.z1 + (b.z2 - b.z1) * u + nz * e]) }
+    b.r = [[P, .24]]; for (let k = 0; k < 2; k++) { const s = P[1 + R() * (n - 1) | 0], a = R() * 6.283; b.r.push([[s, [s[0] + Math.cos(a) * .5, s[1] + .2, s[2] + Math.sin(a) * .5], [s[0] + Math.cos(a + .6) * 1, s[1], s[2] + Math.sin(a + .6) * 1]], .13]) } }
+  tick(dt) { let n = 0; const put = (p, dx, dz, u, c, a) => { this.p.set([p[0] + dx * u, p[1] + FX.hy(p[0], p[2]), p[2] + dz * u], n * 3); this.c.set([c.r, c.g, c.b, a], n * 4); this.u[n++] = u };
+    for (const b of this.l) { b.t -= dt; if (b.t <= 0) continue; if ((b.j -= dt) <= 0) { b.j = .045; this.path(b) } const a = Math.min(1, b.t * 9); for (const [P, w] of b.r) for (let i = 0; i < P.length - 1 && n < this.N - 6; i++) { const p = P[i], q = P[i + 1], l = Math.hypot(q[0] - p[0], q[2] - p[2]) || 1, dx = -(q[2] - p[2]) / l * w, dz = (q[0] - p[0]) / l * w; for (const [e, u] of [[p, -1], [p, 1], [q, -1], [q, -1], [p, 1], [q, 1]]) put(e, dx, dz, u, b.c, a) } }
+    this.l = this.l.filter(b => b.t > 0); this.m.visible = n > 0; this.g.setDrawRange(0, n); if (n) for (const k of ['position', 'col', 'u']) this.g.attributes[k].needsUpdate = true }
+}
+
 class Points {
   constructor(n, add) {
-    this.n = n; this.i = 0; this.d = Array.from({length: n}, () => ({t: 0})); const g = this.g = new T.BufferGeometry(); this.p = new Float32Array(n * 3); this.c = new Float32Array(n * 4); this.s = new Float32Array(n);
+    this.n = n; this.i = 0; this.d = Array.from({length: n}, () => ({t: 0})); const g = this.g = new T.BufferGeometry(); this.p = new Float32Array(n * 3); this.c = new Float32Array(n * 4); this.s = new Float32Array(n); this.q = new Float32Array(n * 2); g.setAttribute('sh', new T.BufferAttribute(this.q, 2));
     g.setAttribute('position', new T.BufferAttribute(this.p, 3)); g.setAttribute('col', new T.BufferAttribute(this.c, 4)); g.setAttribute('size', new T.BufferAttribute(this.s, 1));
     this.m = new T.Points(g, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending, uniforms: {k: FX.uK, lin: uLin},
-      vertexShader: 'attribute vec4 col;attribute float size;varying vec4 v;uniform float k;void main(){v=col;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(400.,size*k/-p.z);}',
-      fragmentShader: add ? 'uniform float lin;varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);a=a*a+smoothstep(.45,.1,d)*.7;gl_FragColor=vec4(pow(mix(v.rgb,vec3(1.),smoothstep(.35,0.,d)*.35),vec3(lin))*(lin>1.?1.9:1.),a*v.a);}' : 'uniform float lin;varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(pow(v.rgb,vec3(lin)),smoothstep(1.,.2,d)*v.a);}'}));
+      vertexShader: 'attribute vec4 col;attribute float size;attribute vec2 sh;varying vec4 v;varying vec2 q;uniform float k;void main(){v=col;q=sh;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(400.,size*k/-p.z);}',
+      fragmentShader: add ? SHAPE : 'uniform float lin;varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(pow(v.rgb,vec3(lin)),smoothstep(1.,.2,d)*v.a);}'}));
     this.m.frustumCulled = false; this.m.renderOrder = add ? 6 : 5;
   }
-  add(x, y, z, vx, vy, vz, life, size, col, o) { const d = this.d[this.i = (this.i + 1) % this.n]; d.x = x; d.y = y + FX.hy(x, z); d.z = z; d.vx = vx; d.vy = vy; d.vz = vz; d.t = d.l = life; d.s = size; d.c = col; d.g = o?.g ?? 0; d.dr = o?.dr ?? 2; d.gr = o?.gr ?? -1; d.a = o?.a ?? 1 }
+  add(x, y, z, vx, vy, vz, life, size, col, o) { const d = this.d[this.i = (this.i + 1) % this.n]; d.x = x; d.y = y + FX.hy(x, z); d.z = z; d.vx = vx; d.vy = vy; d.vz = vz; d.t = d.l = life; d.s = size; d.c = col; d.g = o?.g ?? 0; d.dr = o?.dr ?? 2; d.gr = o?.gr ?? -1; d.a = o?.a ?? 1; d.k = (o?.k ?? 0) + R() * .99 }
   tick(dt) { const {p, c, s, d} = this; let any = false; for (let i = 0; i < this.n; i++) { const q = d[i]; if (q.t <= 0) { s[i] = 0; continue } any = true; q.t -= dt; const f = Math.max(0, 1 - q.dr * dt); q.vx *= f; q.vz *= f; q.vy = q.vy * f - q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.y < .05 && q.g > 0) { q.y = .05; q.vy *= -.4 }
-      const u = Math.max(0, q.t / q.l); p[i * 3] = q.x; p[i * 3 + 1] = q.y; p[i * 3 + 2] = q.z; c[i * 4] = q.c.r; c[i * 4 + 1] = q.c.g; c[i * 4 + 2] = q.c.b; c[i * 4 + 3] = Math.min(1, u * 2) * q.a; s[i] = q.s * (q.gr < 0 ? .3 + .7 * u : 1 + q.gr * (1 - u)) }
-    this.m.visible = any; for (const k of ['position', 'col', 'size']) this.g.attributes[k].needsUpdate = true }
+      const u = Math.max(0, q.t / q.l); p[i * 3] = q.x; p[i * 3 + 1] = q.y; p[i * 3 + 2] = q.z; c[i * 4] = q.c.r; c[i * 4 + 1] = q.c.g; c[i * 4 + 2] = q.c.b; c[i * 4 + 3] = Math.min(1, u * 2) * q.a; this.q[i * 2] = q.k; this.q[i * 2 + 1] = u; s[i] = q.s * (q.gr < 0 ? .3 + .7 * u : 1 + q.gr * (1 - u)) }
+    this.m.visible = any; for (const k of ['position', 'col', 'size', 'sh']) this.g.attributes[k].needsUpdate = true }
 }
 
 // ein Shader für alle flachen Zeichen: 0 Kreis-Warnung, 1 Kegel, 2 Linie, 3 Welle, 4 Hieb, 5 Runenkreis, 6 Schein, 7 Flüssigkeit
@@ -47,7 +70,7 @@ export const FX = {
   hy: () => 0, setBridges(l) { for (let i = 0; i < 3; i++) { const q = l[i]; q ? (BR.a.value[i].set(q.x, q.z, q.ux, q.uz), BR.b.value[i].set(q.L, q.w, q.h)) : BR.b.value[i].set(1, 1, 0) } this.hy = !l.length ? () => 0 : (x, z) => { let y = 0; for (const b of l) { const u = (x - b.x) * b.ux + (z - b.z) * b.uz, v = Math.abs((x - b.x) * b.uz - (z - b.z) * b.ux); if (Math.abs(u) < b.L && v < b.w + .3) { const t = u / b.L; y = Math.max(y, b.h * (1 - t * t) ** 1.4) } } return y } },
   uK: {value: 600}, uT: {value: 0}, shakeV: 0, stopT: 0, nums: [], decals: [], shots: {}, time: 0,
   init(scene, ov) {
-    this.scene = scene; this.ov = ov; this.cx = ov.getContext('2d'); this.glow = new Points(1100, true); this.smoke = new Points(260, false); scene.add(this.smoke.m, this.glow.m);
+    this.scene = scene; this.ov = ov; this.cx = ov.getContext('2d'); this.glow = new Points(1100, true); this.smoke = new Points(260, false); this.bolts = new Bolts(); scene.add(this.smoke.m, this.glow.m, this.bolts.m);
     this.deb = new T.InstancedMesh(inst('i'), new T.MeshStandardMaterial({roughness: .7}), 170); this.deb.castShadow = true; this.db = Array.from({length: 170}, () => ({t: 0})); this.di = 0;
     this.light = new T.PointLight(0xffffff, 0, 14, 1.6); scene.add(this.light);
     const gm = new T.MeshStandardMaterial({vertexColors: false, emissive: 0xffffff, emissiveIntensity: 0, roughness: .4}); gm.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.55;') };
@@ -56,12 +79,12 @@ export const FX = {
     for (const m of [this.deb, ...Object.values(this.shots)]) { m.setColorAt(0, tc.set(0xffffff)); m.count = 0; m.frustumCulled = false; scene.add(m) }
   },
   // ---------- Partikel ----------
-  burst(x, y, z, col, n = 10, sp = 5, size = .5, life = .5, o) { const c = raw(col); for (let i = 0; i < n; i++) { const a = R() * 6.283, u = R() * 1.6 - .5, s = sp * (.35 + R() * .75); this.glow.add(x, y, z, Math.cos(a) * s, u * s * .8 + 1, Math.sin(a) * s, life * (.5 + R() * .7), size * (.5 + R() * .8), c, o || {g: 7}) } },
+  burst(x, y, z, col, n = 10, sp = 5, size = .5, life = .5, o) { const c = raw(col), k = o?.k ?? elem(c), f = FLY[k]; if (f) { life *= f.life; size *= f.size; o = {...o, k, g: f.g, dr: f.dr} } for (let i = 0; i < n; i++) { const a = R() * 6.283, u = R() * 1.6 - .5, s = sp * (.35 + R() * .75); this.glow.add(x, y, z, Math.cos(a) * s, u * s * .8 + 1, Math.sin(a) * s, life * (.5 + R() * .7), size * (.5 + R() * .8), c, o || {g: 7}) } },
   puff(x, y, z, col, n = 6, sp = 2, size = 1, life = .7) { const c = raw(col); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R(); this.smoke.add(x + Math.cos(a) * .2, y + R() * .2, z + Math.sin(a) * .2, Math.cos(a) * sp, .5 + R(), Math.sin(a) * sp, life * (.7 + R() * .5), size * (.6 + R() * .6), c, {gr: 1.1, a: .26, dr: 3}) } },
-  spark(x, y, z, col, size = .4, life = .35, vy = .6) { this.glow.add(x, y, z, (R() - .5) * .8, vy * R(), (R() - .5) * .8, life, size, raw(col), {dr: 1}) },
+  spark(x, y, z, col, size = .4, life = .35, vy = .6) { const c = raw(col), k = elem(c); this.glow.add(x, y, z, (R() - .5) * .8, vy * R(), (R() - .5) * .8, life, size * (k === 1 ? 1.5 : 1), c, {dr: 1, k}) },
   debris(x, y, z, col, n = 7, sp = 5) { for (let i = 0; i < n; i++) { const d = this.db[this.di = (this.di + 1) % 170], a = R() * 6.283, s = sp * (.3 + R() * .8); Object.assign(d, {x, y: y + R() * .5, z, vx: Math.cos(a) * s, vy: 3 + R() * 5, vz: Math.sin(a) * s, r: R() * 6, w: (R() - .5) * 18, t: .9 + R() * .6, s: .1 + R() * .17}); this.deb.setColorAt(this.di, tc.set(col).multiplyScalar(.7 + R() * .5)) } this.deb.instanceColor.needsUpdate = true },
   boom(x, z, r, col, y = .5) { this.decal({m: 3, x, z, r: r * 1.25, c: col, life: .38, add: 1}); this.decal({m: 6, x, z, r: r * 1.3, c: col, life: .3, add: 1, a: 1.2}); this.burst(x, y, z, col, 12 + r * 5, 3 + r * 2.2, .55 + r * .12, .55); this.puff(x, .3, z, 0x6a6078, 4, r * 1.5, r * .7); this.flash(x, 1.4, z, col, 26 + r * 8) },
-  bolt(x1, z1, x2, z2, col = 0x9fd8ff) { const c = raw(col), l = Math.hypot(x2 - x1, z2 - z1), n = Math.min(34, 8 + l * 5 | 0); let ox = 0, oz = 0; for (let i = 0; i <= n; i++) { const u = i / n, e = Math.sin(u * 3.14); if (i % 3 === 0) { ox = (R() - .5) * .8 * e; oz = (R() - .5) * .8 * e } this.glow.add(x1 + (x2 - x1) * u + ox, 1 + (R() - .5) * .25, z1 + (z2 - z1) * u + oz, 0, 0, 0, .14 + R() * .12, .55, c) } this.burst(x2, 1, z2, col, 5, 4, .4, .25) },
+  bolt(x1, z1, x2, z2, col = 0x9fd8ff) { const c = raw(col); this.bolts.add(x1, z1, x2, z2, c); this.burst(x2, 1, z2, col, 7, 5, .6, .28, {g: 4, k: 4}); this.flash(x2, 1.4, z2, col, 18) },
   flash(x, y, z, col, p) { if (p < this.light.intensity) return; this.light.position.set(x, y, z); this.light.color.set(col); this.light.intensity = p },
   shakeK: 1, showNum: true,
   shake(a) { this.shakeV = Math.min(1.1, Math.max(this.shakeV, a * this.shakeK)) },
@@ -78,7 +101,7 @@ export const FX = {
   // ---------- Zahlen ----------
   num(x, y, z, s, col, size = 17, o) { if (!this.showNum && typeof s === 'number') return; if (this.nums.length > 46) this.nums.shift(); this.nums.push({x: x + (R() - .5) * .5, y: y + this.hy(x, z), z, s: String(s), c: col, k: size, t: 0, l: o?.l || .75, vx: (R() - .5) * 1.4, o}) },
   tick(dt, rdt) {
-    this.time += dt; this.uT.value = this.time; this.glow.tick(dt); this.smoke.tick(dt); this.light.intensity *= Math.exp(-dt * 9); if (this.light.intensity < .05) this.light.intensity = 0; this.shakeV *= Math.exp(-rdt * 7); this.stopT = Math.max(0, this.stopT - rdt);
+    this.time += dt; this.uT.value = this.time; this.glow.tick(dt); this.smoke.tick(dt); this.bolts.tick(dt); this.light.intensity *= Math.exp(-dt * 9); if (this.light.intensity < .05) this.light.intensity = 0; this.shakeV *= Math.exp(-rdt * 7); this.stopT = Math.max(0, this.stopT - rdt);
     let n = 0; for (let i = 0; i < 170; i++) { const d = this.db[i]; if (d.t > 0) { d.t -= dt; d.vy -= 20 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; if (d.y < .1) { d.y = .1; d.vy *= -.42; d.vx *= .6; d.vz *= .6; d.w *= .5 } d.r += d.w * dt; n = i + 1 } const s = d.t > 0 ? d.s * Math.min(1, d.t * 3) : 0; dummy.position.set(d.x || 0, d.y || 0, d.z || 0); dummy.rotation.set(d.r || 0, (d.r || 0) * .7, 0); dummy.scale.set(s * 1.5, s, s); dummy.updateMatrix(); this.deb.setMatrixAt(i, dummy.matrix) } this.deb.count = n; this.deb.instanceMatrix.needsUpdate = true;
     for (const e of [...this.decals]) { e.t += dt; const u = e.d.material.uniforms, p = Math.min(1, e.t / e.life); u.p.value = p; if (e.m === 6 || e.m === 5) u.a.value = e.a * Math.min(1, (1 - p) * (e.m === 5 ? 4 : 1), e.m === 5 ? e.t * 4 : 1); if (e.m === 7) u.a.value = Math.min(1, e.t * 3, (e.life - e.t) * 2); if (e.t >= e.life) this.drop(e) }
   },
@@ -89,7 +112,7 @@ export const FX = {
     const c = this.cx; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.W, this.H); c.textAlign = 'center'; c.lineJoin = 'round'; bars(c);
     for (const n of this.nums) { n.t += dt; n.x += n.vx * dt; n.y += dt * 1.9 * (1 - n.t / n.l * .6); const [x, y] = this.proj(cam, n.x, n.y, n.z), u = n.t / n.l, k = n.k * (u < .16 ? .5 + u * 5.6 : 1.4 - Math.min(.4, (u - .16) * 1.6)); c.globalAlpha = Math.min(1, (1 - u) * 3); c.font = `800 ${k | 0}px Alegreya,sans-serif`; c.lineWidth = Math.max(3, k * .2); c.strokeStyle = 'rgba(12,8,18,.85)'; c.strokeText(n.s, x, y); c.fillStyle = n.c; c.fillText(n.s, x, y) }
     c.globalAlpha = 1; this.nums = this.nums.filter(n => n.t < n.l) },
-  clear() { for (const e of [...this.decals]) this.drop(e); this.nums.length = 0; for (const p of [this.glow, this.smoke]) for (const d of p.d) d.t = 0; for (const d of this.db) d.t = 0 },
+  clear() { for (const e of [...this.decals]) this.drop(e); this.nums.length = this.bolts.l.length = 0; for (const p of [this.glow, this.smoke]) for (const d of p.d) d.t = 0; for (const d of this.db) d.t = 0 },
 };
 function inst(k) { return G[k] }
 function merge(parts) { const P = [], N = []; for (const [g, m] of parts) { const q = (g.index ? g.toNonIndexed() : g.clone()).applyMatrix4(m); P.push(...q.attributes.position.array); N.push(...q.attributes.normal.array) } const o = new T.BufferGeometry(); o.setAttribute('position', new T.Float32BufferAttribute(P, 3)); o.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); return o }

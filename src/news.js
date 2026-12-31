@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '4.6', t: 'Feuer, Eis und Blitz', l: [
+    ['Grafik', 'Jedes Element hat seine eigene Form: Feuer lodert in Flammenzungen, Eis zerspringt in Splitter, Gift steigt in Blasen auf'],
+    ['Grafik', 'Blitze sind jetzt echte gezackte Blitze mit Verästelungen, die zucken und Funken schlagen'],
+    ['Grafik', 'Eingefrorene Gegner stecken in Eiszacken. Tauen sie auf, zerspringt das Eis'],
+  ]},
   {v: '4.5', t: 'Große Auftritte', l: [
     ['Neu', 'Jeder Boss tritt auf seine Art auf: Cerberus und Greif bäumen sich auf, der Yeti trommelt, der Golem reißt die Arme hoch, der Krake spreizt die Fangarme. Dasselbe siehst du, wenn ein Boss wütend wird'],
   ]},
