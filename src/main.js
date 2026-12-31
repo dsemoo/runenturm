@@ -5,6 +5,7 @@ import {MAT} from './geo.js';
 import {rig, animate} from './models.js';
 import {FX} from './fx.js';
 import {buildArena, buildAir} from './world.js';
+import {buzz} from './haptic.js';
 import {HEROES, FOES, BIOMES, metaCost} from './data.js';
 import {g, start, end, step, dodge, ult} from './game.js';
 import * as UI from './ui.js';
@@ -55,6 +56,10 @@ function hostGo() { if (!net?.host) return; rn++; g.pl = [net.me, ...order.slice
 
 // ---------- Knöpfe ----------
 function towers() { show('towers'); UI.towers(S, act, !!net) }
+const vibIcon = () => { document.querySelectorAll('[data-a=vib]').forEach(b => b.classList.toggle('off', !S.vib)); $('pvib').textContent = `Vibration: ${S.vib ? 'an' : 'aus'}` };
+// echter Schalter über dem Ulti-Knopf: nur so vibriert ein iPhone ab iOS 26.5
+const ux = $('ux'); ux.addEventListener('pointerdown', () => ult());
+setInterval(() => { const on = S.vib && g.on && g.h?.ult >= 1 && !g.h.down && !$('hud').hidden && !navigator.vibrate; ux.hidden = !on; if (on) { const r = $('bU'); Object.assign(ux.style, {left: r.offsetLeft + 'px', top: r.offsetTop + 'px', width: r.offsetWidth + 'px', height: r.offsetHeight + 'px'}) } }, 150);
 function act(a, k) {
   sfx('tap'); const h = HEROES[S.sel];
   if (a === 'sel') { S.sel = k; menuScene(true); UI.menu(S, act) }
@@ -64,6 +69,7 @@ function act(a, k) {
   if (a === 'coop') { $('nm').value = S.name; $('cerr').textContent = ''; show('coop') } if (a === 'host') open(true); if (a === 'join') open(false); if (a === 'leave') toMenu(); if (a === 'lgo') hostGo();
   if (a === 'hprev' || a === 'hnext') { let i = S.sel; do i = (i + (a === 'hnext' ? 1 : 4)) % 5; while (!S.own.includes(HEROES[i].id)); S.sel = i; save(); menuScene(true); lobbyTick() }
   if (a === 'full') full();
+  if (a === 'vib') { S.vib = !S.vib; save(); vibIcon(); if (S.vib) buzz(60); UI.toast(S.vib ? 'Vibration an' : 'Vibration aus', 1400) }
   if (a === 'mute') { S.mute = !S.mute; setMute(S.mute); UI.setMuteIcon(S.mute); save() }
   if (a === 'pause' && g.on && g.ph !== 'over') { if (!net) g.paused = true; UI.pause() } if (a === 'resume') { g.paused = false; $('pause').hidden = true }
   if (a === 'quit') { g.paused = false; $('pause').hidden = true; bank(); S.runs++; save(true); toMenu() } if (a === 'omenu') toMenu();
@@ -99,5 +105,5 @@ function frame(now) {
   else if (mHero) { const t = now / 1000; mHero.t += rdt; cam.position.lerp(cp.set(Math.sin(t * .25) * .5, portrait ? 2.5 : 1.75, portrait ? 8.6 : 5.3), .08); ct.set(0, portrait ? .6 : .92, 0); mHero.g.rotation.y = Math.sin(t * .4) * .35 + .15; const c = mHero.t % 5; animate(mHero, {t, spd: 0, atk: c > 3.5 && c < 4.3 ? (c - 3.5) / .8 : -1, kind: mHero.k}, rdt); own.position.set(1.4, 2.4, 2.4) }
   cam.lookAt(ct); const lx = g.h ? g.cam.x : 0, lz = g.h ? g.cam.z : 0; sun.position.set(lx - 8, 17, lz + 7); sun.target.position.set(lx, 0, lz); air.tick(lx, lz); FX.flush(); cam.updateMatrixWorld(); if (!window.RT.noRender) R.render(scene, cam); FX.overlay(cam, rdt, UI.bars(cam)) }
 window.RT = {g, S, FX, R, step, act, get net() { return net }, size: r => { ratio = dprMax = r; size() }};
-setMute(S.mute); UI.setMuteIcon(S.mute); portraits(); toMenu(); R.compile(scene, cam); onChange(() => { UI.setMuteIcon(S.mute); setMute(S.mute); if (!g.on) { if (!$('menu').hidden) { menuScene(true); UI.menu(S, act) } if (!$('forge').hidden) UI.forge(S, buy) } }); requestAnimationFrame(frame);
-{ let i = 0; const l = [...FOES.map(f => f.id), 'chest', 'turret'], f = () => { if (i < l.length) { rig(l[i++]); setTimeout(f, 40) } }; setTimeout(f, 600) } // Figuren vorab bauen, damit im Kampf nichts ruckelt
+setMute(S.mute); UI.setMuteIcon(S.mute); vibIcon(); portraits(); toMenu(); R.compile(scene, cam); onChange(() => { UI.setMuteIcon(S.mute); setMute(S.mute); if (!g.on) { if (!$('menu').hidden) { menuScene(true); UI.menu(S, act) } if (!$('forge').hidden) UI.forge(S, buy) } }); requestAnimationFrame(frame);
+{ let i = 0; const l = [...FOES.map(f => f.m || f.id), 'chest', 'turret'], f = () => { if (i < l.length) { rig(l[i++]); setTimeout(f, 40) } }; setTimeout(f, 600) } // Figuren vorab bauen, damit im Kampf nichts ruckelt

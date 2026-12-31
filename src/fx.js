@@ -28,10 +28,13 @@ if(m<.5){if(r>1.)discard;al=.16+.3*step(r,p)+.65*smoothstep(.9,.97,r)+.35*smooth
 else if(m<1.5){float e=h-abs(an);if(r>1.||e<0.)discard;al=.15+.3*step(r,p)+.6*max(smoothstep(.93,.98,r),smoothstep(.05/max(r,.1),0.,e))+.3*smoothstep(p-.12,p,r)*step(r,p);}
 else if(m<2.5){float z=v.y*.5+.5;al=.16+.32*step(z,p)+.6*smoothstep(.82,.95,abs(v.x));al*=smoothstep(1.,.96,z);}
 else if(m<3.5){float d=abs(r-p);al=smoothstep(h,0.,d)*step(r,1.)*(1.-p*p*.7)+smoothstep(.3,0.,p-r)*step(r,p)*.25*(1.-p);k=mix(c,vec3(1.),smoothstep(h*.4,0.,d)*.6);}
-else if(m<4.5){float e=h-abs(an);if(r>1.||e<0.)discard;float sw=smoothstep(0.,.25,(p*2.6-1.)*h-an*sign(ad-5.)+h*.2);float b=smoothstep(.6,.95,r)*smoothstep(1.,.96,r);al=b*sw*(1.-p)*1.15*smoothstep(0.,.25,e);k=mix(c,vec3(1.),smoothstep(.88,.96,r)*.7);}
+else if(m<4.5){float e=h-abs(an);if(r>1.||e<0.)discard;float q=clamp(.5-an*sign(ad-5.)/(2.*h),0.,1.),tl=p*2.3-q;float lit=step(0.,tl)*smoothstep(1.25,0.,tl);
+float th=.1+.55*smoothstep(.9,0.,tl),b=smoothstep(1.-th,1.-th*.35,r)*smoothstep(1.,.975,r),core=smoothstep(.055,0.,abs(r-.94))*lit;
+al=min(1.,(b*lit*1.35+core*.8)*(1.-p*p))*smoothstep(0.,.1,e);k=mix(c.gbr*.55+c*.45,c*1.5,smoothstep(1.-th,.93,r));k=mix(k,vec3(1.),core);}
 else if(m<5.5){if(r>1.)discard;float s=an+t*.6,s2=an-t*.9;al=smoothstep(.035,.0,abs(r-.95))+smoothstep(.02,.0,abs(r-.74))+step(.5,fract(s*3.8197))*step(.2,fract(s*3.8197*4.))*smoothstep(.07,.05,abs(r-.845))*.8;al+=smoothstep(.03,0.,abs(r*cos(mod(s2,2.0944)-1.0472)-.36))*step(r,.73)*.8+.1*(1.-r);}
 else if(m<6.5){al=pow(max(0.,1.-r),2.);}
 else{float q=n2(w.xz*1.4+t*vec2(.25,.12))*.6+n2(w.xz*3.1-t*vec2(.2,.35))*.4;float e=r+(q-.5)*.28;if(e>1.)discard;al=smoothstep(1.,.86,e)*.92;k=mix(c*.42,c*1.15,smoothstep(.35,.75,q));k=mix(k,vec3(1.,.96,.8),smoothstep(.72,.86,q)*.6);k=mix(k,c*.25,smoothstep(.82,.95,e)*.7);}
+if(m<2.5){float f=smoothstep(.7,.78,p),bl=step(.5,fract(p*13.));al+=f*(.14+.22*bl);k=mix(k,vec3(1.,.93,.7),f*bl*.75);}
 al*=a;gl_FragColor=vec4(k*al,al*(ad>.5?0.:1.));}`;
 const plane = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); // lokale z zeigt nach +z
 { const p = plane.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0) }
