@@ -1,5 +1,12 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '6.0', t: 'Auf allen Vieren', l: [
+    ['Neu', 'Alle Vierbeiner greifen mit einem echten Ausfallschritt an und stehen dabei fest auf dem Boden'],
+    ['Bosse', 'Deepwing hat geschwungene Flügel statt flacher Dreiecke'],
+    ['Bosse', 'Swampjaw hat eine echte Krokodilschnauze und reißt beim Biss den Oberkiefer hoch'],
+    ['Behoben', 'Pfoten versinken nicht mehr im Boden'],
+    ['Gleich geblieben', 'Stärke, Reichweite und Tempo aller Gegner und Bosse'],
+  ]},
   {v: '5.9', t: 'Fünf Gegner neu modelliert', l: [
     ['Gegner', 'Cloud Cherub ist jetzt ein echter kleiner Engel mit Locken, Pausbacken und nackten Füßen'],
     ['Gegner', 'Grumble Cloud hat ein richtig grimmiges Gesicht und gezackte Blitze'],
