@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.6', t: 'Sieben neue Räume', l: [
+    ['Neu', 'Auch Zwischenbosse bekommen ihr eigenes Reich: Crumbs wohnt im Lebkuchenhaus, Thunderhorn vor einem riesigen Donnergong, Swampjaw im Seerosenteich'],
+    ['Neu', 'Emberaxe wartet an einem Vulkan voller Lava, Venomsting unter einem Riesengerippe, Widow in einer Eisgruft und Triplemaw im Schlangentempel'],
+    ['Grafik', 'Granites und Hellmaws Tore haben jetzt einen sauberen Giebel'],
+  ]},
   {v: '5.5', t: 'Eigene Reiche', l: [
     ['Neu', 'Fünf Endbosse haben jetzt ein ganz eigenes Reich: Stuffings Bauklotzburg, Caramellas Zuckergarten, Moneybags’ Tresor, Pharaohs Pyramide und Stormclaws goldene Schwingen'],
     ['Besser', 'Hellmaw und Stormclaw zeigen beim Auftritt ihr Gesicht'],

@@ -39,3 +39,5 @@ Nach jeder Formänderung muss die Figur neu gebacken werden, sonst passen Netz u
 
 ## Bossräume
 - src/lair.js: jeder Boss hat ein Bühnenbild (`LAIR`) hinter dem hinteren Rand, höchstens 32000 Dreiecke, nie im Laufweg. Geprüft in lair_test.mjs.
+
+**Regel seit 5.6:** Kein Grundraum darf im selben Turm zweimal vorkommen, und kein Raum trägt mehr als vier Bosse. `lair_test.mjs` prüft das.
