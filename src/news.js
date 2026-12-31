@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.9', t: 'Splitter mit Wert', l: [
+    ['Balance', 'Läufe geben rund 40 % weniger Runensplitter, Truhen, Aufgaben, Geschenke und Ruhmesweg rund 30 % weniger. Ein neuer Held ist jetzt etwas, worauf man hinspielt'],
+    ['Balance', 'Alle Preise bleiben gleich, und was du schon gesammelt hast, behältst du'],
+  ]},
   {v: '2.8', t: 'Pausenmenü und Bosse', l: [
     ['Menü', 'Neues Pausenmenü: dein Held, seine Werte und alle gesammelten Runen mit Stufe'],
     ['Bosse', 'Fehler behoben: Die Bosse der neueren Türme riefen Helfer, auch wenn schon genug da waren. Dafür nutzen sie dann ihren ersten Angriff wieder, der vorher ausfiel'],

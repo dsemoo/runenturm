@@ -11,10 +11,10 @@ const shuffle = (l, r) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) {
 
 // ---------- Truhen: immer Splitter und Erfahrung, mit Glück mehr. Die Chancen stehen offen im Menü. ----------
 export const CHEST = [
-  {n: 'Holztruhe', c: '#c98a4a', g: [120, 260], x: [60, 120], k: 1, rune: .1, hero: 0},
-  {n: 'Silbertruhe', c: '#b8d0ea', g: [320, 620], x: [150, 300], k: 2, rune: .25, hero: .03},
-  {n: 'Goldtruhe', c: '#ffc23a', g: [850, 1500], x: [400, 700], k: 3, rune: .5, hero: .1},
-  {n: 'Legendentruhe', c: '#c77bff', g: [2400, 4000], x: [1100, 1800], k: 3, rune: 1, hero: .35},
+  {n: 'Holztruhe', c: '#c98a4a', g: [80, 180], x: [60, 120], k: 1, rune: .1, hero: 0},
+  {n: 'Silbertruhe', c: '#b8d0ea', g: [220, 420], x: [150, 300], k: 2, rune: .25, hero: .03},
+  {n: 'Goldtruhe', c: '#ffc23a', g: [600, 1000], x: [400, 700], k: 3, rune: .5, hero: .1},
+  {n: 'Legendentruhe', c: '#c77bff', g: [1600, 2700], x: [1100, 1800], k: 3, rune: 1, hero: .35},
 ];
 const give = { // Belohnung anwenden: ['c', Splitter] ['x', Held, XP] ['r', Rune] ['h', Held] ['t', Truhe]
   c: (S, v) => { S.coins += v }, x: (S, h, v) => { S.xp[h] = Math.min(xpAt(50), S.xp[h] + v) }, r: (S, m) => { S.up[m]++ }, h: (S, h) => { if (!S.own.includes(h)) S.own.push(h) }, t: (S, i) => { S.ch[i]++ } };
@@ -32,13 +32,13 @@ const heroDeal = (S, h, n, off) => { const l = level(S.xp[h.id]); if (!S.own.inc
 export function shop(S, t) { const s = Math.floor(t / SLOT); if (S.shop.t === s && S.shop.o.length) return S.shop.o;
   const r = rngOf(s * 7919 + 5), d = dayShop(S, t)[1].id, l = shuffle(HEROES, r).filter(h => h.id !== d), own = l.filter(h => S.own.includes(h.id) && level(S.xp[h.id]) < 50), no = l.filter(h => !S.own.includes(h.id)), a = [...own.slice(0, no.length ? 2 : 4), ...no]; for (const h of own.slice(2)) if (!a.includes(h)) a.push(h);
   S.shop = {t: s, o: a.slice(0, 4).map((h, i) => heroDeal(S, h, [1, 1, 2, 3][r() * 4 | 0], S.own.includes(h.id) ? [0, .1, .2, .3, .5][r() * 5 | 0] : [.1, .15, .2, .3][r() * 4 | 0]))}; return S.shop.o }
-export function dayShop(S, t) { const d = dayOf(t); if (S.ds.d === d) return S.ds.o; const r = rngOf(d * 31 + 7), l = shuffle(HEROES, r), h = l.find(h => !S.own.includes(h.id)) && r() < .5 ? l.find(h => !S.own.includes(h.id)) : l.find(h => S.own.includes(h.id) && level(S.xp[h.id]) < 50) || l[0], ms = shuffle(META.filter(m => S.up[m.id] < m.max), r), o = [{k: 'g', id: '', n: r10(180 + r() * 320), p: 0, w: 0, b: 0}, heroDeal(S, h, 3, .4)];
+export function dayShop(S, t) { const d = dayOf(t); if (S.ds.d === d) return S.ds.o; const r = rngOf(d * 31 + 7), l = shuffle(HEROES, r), h = l.find(h => !S.own.includes(h.id)) && r() < .5 ? l.find(h => !S.own.includes(h.id)) : l.find(h => S.own.includes(h.id) && level(S.xp[h.id]) < 50) || l[0], ms = shuffle(META.filter(m => S.up[m.id] < m.max), r), o = [{k: 'g', id: '', n: r10(120 + r() * 220), p: 0, w: 0, b: 0}, heroDeal(S, h, 3, .4)];
   for (const m of ms.slice(0, 2)) { const c = metaCost(m, S.up[m.id]); o.push({k: 'r', id: m.id, n: 1, w: c, p: Math.max(5, r10(c * .5)), b: 0}) } S.ds = {d, o}; return o }
 export function buy(S, o) { if (o.b || S.coins < o.p) return false; if ((o.k === 'l' || o.k === 'u') && S.own.includes(o.id) !== (o.k === 'l')) return false; // auch aus einer Truhe schon bekommen
   S.coins -= o.p; o.b = 1; if (o.k === 'l') S.xp[o.id] = Math.max(S.xp[o.id], xpAt(Math.min(50, level(S.xp[o.id]) + o.n))); if (o.k === 'u') grant(S, ['h', o.id]); if (o.k === 'r') S.up[o.id] = Math.min(META.find(m => m.id === o.id).max, S.up[o.id] + 1); if (o.k === 'g') S.coins += o.n; return true }
 
 // ---------- Tagesgeschenk: sieben Stationen. Ein verpasster Tag wirft nicht zurück. ----------
-export const DAYS = [['c', 300], ['t', 0], ['c', 600], ['t', 1], ['c', 1000], ['t', 1], ['t', 2]];
+export const DAYS = [['c', 200], ['t', 0], ['c', 400], ['t', 1], ['c', 700], ['t', 1], ['t', 2]];
 export const dayReady = (S, t) => dayOf(t) > S.day.d;
 export function claimDay(S, t) { if (!dayReady(S, t)) return null; const w = DAYS[S.day.i % 7]; S.day = {d: dayOf(t), i: S.day.i + 1}; grant(S, w); return w }
 
@@ -49,7 +49,7 @@ const Q = { // Zähler: [leicht, mittel, schwer, Woche], Text
   skill: [[20, 40, 70, 300], n => `Nutze ${n}-mal deine zweite Attacke`], ult: [[5, 10, 16, 70], n => `Zünde ${n}-mal deine Ultimate`], rune: [[6, 14, 24, 90], n => `Wähle ${n} Runen-Karten`],
   perf: [[1, 2, 4, 15], n => n > 1 ? `Schaffe ${n} Ebenen ohne Treffer` : 'Schaffe eine Ebene ohne Treffer'], multi: [[3, 8, 15, 60], n => `Besiege ${n}-mal vier Gegner auf einmal`],
   ...Object.fromEntries(RL.map(r => ['r_' + r, [[4, 8, 14, 50], n => `Schaffe ${n} Ebenen als ${ROLES[r].n}`]])) };
-const PAY = [['c', 250], ['c', 450], ['t', 1], ['t', 2]];
+const PAY = [['c', 180], ['c', 320], ['t', 1], ['t', 2]];
 export function quests(S, t) { const d = dayOf(t), w = weekOf(t);
   if (S.q.d !== d) { const r = rngOf(d * 17 + 3), l = shuffle(Object.keys(Q), r).slice(0, 3); S.q = {d, l: l.map((k, i) => ({k, n: Q[k][0][i], v: 0, c: 0, i})), all: 0} }
   if (S.wk.d !== w) { const r = rngOf(w * 13 + 1), k = ['kill', 'boss', 'floor', 'rune', 'ult'][r() * 5 | 0]; S.wk = {d: w, l: [{k, n: Q[k][0][3], v: 0, c: 0, i: 3}]} }
@@ -66,7 +66,7 @@ export const ACH = [
   ['ult', 'Entfesselt', n => `Zünde ${n} Ultimates`, [20, 150, 600, 2500]], ['skill', 'Zweite Natur', n => `Nutze ${n}-mal eine zweite Attacke`, [50, 500, 2500, 10000]], ['rune', 'Runenleser', n => `Wähle ${n} Runen-Karten`, [25, 200, 800, 3000]],
   ['coop', 'Seite an Seite', n => `Schaffe ${n} Ebenen im Koop`, [5, 40, 150, 600]], ['own', 'Gefolgschaft', n => `Besitze ${n} Helden`, [4, 8, 12, 15]], ['lvl', 'Meister', n => `Bringe einen Helden auf Stufe ${n}`, [5, 15, 30, 50]],
 ];
-const APAY = [['c', 400], ['t', 1], ['t', 2], ['t', 3]];
+const APAY = [['c', 300], ['t', 1], ['t', 2], ['t', 3]];
 export const achVal = (S, k) => k === 'own' ? S.own.length : k === 'lvl' ? Math.max(...HEROES.map(h => level(S.xp[h.id]))) : S.st[k] || 0;
 export const achTier = (S, a) => S.ac[a[0]] || 0, achReady = (S, a) => achTier(S, a) < 4 && achVal(S, a[0]) >= a[3][achTier(S, a)], achPay = i => APAY[i];
 export function claimAch(S, a) { if (!achReady(S, a)) return null; const i = achTier(S, a); S.ac[a[0]] = i + 1; grant(S, APAY[i]); return APAY[i] }
@@ -74,7 +74,7 @@ export function claimAch(S, a) { if (!achReady(S, a)) return null; const i = ach
 // ---------- Ruhmesweg ---------- Ruhm: je Ebene 1 + Turm, je Boss 5 dazu. Verfällt nie.
 export const RANKS = [[0, 'Lehrling'], [40, 'Kletterer'], [120, 'Turmläufer'], [300, 'Runenritter'], [650, 'Bezwinger'], [1200, 'Turmherr'], [2200, 'Meister'], [4000, 'Legende']];
 export const rank = f => RANKS.filter(r => f >= r[0]).pop()[1];
-export const ROAD = Array.from({length: 40}, (_, k) => { const i = k + 1; return {at: Math.round(6 * i + 2.1 * i ** 1.75), w: i === 5 ? ['h', 'brokk'] : i === 15 ? ['h', 'kaz'] : i === 30 ? ['h', 'yuki'] : i % 10 === 0 ? ['t', 3] : i % 5 === 0 ? ['t', 2] : i % 3 === 0 ? ['t', 1] : i % 2 ? ['c', 200 + i * 60] : ['t', 0]} });
+export const ROAD = Array.from({length: 40}, (_, k) => { const i = k + 1; return {at: Math.round(6 * i + 2.1 * i ** 1.75), w: i === 5 ? ['h', 'brokk'] : i === 15 ? ['h', 'kaz'] : i === 30 ? ['h', 'yuki'] : i % 10 === 0 ? ['t', 3] : i % 5 === 0 ? ['t', 2] : i % 3 === 0 ? ['t', 1] : i % 2 ? ['c', 140 + i * 40] : ['t', 0]} });
 export const roadReady = S => S.rw < ROAD.length && (S.st.fame || 0) >= ROAD[S.rw].at;
 export function claimRoad(S) { if (!roadReady(S)) return null; let {w} = ROAD[S.rw++]; if (w[0] === 'h' && S.own.includes(w[1])) w = ['c', HEROES[HI[w[1]]].price]; grant(S, w); return w }
 
