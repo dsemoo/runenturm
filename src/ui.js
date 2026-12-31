@@ -25,6 +25,8 @@ let cards = null, chosen = false, bossE = null, lastHp = -1;
 export const setMuteIcon = m => document.querySelectorAll('[data-a=mute]').forEach(b => { b.innerHTML = svg(m ? MUTE : WAVE) });
 export function show(id) { for (const s of document.querySelectorAll('.scr')) if (s.id !== 'pick' || id !== null) s.hidden = s.id !== id; }
 let tt; export function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), ms) }
+// Boss-Auftritt: Kamerafahrt (main.js, g.bi), schwarze Balken und Name; der Boss greift solange nicht an (e.wk in game.js)
+function intro(e) { if (e.hp < e.max * .98) return; const b = $('bin'); g.bi = 1.7; g.h.inv = Math.max(g.h.inv, 1.8); e.at = 0; e.atl = 1.5; b.style.setProperty('--c', '#' + e.d.c.toString(16).padStart(6, '0')); b.children[0].textContent = e.d.name; b.children[1].textContent = `Boss · ${g.arena.th.n}`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); sfx('roar'); FX.shake(.5) }
 export function banner(a, b = '') { const e = $('ban'); e.children[0].textContent = a; e.children[1].textContent = b; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
 
 export const hooks = { // vom Spielkern gerufen
@@ -32,7 +34,7 @@ export const hooks = { // vom Spielkern gerufen
   hint(k) { if (!HINT[k] || SV.hk.includes(k)) return; SV.hk.push(k); toast(HINT[k], 3400) },
   floor() { const th = g.arena.th; $('flo').textContent = `Ebene ${g.fl}/15 · ${th.n}`; $('wipe').classList.remove('on'); if (!g.arena.boss) banner(`Ebene ${g.fl}`, g.sur ? SUR[g.sur][0] : th.n); $('boss').hidden = true; if (g.fl === 1) setTimeout(() => g.on && g.fl === 1 && toast('Lauf mit dem Stick. Angriffe treffen von selbst, sobald ein Gegner nah ist.', 5000), 2300); else if (g.sur) { const f = g.fl; setTimeout(() => g.on && g.fl === f && toast(SUR[g.sur][1], 3800), 1500) } },
   phase(p) { const w = $('wav'); w.hidden = !!g.arena?.boss; w.replaceChildren(...Array.from({length: g.ws}, (_, i) => el('i', i + 1 < g.wv || (i + 1 === g.wv && p !== 'fight') ? 'on' : i + 1 === g.wv ? 'cu' : ''))); if (p === 'travel') $('wipe').classList.add('on'); if (p !== 'pick' && cards && !chosen) hooks.autoPick(); if (p === 'over') { $('pick').hidden = true; cards = null; hooks.onOver() } },
-  boss(e) { bossE = e; $('boss').hidden = !e; if (e) { const n = e.d.name; $('boss').children[0].textContent = n; $('boss').style.setProperty('--rg', rageAt() * 100 + '%'); banner(n, 'Boss') } },
+  boss(e) { bossE = e; $('boss').hidden = !e; if (e) { const n = e.d.name; $('boss').children[0].textContent = n; $('boss').style.setProperty('--rg', rageAt() * 100 + '%'); intro(e) } },
   perks() { const w = $('perks'); w.replaceChildren(...PERKS.filter(p => g.h.perks[p.id]).map(p => { const e = el('div', 'pi'); e.style.setProperty('--c', RAR[p.r].c); e.innerHTML = svg(p.ic); if (g.h.perks[p.id] > 1) e.append(el('b', '', g.h.perks[p.id])); return e })) },
   coin() { $('coin').textContent = Math.floor(g.coins) },
   combo(n) { const e = $('combo'); e.textContent = `${n}er Serie`; e.style.opacity = 1; clearTimeout(e.t); e.t = setTimeout(() => e.style.opacity = 0, 1500); g.coins += n / 10; hooks.coin() },

@@ -294,7 +294,7 @@ function dyingTick(dt) { for (const e of g.dying) { e.dt -= dt; const L = e.d.bo
 
 function foeAI(e, dt) { // nur Gastgeber
   e.slowT = Math.max(0, e.slowT - dt); e.iceT = Math.max(0, e.iceT - dt); e.kx *= Math.exp(-dt * 7); e.kz *= Math.exp(-dt * 7); e.x += e.kx * dt; e.z += e.kz * dt; const d = e.d, A = g.arena; if (e.iceT > 0) { A.clamp(e, e.r); return }
-  let P = null, bd = 1e9; for (const p of alive()) { const l = hyp(p.x - e.x, p.z - e.z); if (l < bd) { bd = l; P = p } } e.spd = 0; if (!P || e.born < .5) return; const an = Math.atan2(P.x - e.x, P.z - e.z), slow = e.slowT > 0 ? .55 : 1; e.t -= dt;
+  let P = null, bd = 1e9; for (const p of alive()) { const l = hyp(p.x - e.x, p.z - e.z); if (l < bd) { bd = l; P = p } } e.spd = 0; if (!P || e.born < .5 || d.boss && (e.wk = (e.wk ?? 1.9) - dt) > 0) return; const an = Math.atan2(P.x - e.x, P.z - e.z), slow = e.slowT > 0 ? .55 : 1; e.t -= dt;
   const go = (a, v) => { v *= slow; e.x += Math.sin(a) * v * dt; e.z += Math.cos(a) * v * dt; e.spd = v; e.rot += angD(e.rot, a) * Math.min(1, dt * 9) }, face = (k = 9) => e.rot += angD(e.rot, an) * Math.min(1, dt * k), swing = t => { e.ac++; e.at = 0; e.atl = t };
   if (d.boss) { bossAI(e, dt, P, bd, an, go, face); if (!e.air) A.clamp(e, e.r); return }
   { const w = A.flow(e.x, e.z, g.ft); e.x += w[0] * dt * .7; e.z += w[1] * dt * .7 }

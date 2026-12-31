@@ -1,5 +1,13 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '4.0', t: 'Mondnacht und Bosse', l: [
+    ['Neu', 'Neuer Startbildschirm: Mondnacht mit Runenring, feuerspeiendem Drachen, schwingender Laterne, Rabe und Goblins, alles flüssig bewegt. Mit Start-Knopf und direktem Weg in die Einstellungen'],
+    ['Behoben', 'Der Shader schaltet sich nicht mehr von selbst aus. Wird das Handy zu langsam, rechnet er nur etwas sparsamer'],
+    ['Grafik', 'Licht für jeden Turm neu abgestimmt: Sugar Castle, Frost Spire, Cloudhold und Coral Depths blenden nicht mehr, Rune Heart ist nicht mehr milchig'],
+    ['Grafik', 'Shader im Kampf schärfer: Die ganze Kampffläche ist jetzt scharf, nur der Abgrund wird weich'],
+    ['Neu', 'Jeder Boss bekommt einen Auftritt: Die Kamera fährt zu ihm, er brüllt, und sein Name knallt ins Bild. Solange greift er nicht an, und du bist unverwundbar'],
+    ['Bosse', 'Alle Bosse haben jetzt kurze Namen, zum Beispiel Skullking, Icebeard, Goop und Moneybags'],
+  ]},
   {v: '3.9', t: 'Goblins in Panik', l: [
     ['Neu', 'Startbildschirm: Goblins rennen mit ihrer Beute vor dem Troll davon. Antippen überspringt ihn, sobald alles geladen ist'],
     ['Helden', 'Sieben Helden kämpfen jetzt mit dem eigenen Körper statt mit einer Waffe: Der Drache speit Feuer, die Spinne sticht mit den Vorderbeinen, die Kobra peitscht mit dem Schwanz, der Schmetterling schlägt Wind mit den Flügeln, der Wolf nutzt Krallen, der Yeti seine Pranken und der Affe riesige Tatzen'],
