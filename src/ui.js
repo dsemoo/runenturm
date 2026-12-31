@@ -6,7 +6,7 @@ import {HEROES, PERKS, PERK, RAR, META, metaCost, BIOMES, PATH, SKINS, level, xp
 export {level};
 import {ROLES} from './roles.js';
 import {NEWS} from './news.js';
-import {g, addPerk, offer, near, rageAt} from './game.js';
+import {g, addPerk, offer, near, rageAt, EMO, emote} from './game.js';
 import {FX} from './fx.js';
 import {sfx} from './audio.js';
 import {ico, ICO} from './icons.js';
@@ -39,6 +39,7 @@ export const hooks = { // vom Spielkern gerufen
   hurt() { $('vig').style.setProperty('--hurt', 1); setTimeout(() => $('vig').style.setProperty('--hurt', 0), 130) },
   ready() { toast('Ultimate bereit', 1300) }, lost(t) { t ? toast('Verbindung zum Gastgeber unterbrochen …', 900) : 0 },
   mates() { $('mates').replaceChildren(...[...g.mates.values()].map(m => { const e = el('div', 'mt' + (m.down ? ' dn' : '')), i = el('img'), d = el('div'); i.src = PORT[m.i]; i.alt = ''; const b = el('div', 'bar hp'); b.append(el('i', 'fi')); d.append(el('div', '', m.down ? m.name + ' braucht dich' : m.name), b); e.append(i, d); m.bar = b.firstChild; return e })) },
+  say: other => { if (other) sfx('pick') },
   picking: () => !!cards && !chosen, free: () => !cards,
   autoPick() { if (cards && !chosen) take(Math.random() * cards.length | 0) },
   pick(list) { cards = list; chosen = false; $('pick').hidden = false; draw(); sfx(list.some(p => p.r === 3) ? 'legend' : 'card') },
@@ -59,6 +60,7 @@ export function bars(cam) { return c => { if (!g.h || !g.arena) return; const ba
   for (const e of g.foes) if (!e.d.boss && e.hp < e.max && e.born > .5) { const [x, y] = FX.proj(cam, e.x, 1.55 * e.sc + (e.d.fly ? 1.1 : .35), e.z); bar(x, y, e.elite ? 46 : 28, e.hp / e.max, e.elite ? '#ffb43a' : '#ff5a48') }
   const h = g.h; { const [x, y] = FX.proj(cam, h.x, 2.35 * g.S.size, h.z); if (h.down) { c.font = '800 15px Alegreya'; c.fillStyle = '#ffb0a0'; c.fillText(g.net ? 'Ein Gefährte muss neben dir stehen' : '', x, y - 8); if (h.rev > 0) bar(x, y, 60, h.rev, '#8fffd0') } else if (h.hp < g.S.hp) bar(x, y, 40, h.hp / g.S.hp, '#6fe07a') }
   c.font = '800 13px Alegreya'; for (const m of g.mates.values()) { const [x, y] = FX.proj(cam, m.x, 2.4, m.z); c.fillStyle = m.down ? '#ff8a7a' : m.def.col; c.lineWidth = 3; c.strokeStyle = '#0d0b14cc'; const t = m.down ? 'Hilf mir!' : m.name; c.strokeText(t, x, y - 5); c.fillText(t, x, y - 5); arrow(c, x, y + 25, m.def.col) }
+  for (const m of g.mates.values()) bubble(c, cam, m); bubble(c, cam, h);
   if (g.foes.length && g.foes.length < 5) for (const e of g.foes) { const [x, y] = FX.proj(cam, e.x, .8, e.z); arrow(c, x, y, '#ff5a48') } } }
 function arrow(c, x, y, col) { const W = FX.W, H = FX.H; if (x > 0 && x < W && y > 0 && y < H) return; const X = Math.min(W - 22, Math.max(22, x)), Y = Math.min(H - 22, Math.max(22, y)), a = Math.atan2(y - Y, x - X); c.save(); c.translate(X, Y); c.rotate(a); c.fillStyle = col; c.beginPath(); c.moveTo(12, 0); c.lineTo(-8, 9); c.lineTo(-3, 0); c.lineTo(-8, -9); c.fill(); c.restore() }
 
@@ -103,4 +105,9 @@ export function pause() { const h = g.h, d = h.def, S = g.S, pc = v => Math.roun
   $('pause').style.setProperty('--c', d.col); $('ppi').src = PORT[h.i]; $('pnm').textContent = d.name; $('pfl').textContent = `Ebene ${g.fl}/15 · Stufe ${h.lvl}`;
   $('pst').replaceChildren(...[['Leben', `${Math.max(0, Math.round(h.hp))}/${Math.round(S.hp)}`], ['Schaden', Math.round(S.dmg)], ['Angriffe/s', S.as.toFixed(1).replace('.', ',')], ['Krit', pc(S.crit)], ['Schutz', pc(Math.min(.6, S.dr))], ['Besiegt', g.kills]].map(([a, b]) => { const e = el('div'); e.append(el('small', '', a), el('b', '', b)); return e }));
   $('plist').replaceChildren(...(own.length ? own.sort((a, b) => b.r - a.r).map(p => { const n = h.perks[p.id], e = el('div', 'pl r' + p.r), t = el('div'), pp = el('div', 'cp'); e.style.setProperty('--c', RAR[p.r].c); e.innerHTML = `<span class="cm">${svg(p.ic)}</span>`; pp.append(...Array.from({length: p.max}, (_, k) => el('i', k < n ? 'on' : ''))); pp.setAttribute('aria-label', `Stufe ${n} von ${p.max}`); t.append(el('b', '', p.n), el('small', '', p.d(n)), pp); e.append(t); return e }) : [el('p', 'pno', 'Noch keine Runen. Nach jeder Welle suchst du dir eine aus.')])); $('pause').hidden = false }
-export function hudStart() { cards = null; bossE = null; lastHp = -1; $('pick').hidden = true; $('hud').hidden = false; const h = g.h.def; $('meP').src = PORT[g.h.i]; $('meN').textContent = h.name; $('hud').style.setProperty('--hero', h.col); $('bU').style.setProperty('--hc', h.col); $('bU').querySelector('.ic').innerHTML = `<path d="${ULTIC[h.id]}"/>`; $('bS').style.setProperty('--hc', h.col); $('bS').querySelector('.ic').innerHTML = `<path d="${SKIC[h.id]}"/>`; hooks.perks(); hooks.coin(); hooks.mates() }
+$('emo').replaceChildren(...EMO.map(([t, c], k) => { const b = el('button', '', t); b.style.setProperty('--c', c); b.addEventListener('pointerdown', () => { emote(k); $('emo').hidden = true }); return b }));
+$('bE').addEventListener('pointerdown', () => { $('emo').hidden = !$('emo').hidden });
+// Sprechblase über dem Kopf, außerhalb des Bildes am Rand
+function bubble(c, cam, o) { const s = o.say, a = s ? g.T - s.t : 9; if (a > 2.6 || a < 0) return; const p = FX.proj(cam, o.x, 3.1, o.z), k = Math.min(1, a / .12) * (a > 2.2 ? (2.6 - a) / .4 : 1); c.save(); c.font = '800 17px Alegreya'; const w = c.measureText(s.e[0]).width + 24, x = Math.min(FX.W - w / 2 - 34, Math.max(w / 2 + 34, p[0])), y = Math.min(FX.H - 60, Math.max(96, p[1] - 14)); c.translate(x, y); c.scale(.6 + .4 * k, .6 + .4 * k); c.globalAlpha = k;
+  c.beginPath(); c.roundRect ? c.roundRect(-w / 2, -16, w, 30, 11) : c.rect(-w / 2, -16, w, 30); c.moveTo(-7, 13); c.lineTo(0, 23); c.lineTo(8, 13); c.lineWidth = 3; c.strokeStyle = '#120d1e'; c.fillStyle = s.e[1]; c.stroke(); c.fill(); c.fillStyle = '#1a1026'; c.fillText(s.e[0], 0, 5); c.restore() }
+export function hudStart() { $('bE').hidden = !g.net; $('emo').hidden = true; $('hud').classList.toggle('net', !!g.net); cards = null; bossE = null; lastHp = -1; $('pick').hidden = true; $('hud').hidden = false; const h = g.h.def; $('meP').src = PORT[g.h.i]; $('meN').textContent = h.name; $('hud').style.setProperty('--hero', h.col); $('bU').style.setProperty('--hc', h.col); $('bU').querySelector('.ic').innerHTML = `<path d="${ULTIC[h.id]}"/>`; $('bS').style.setProperty('--hc', h.col); $('bS').querySelector('.ic').innerHTML = `<path d="${SKIC[h.id]}"/>`; hooks.perks(); hooks.coin(); hooks.mates() }
