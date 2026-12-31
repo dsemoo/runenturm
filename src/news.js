@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.2', t: 'Parade', l: [
+    ['Neu', 'Weichst du im letzten Moment aus, schleuderst du auch Pfeile und Feuerkugeln zurück auf den nächsten Gegner'],
+    ['Neu', 'Auch Schockwellen von Bossen lassen sich jetzt parieren. Pro Rolle klappt eine Parade'],
+    ['Besser', 'Das Spiel erklärt die Parade auf Ebene 2, bis du deine erste geschafft hast. Im Profil siehst du, wie viele es schon waren'],
+  ]},
   {v: '5.1', t: 'Flüssiger', l: [
     ['Besser', 'Weniger Ruckler, wenn neue Gegner und Bosse auftauchen'],
     ['Besser', 'Das Spiel zeichnet nur noch, was du auch siehst, und schont so Handy und Akku'],

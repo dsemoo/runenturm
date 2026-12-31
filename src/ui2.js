@@ -8,7 +8,7 @@ import {sfx} from './audio.js';
 import {S, save} from './save.js';
 import {$, svg, PORT, toast} from './ui.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }, now = () => Date.now(), HX = Object.fromEntries(HEROES.map((h, i) => [h.id, i]));
-const nr = v => Math.round(v).toLocaleString('de'), pick = l => l[Math.random() * l.length | 0], hex = v => '#' + v.toString(16).padStart(6, '0');
+const nr = v => Math.round(v || 0).toLocaleString('de'), pick = l => l[Math.random() * l.length | 0], hex = v => '#' + v.toString(16).padStart(6, '0');
 const vis = id => !$(id).hidden, port = id => `<img src="${PORT[HX[id]]}" alt="">`;
 // Belohnung als [Bild, Titel, Text, Farbe]
 const view = w => w[0] === 'c' ? [ico('gem'), '+' + nr(w[1]), 'Runensplitter', '#3fe0ff'] : w[0] === 't' ? [ico('chest' + w[1]), RW.CHEST[w[1]].n, 'In „Truhen“ öffnen', RW.CHEST[w[1]].c] : w[0] === 'x' ? [port(w[1]), `+${nr(w[2])} XP`, HEROES[HX[w[1]]].name, HEROES[HX[w[1]]].col] : w[0] === 'h' ? [port(w[1]), HEROES[HX[w[1]]].name, 'Neuer Held!', '#ffb43a'] : (m => [svg(PERK[m.ic].ic, 'rune'), m.n, '+1 Stufe', '#c06bff'])(META.find(m => m.id === w[1]));
@@ -94,7 +94,7 @@ export function prof() {
   const top = Object.entries(S.kl).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), ht = HEROES.filter(h => time(h) > 0).sort((a, b) => time(b) - time(a)).slice(0, 5);
   $('pfs').replaceChildren(...grp('', [[dur(t.time), 'Spielzeit', 'xp'], [big(t.dmg), 'Schaden gesamt', 'forge'], [big(t.kill), 'Gegner besiegt', 'skull'], [nr(t.boss), 'Bosse besiegt', 'crown']], 'g4'),
     ...grp('Rekorde', [[nr(S.rec.hit), 'Stärkster Treffer'], [nr(S.rec.combo), 'Längste Serie'], [nr(S.best), 'Höchste Ebene'], [`${S.tc} / ${BIOMES.length}`, 'Türme bezwungen']], 'g4'),
-    ...grp('Turm', [[nr(S.runs), 'Läufe'], [nr(t.floor), 'Ebenen geschafft'], [nr(t.perf), 'Ebenen ohne Treffer'], [nr(t.win), 'Siege'], [nr(t.coop), 'Ebenen im Koop'], [big(t.gem), 'Splitter erbeutet']]),
+    ...grp('Turm', [[nr(S.runs), 'Läufe'], [nr(t.floor), 'Ebenen geschafft'], [nr(t.perf), 'Ebenen ohne Treffer'], [nr(t.win), 'Siege'], [nr(t.parry), 'Paraden'], [nr(t.coop), 'Ebenen im Koop'], [big(t.gem), 'Splitter erbeutet']]),
     ...grp('Kampf', [[nr(t.ult), 'Ultimates'], [nr(t.skill), 'Zweite Attacken'], [nr(t.roll), 'Ausgewichen'], [nr(t.rune), 'Runen gewählt'], [nr(t.multi), 'Mehrfach-Siege'], [`${S.own.length} / ${HEROES.length}`, 'Helden']]),
     ...(ht.length ? [el('h3', '', 'Meistgespielte Helden'), ...ht.map(h => { const e = el('div', 'pfh pnl'); e.style.setProperty('--c', h.col); e.innerHTML = port(h.id); const d = el('div'), b = el('div', 'pfb'), w = el('i'); w.style.width = time(h) / time(ht[0]) * 100 + '%'; b.append(w); d.append(el('b', '', h.name), b); e.append(d, el('small', '', dur(time(h)))); return e })] : []),
     ...(top.length ? grp('Meistbesiegte Bestien', top.map(([id, v]) => [nr(v), foe(id).n])) : [])) }
