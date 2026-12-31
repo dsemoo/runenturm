@@ -356,7 +356,7 @@ const BOSS = {
 };
 const aim = (b, p) => Math.atan2(p.x - b.x, p.z - b.z), sum = (id, x, z) => { if (g.foes.length < 5 + nPl() * 2) { const o = {x, z}; g.arena.clamp(o, .6); addFoe(F[id], o.x, o.z, {small: 1}) } };
 function leap(b, P, q, r, fx) { b.air = 1; q.at(.55, () => { const p = P(), o = {x: p.x, z: p.z}; g.arena.clamp(o, b.r); emit(1, o.x, o.z, r, .95, 0, 0, b.dmg * 1.2, fx); q.at(.35, () => { b.x = o.x; b.z = o.z }); q.at(.72, () => { b.air = 0; b.sw(.8) }) }) }
-Object.assign(BOSS, bossKits({g, emit, aim, sum, leap, cl, R})); const CALL = {king: 3, frost: 4, weaver: 4, golem: 4}; for (const k in BOSS) CALL[k] ??= BOSS[k].findIndex(f => f.call);
+Object.assign(BOSS, bossKits({g, emit, aim, sum, leap, cl, R})); const CALL = {king: 3, frost: 4, weaver: 4, golem: 4}; for (const k in BOSS) CALL[k] ??= BOSS[k].findIndex(f => f.k === 'call');
 function bossAI(e, dt, P, bd, an, go, face) {
   e.sw ||= t => { e.ac++; e.at = 0; e.atl = t }; if (!e.rage && e.hp < e.max * (g.fl === 15 || g.tw > 2 ? .8 : .5) && !e.air) { e.rage = 1; e.q.length = 0; e.t = 1.6; emit(8, e.x, e.z, 0, 0, 0, 0, 0, 0); e.sw(1.4) }
   for (const k of [...e.q]) if ((k.t -= dt) <= 0) { e.q.splice(e.q.indexOf(k), 1); k.f() }

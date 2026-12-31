@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.8', t: 'Pausenmenü und Bosse', l: [
+    ['Menü', 'Neues Pausenmenü: dein Held, seine Werte und alle gesammelten Runen mit Stufe'],
+    ['Bosse', 'Fehler behoben: Die Bosse der neueren Türme riefen Helfer, auch wenn schon genug da waren. Dafür nutzen sie dann ihren ersten Angriff wieder, der vorher ausfiel'],
+  ]},
   {v: '2.7', t: 'Faire Bosse, neue Runenkarten', l: [
     ['Menü', 'Neue Runenkarten: Rahmen und Wappen zeigen die Seltenheit, darunter siehst du die Stufe der Rune'],
     ['Bosse', 'Schockwellen kommen jetzt so, dass du jede einzelne wegrollen kannst. Vorher waren manche nicht auszuweichen'],
