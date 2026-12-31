@@ -181,7 +181,7 @@ export const FOES = [
   {id: 'boar', boss: 1, name: 'Borstenreiter Grom', hp: 1100, dmg: 18, spd: 2.7, r: 1.3, kind: 'quad', c: 0xff8a3a, sc: 1},
   {id: 'saw', boss: 1, name: 'Sägemeister Holger Zahn', hp: 1350, dmg: 22, spd: 2.3, r: 1.2, kind: 'heavy', c: 0xffa82a, sc: 1.05},
   {id: 'treant', boss: 1, name: 'Uralt Wurzelbart', hp: 1800, dmg: 20, spd: 1.6, r: 1.5, kind: 'slam', c: 0x5fa03a, sc: 1.05},
-  {id: 'sockbeast', boss: 1, name: 'Das Sockenmonster', hp: 1100, dmg: 17, spd: 2.6, r: 1.25, kind: 'snake', c: 0xe8574a, sc: 0.85},
+  {id: 'sockbeast', boss: 1, name: 'Das Sockenmonster', hp: 1100, dmg: 14, spd: 2.6, r: 1.25, kind: 'snake', c: 0xe8574a, sc: 0.85},
   {id: 'pin', boss: 1, name: 'Stichfried Nadelkissen', hp: 1300, dmg: 18, spd: 2.4, r: 1.35, kind: 'spider', c: 0xc83256, sc: 0.9},
   {id: 'bear', boss: 1, name: 'Brummgar der Vergessene', hp: 1750, dmg: 20, spd: 2.2, r: 1.4, kind: 'slam', c: 0xb07a48, sc: 1.05},
   {id: 'croc', boss: 1, name: 'Schnapphelm Sumpfkiefer', hp: 1150, dmg: 18, spd: 2.4, r: 1.35, kind: 'quad', c: 0x5a8a3a, sc: 1.05},
@@ -193,7 +193,7 @@ export const FOES = [
   {id: 'scorpion', boss: 1, name: 'Skarra Giftstachel', hp: 1200, dmg: 21, spd: 2.8, r: 1.35, kind: 'spider', c: 0x8aff4a, sc: 0.95},
   {id: 'cobra', boss: 1, name: 'Zahira Goldhaube', hp: 1400, dmg: 21, spd: 2.6, r: 1.25, kind: 'snake', c: 0x4af0e0, sc: 0.9},
   {id: 'pharao', boss: 1, name: 'Pharao Amunkhet', hp: 1850, dmg: 20, spd: 1.9, r: 1.25, kind: 'staff', c: 0xffc84a, sc: 1.15},
-  {id: 'mirror', boss: 1, name: 'Der Spiegelritter', hp: 1300, dmg: 20, spd: 2.8, r: 1.15, kind: 'heavy', c: 0x5af0ff, sc: 1.15},
+  {id: 'mirror', boss: 1, name: 'Der Spiegelritter', hp: 1300, dmg: 15, spd: 2.8, r: 1.15, kind: 'heavy', c: 0x5af0ff, sc: 1.15},
   {id: 'devourer', boss: 1, name: 'Nihilon, der Verschlinger', hp: 1500, dmg: 25, spd: 2.6, r: 1.35, kind: 'snake', c: 0xff5ad8, sc: 0.85},
   {id: 'heart', boss: 1, name: 'Das Runenherz', hp: 2100, dmg: 21, spd: 1.4, r: 1.6, kind: 'float', c: 0xff3a9a, sc: 1},
   // Überraschungsgäste

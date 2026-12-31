@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.3', t: 'Fallen erklärt', l: [
+    ['Hinweise', 'Begegnest du einer Falle oder einem Helfer zum ersten Mal, steht kurz da, was sie tun'],
+    ['Bosse', 'Das Sockenmonster und der Spiegelritter schlagen weniger hart zu'],
+    ['Splitter', 'In den oberen Türmen wächst der Lohn etwas langsamer'],
+  ]},
   {v: '2.2', t: 'Fairer Lohn, flüssiger', l: [
     ['Splitter', 'Splitter sind wieder etwas wert: Ein Lauf bringt weniger, dafür lohnen sich Aufgaben, Truhen und Sterne. Deine gesparten Splitter bleiben'],
     ['Splitter', 'Der erste Sieg in einem Turm zählt doppelt'],

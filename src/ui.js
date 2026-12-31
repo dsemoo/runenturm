@@ -1,4 +1,6 @@
 // Oberfläche: Menüs, HUD, Buff-Karten. Fremde Texte nur über textContent.
+import {HINT} from './codex.js';
+import {S as SV} from './save.js';
 import {SUR} from './surprise.js';
 import {HEROES, PERKS, PERK, RAR, META, metaCost, BIOMES, PATH, SKINS, level, xpAt} from './data.js';
 export {level};
@@ -27,6 +29,7 @@ export function banner(a, b = '') { const e = $('ban'); e.children[0].textConten
 
 export const hooks = { // vom Spielkern gerufen
   toast, banner, praise, multi,
+  hint(k) { if (!HINT[k] || SV.hk.includes(k)) return; SV.hk.push(k); toast(HINT[k], 3400) },
   floor() { const th = g.arena.th; $('flo').textContent = `Ebene ${g.fl}/15 · ${th.n}`; $('wipe').classList.remove('on'); if (!g.arena.boss) banner(`Ebene ${g.fl}`, g.sur ? SUR[g.sur][0] : th.n); $('boss').hidden = true; if (g.fl === 1) setTimeout(() => g.on && g.fl === 1 && toast('Lauf mit dem Stick. Angriffe treffen von selbst, sobald ein Gegner nah ist.', 5000), 2300); else if (g.sur) { const f = g.fl; setTimeout(() => g.on && g.fl === f && toast(SUR[g.sur][1], 3800), 1500) } },
   phase(p) { const w = $('wav'); w.hidden = !!g.arena?.boss; w.replaceChildren(...Array.from({length: g.ws}, (_, i) => el('i', i + 1 < g.wv || (i + 1 === g.wv && p !== 'fight') ? 'on' : i + 1 === g.wv ? 'cu' : ''))); if (p === 'travel') $('wipe').classList.add('on'); if (p !== 'pick' && cards && !chosen) hooks.autoPick(); if (p === 'over') { $('pick').hidden = true; cards = null; hooks.onOver() } },
   boss(e) { bossE = e; $('boss').hidden = !e; if (e) { const n = e.d.name; $('boss').children[0].textContent = n; banner(n, 'Boss') } },
