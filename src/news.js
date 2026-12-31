@@ -1,5 +1,8 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '4.5', t: 'Große Auftritte', l: [
+    ['Neu', 'Jeder Boss tritt auf seine Art auf: Cerberus und Greif bäumen sich auf, der Yeti trommelt, der Golem reißt die Arme hoch, der Krake spreizt die Fangarme. Dasselbe siehst du, wenn ein Boss wütend wird'],
+  ]},
   {v: '4.4', t: 'Gold und Kristall', l: [
     ['Neu', 'Jede Figur hat in Ruhe ihre eigene Geste: Cleave brüllt, Howl heult, Flurry trommelt auf die Brust, Goblins kratzen sich am Kopf. Zu sehen in der Heldenauswahl und im Bestiarium'],
     ['Grafik', 'Skins sitzen jetzt auf den neu modellierten Helden, mit echtem Gold und leuchtendem Kristall'],

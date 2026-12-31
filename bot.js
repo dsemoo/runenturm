@@ -8,5 +8,7 @@ module.exports = () => {
     for (const p of [...g.pools, ...g.arena.hz.filter(q => !q.safe && q.k !== 'laser' && (!q.up || q.r))]) if (!p.wave && !p.pull && Math.hypot(h.x - p.x, h.z - p.z) < p.r + .7) push(p.x, p.z, 2);
     g.input.x = x; g.input.z = z; const key = k => { dispatchEvent(new KeyboardEvent('keydown', {key: k})); dispatchEvent(new KeyboardEvent('keyup', {key: k})) }; const {x: ix, z: iz} = g.input; const wave = g.pools.some(p => p.wave && Math.abs(Math.hypot(h.x - p.x, h.z - p.z) - p.r) < 1.1);
     if (h.dg <= 0 && ((danger > 2 && g.zones.some(q => q.t < .3)) || wave)) { key(' ') } g.input.x = ix; g.input.z = iz; if (h.scd <= 0 && foe && foe.d < 4.5) { key('q'); g.input.x = ix; g.input.z = iz } if (h.ult >= 1 && g.foes.length > 2 || h.ult >= 1 && g.foes.some(e => e.d.boss)) key('e'); g.input.x = ix; g.input.z = iz };
-  window.botRun = n => { for (let i = 0; i < n && RT.g.on && RT.g.ph !== 'over' && RT.g.ph !== 'pick'; i++) { if (i % 3 === 0) botStep(); RT.step(1 / 30) } const g = RT.g; return {ph: g.ph, fl: g.fl, hp: g.h && Math.round(g.h.hp), max: g.S.hp, foes: g.foes.length, T: g.T | 0, picked: g.picked, boss: g.bossKills} };
+  window.botRun = n => { for (let i = 0; i < n && RT.g.on && RT.g.ph !== 'over' && RT.g.ph !== 'pick'; i++) { if (i % 3 === 0) botStep(); if (RT.g.ph === 'way') { const c = document.querySelectorAll('#ways .cd'); if (c.length) c[Math.random() * c.length | 0].click() } RT.step(1 / 30) }
+    // kauft beim Händler, was geht
+    if (RT.g.ph === 'pick' && RT.g.sur === 'shop') for (const b of document.querySelectorAll('.wr:not([disabled])')) b.click(); const g = RT.g; return {ph: g.ph, fl: g.fl, hp: g.h && Math.round(g.h.hp), max: g.S.hp, foes: g.foes.length, T: g.T | 0, picked: g.picked, boss: g.bossKills} };
 };

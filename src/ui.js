@@ -26,7 +26,7 @@ export const setMuteIcon = m => document.querySelectorAll('[data-a=mute]').forEa
 export function show(id) { for (const s of document.querySelectorAll('.scr')) if (s.id !== 'pick' || id !== null) s.hidden = s.id !== id; }
 let tt; export function toast(t, ms = 2600) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), ms) }
 // Boss-Auftritt: Kamerafahrt (main.js, g.bi), schwarze Balken und Name; der Boss greift solange nicht an (e.wk in game.js)
-function intro(e) { if (e.hp < e.max * .98) return; const b = $('bin'); g.bi = 1.7; g.h.inv = Math.max(g.h.inv, 1.8); e.at = 0; e.atl = 1.5; b.style.setProperty('--c', '#' + e.d.c.toString(16).padStart(6, '0')); b.children[0].textContent = e.d.name; b.children[1].textContent = `Boss · ${g.arena.th.n}`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); sfx('roar'); FX.shake(.5) }
+function intro(e) { if (e.hp < e.max * .98) return; const b = $('bin'); g.bi = 1.7; g.h.inv = Math.max(g.h.inv, 1.8); e.at = -1; e.ro = 1.6; b.style.setProperty('--c', '#' + e.d.c.toString(16).padStart(6, '0')); b.children[0].textContent = e.d.name; b.children[1].textContent = `Boss · ${g.arena.th.n}`; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); sfx('roar'); FX.shake(.5) }
 export function banner(a, b = '') { const e = $('ban'); e.children[0].textContent = a; e.children[1].textContent = b; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on') }
 
 export const hooks = { // vom Spielkern gerufen
