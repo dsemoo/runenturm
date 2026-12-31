@@ -1,5 +1,13 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.7', t: 'Faire Bosse, neue Runenkarten', l: [
+    ['Menü', 'Neue Runenkarten: Rahmen und Wappen zeigen die Seltenheit, darunter siehst du die Stufe der Rune'],
+    ['Bosse', 'Schockwellen kommen jetzt so, dass du jede einzelne wegrollen kannst. Vorher waren manche nicht auszuweichen'],
+    ['Bosse', 'Bolwin Stachelbauch im sechsten Turm macht weniger Schaden und schießt weniger Kugeln'],
+    ['Helden', 'Schützen und Elementare haben etwa 15 % mehr Leben, Assassinen etwas mehr'],
+    ['Helden', 'Pim Zahnrad macht etwa 20 % mehr Schaden'],
+    ['Helden', 'Tanks haben etwas weniger Leben und Schutz, ihr Bonus gegen Bosse sinkt von 60 auf 30 %. Sie waren zu stark'],
+  ]},
   {v: '2.6', t: 'Bossbrecher', l: [
     ['Helden', 'Tanks machen 60 % mehr Schaden gegen Bosse. Vorher dauerten ihre Bosskämpfe viel zu lange'],
     ['Helden', 'Alle Heldenbilder sind neu: schärfer, und keine Waffe verdeckt mehr das Gesicht'],

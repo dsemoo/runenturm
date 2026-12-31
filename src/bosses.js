@@ -12,9 +12,9 @@ export function bossKits({g, emit, aim, sum, leap, cl, R}) {
     ring: (n, nr, cnt, fx) => (b, P, an, q) => { b.sw(1.4); const k = N(b, n, nr); for (let i = 0; i < k; i++) q(.5 + i * .55, () => emit(5, b.x, b.z, cnt, .3, i * Math.PI / cnt, 6.28, b.dmg * .7, fx)); return k * .55 + 1.6 },
     aimed: (n, nr, cnt, spread, fx) => (b, P, an, q) => { b.sw(1); const k = N(b, n, nr); for (let i = 0; i < k; i++) q(i * .42, () => { const a = aim(b, P()); b.rot = a; emit(5, b.x, b.z, cnt, .45, a, spread, b.dmg * .75, fx) }); return k * .42 + 1.2 },
     rain: (n, nr, r, fx, pool) => (b, P, an, q) => { b.sw(1.6); const k = N(b, n, nr); for (let i = 0; i < k; i++) q(.2 + i * .17, () => { const p = P(), [x, z] = i % 3 ? g.arena.spot(1) : [p.x, p.z]; emit(1, x, z, r, 1.05, 0, 0, b.dmg * .9, fx); if (pool && i % 4 === 0) emit(6, x, z, r * .9, 1.1, 0, 5, b.dmg * .4, fx) }); return k * .17 + 1.6 },
-    slam: (r, w, wr, fx) => (b, P, an, q) => { b.sw(1.35); const x = b.x + S(an) * b.r * 1.7, z = b.z + C(an) * b.r * 1.7; emit(1, x, z, r, .95, 0, 0, b.dmg * 1.2, fx); for (let i = 0; i < N(b, w, wr); i++) emit(4, x, z, 14, 1 + i * .55, 0, 6.5, b.dmg * .8, fx); return 2.6 + N(b, w, wr) * .3 },
+    slam: (r, w, wr, fx) => (b, P, an, q) => { b.sw(1.35); const x = b.x + S(an) * b.r * 1.7, z = b.z + C(an) * b.r * 1.7; emit(1, x, z, r, .95, 0, 0, b.dmg * 1.2, fx); const k = Math.min(3, N(b, w, wr)); for (let i = 0; i < k; i++) emit(4, x, z, 14, 1 + i * 2.2, 0, 6.5, b.dmg * .8, fx); return .7 + k * 2.2 },
     charge: (n, nr, fx, wave) => (b, P, an, q) => { const k = N(b, n, nr); for (let i = 0; i < k; i++) q(i * 1.05, () => { const a = aim(b, P()); b.rot = a; b.sw(1); emit(3, b.x, b.z, 9, .75, a, 1.35, b.dmg, fx); q.at(.72, () => { b.kx = S(a) * 58; b.kz = C(a) * 58; if (wave && i === k - 1) q.at(.35, () => emit(4, b.x, b.z, 11, .1, 0, 6.5, b.dmg * .7, fx)) }) }); return k * 1.05 + 1.2 },
-    jump: (n, nr, r, fx, after) => (b, P, an, q) => { const k = N(b, n, nr); for (let i = 0; i < k; i++) q(i * 1.7, () => { leap(b, P, q, r, fx); if (after) q.at(1.55, () => after === 'pool' ? emit(6, b.x, b.z, r * .8, .1, 0, 5, b.dmg * .4, fx) : after === 'wave' ? emit(4, b.x, b.z, 11, .1, 0, 6.5, b.dmg * .7, fx) : emit(5, b.x, b.z, 10, .1, 0, 6.28, b.dmg * .7, fx)) }); return k * 1.7 + 1 },
+    jump: (n, nr, r, fx, after) => (b, P, an, q) => { const k = N(b, n, nr), gap = after === 'wave' ? 2.2 : 1.7; for (let i = 0; i < k; i++) q(i * gap, () => { leap(b, P, q, r, fx); if (after) q.at(1.55, () => after === 'pool' ? emit(6, b.x, b.z, r * .8, .1, 0, 5, b.dmg * .4, fx) : after === 'wave' ? emit(4, b.x, b.z, 11, .1, 0, 6.5, b.dmg * .7, fx) : emit(5, b.x, b.z, 10, .1, 0, 6.28, b.dmg * .7, fx)) }); return k * gap + 1 },
     pools: (n, nr, r, fx) => (b, P, an, q) => { b.sw(1); const p = P(); emit(6, p.x, p.z, r, .95, 0, 6, b.dmg * .4, fx); for (let i = 0; i < N(b, n, nr); i++) { const [x, z] = g.arena.spot(2); emit(6, x, z, r * .9, 1.1, 0, 6, b.dmg * .4, fx) } return 2.1 },
     call: (...ids) => Object.assign((b, P, an, q) => { b.sw(1.3); ids.forEach((id, i) => q(.35 + i * .12, () => sum(id, b.x + S(i / ids.length * P2) * 3, b.z + C(i / ids.length * P2) * 3))); return 2.2 }, {call: 1}),
     // Rundumschlag: Kegel für Kegel im Kreis
@@ -44,7 +44,8 @@ export function bossKits({g, emit, aim, sum, leap, cl, R}) {
     blink: (n, nr, reach, fx) => (b, P, an, q) => { const k = N(b, n, nr); for (let i = 0; i < k; i++) q(i * 1.15, () => { emit(7, b.x, b.z, 2, .1, 0, 0, 0, 0); const p = P(), a = R() * P2, o = safe(b, p.x + S(a) * 3.4, p.z + C(a) * 3.4); b.x = o.x; b.z = o.z; b.born = .1; emit(7, b.x, b.z, 2, .1, 0, 0, 0, 0); b.rot = aim(b, p); b.sw(1); emit(2, b.x, b.z, reach, .85, b.rot, 1.1, b.dmg, fx) }); return k * 1.15 + .9 },
     // Wurf auf den Laufweg
     lob: (n, nr, r, fx) => (b, P, an, q) => { const k = N(b, n, nr); for (let i = 0; i < k; i++) q(i * .6, () => { const p = P(); b.rot = aim(b, p); b.sw(.9); emit(1, cl(p.x + (p.vx || 0) * .6, -19, 19), cl(p.z + (p.vz || 0) * .6, -19, 19), r, 1, 0, 0, b.dmg, fx) }); return k * .6 + 1.2 },
-    pulse: (n, nr, fx) => (b, P, an, q) => { b.sw(1.4); for (let i = 0; i < N(b, n, nr); i++) emit(4, b.x, b.z, 14, .8 + i * (i % 2 ? .62 : .58), 0, 6.5, b.dmg * .8, fx); return N(b, n, nr) * .6 + 1.6 },
+    // Rollen lädt 2,1 s: Schockwellen kommen höchstens alle 2,2 s, sonst wären sie nicht auszuweichen
+    pulse: (n, nr, fx) => (b, P, an, q) => { b.sw(1.4); const k = Math.min(3, N(b, n, nr)); for (let i = 0; i < k; i++) emit(4, b.x, b.z, 14, .8 + i * 2.2, 0, 6.5, b.dmg * .8, fx); return k * 2.2 },
   };
   for (const k in A) { const f = A[k]; A[k] = (...a) => Object.assign(f(...a), {k}) } // Name des Musters fürs Bestiarium
   return {
@@ -53,7 +54,7 @@ export function bossKits({g, emit, aim, sum, leap, cl, R}) {
     yeti: [A.lob(3, 5, 2.1, 2), A.slam(3, 1, 3, 2), A.charge(1, 3, 2, 1), A.sweep(4, 6, 6.5, .5, 2), A.donut(1, 2, 3.8, 2)],
     chimera: [A.heads(6.5, .55, 4), A.pools(3, 5, 1.9, 10), A.charge(2, 3, 4), A.tail(5, 10), A.aimed(3, 5, 5, 1.1, 4)],
     bull: [A.charge(2, 4, 4, 1), A.combo(2, 3, 5.4, 1.15, 4), A.march(3, 5, 4), A.donut(2, 3, 3.8, 4), A.rain(8, 14, 1.8, 4)],
-    puffer: [A.ring(2, 4, 16, 9), A.jump(2, 3, 3, 9, 'ring'), A.pull(1.8, 5, 9), A.rain(9, 15, 1.7, 9), A.pulse(2, 4, 9)],
+    puffer: [A.ring(2, 3, 12, 9), A.jump(2, 3, 3, 9, 'ring'), A.pull(1.8, 5, 9), A.rain(9, 15, 1.7, 9), A.pulse(2, 4, 9)],
     manta: [A.dive(3, 4, 9), A.star(2, 3, 8, 9), A.tail(6, 9), A.aimed(3, 5, 5, 1, 9), A.pulse(2, 3, 9)],
     kraken: [A.cross(4, 6, 9), A.cage(9), A.pull(2, 5, 9), A.cross(2, 3, 9, 4.6), A.pools(4, 6, 2.1, 9), A.spiral(18, 26, 9), A.call('jelly', 'crab')],
     cupcake: [A.combo(2, 3, 5, 1, 8), A.rain(10, 16, 1.6, 8), A.jump(2, 3, 3, 8, 'pool'), A.pools(3, 5, 2, 8), A.ring(2, 3, 14, 8)],

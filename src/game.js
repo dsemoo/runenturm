@@ -330,7 +330,7 @@ const BOSS = {
     (b, P, an, q) => { b.sw(1.3); for (let i = 0; i < 4; i++) q(.4 + i * .1, () => sum('bones', b.x + Math.sin(i * 1.57 + .8) * 3, b.z + Math.cos(i * 1.57 + .8) * 3)); return 2.2 },
     (b, P, an, q) => { leap(b, P, q, 3.2, 1); if (b.rage) q(1.7, () => emit(4, b.x, b.z, 13, .1, 0, 7, b.dmg * .8, 1)); return 3 }],
   frost: [
-    (b, P, an, q) => { b.sw(1.35); const x = b.x + Math.sin(an) * 2.4, z = b.z + Math.cos(an) * 2.4; emit(1, x, z, 3.1, .95, 0, 0, b.dmg * 1.2, 2); for (let i = 0; i < (b.rage ? 3 : 1); i++) emit(4, x, z, 14, 1 + i * .5, 0, 6.5, b.dmg * .8, 2); return 3.1 },
+    (b, P, an, q) => { b.sw(1.35); const x = b.x + Math.sin(an) * 2.4, z = b.z + Math.cos(an) * 2.4; emit(1, x, z, 3.1, .95, 0, 0, b.dmg * 1.2, 2); for (let i = 0; i < (b.rage ? 2 : 1); i++) emit(4, x, z, 14, 1 + i * 2.2, 0, 6.5, b.dmg * .8, 2); return b.rage ? 4.2 : 3.1 },
     (b, P, an, q) => { b.sw(1.5); for (let i = 0; i < (b.rage ? 16 : 10); i++) q(.2 + i * .16, () => { const p = P(), [x, z] = i % 3 ? g.arena.spot(1) : [p.x, p.z]; emit(1, x, z, 1.5, 1, 0, 0, b.dmg * .8, 2) }); return 3.4 },
     (b, P, an, q) => { b.sw(1.3); emit(2, b.x, b.z, 8, 1, an, .62, b.dmg, 2); if (b.rage) q(.55, () => { const a = aim(b, P()); emit(2, b.x, b.z, 8, .9, a, .62, b.dmg, 2) }); return 2.7 },
     (b, P, an, q) => { for (let k = 0; k < (b.rage ? 3 : 1); k++) q(k * 1.05, () => { const a = aim(b, P()); b.rot = a; b.sw(1); emit(3, b.x, b.z, 9, .75, a, 1.35, b.dmg, 2); q.at(.72, () => { b.kx = Math.sin(a) * 58; b.kz = Math.cos(a) * 58 }) }); return b.rage ? 4.2 : 2.3 },
@@ -351,7 +351,7 @@ const BOSS = {
     (b, P, an, q) => { b.sw(2); const s = R() < .5 ? 1 : -1, n = b.rage ? 4 : 3; for (let k = 0; k < (b.rage ? 9 : 7); k++) q(k * .33, () => { for (let i = 0; i < n; i++) emit(3, b.x, b.z, 14, .8, an + i / n * 6.283 + s * k * .2, .5, b.dmg, 5) }); return 4.2 },
     (b, P, an, q) => { b.sw(1.5); for (let k = 0; k < (b.rage ? 26 : 18); k++) q(.3 + k * .11, () => emit(5, b.x, b.z, b.rage ? 3 : 2, .1, k * .37, 6.28, b.dmg * .7, 5)); return 4 },
     (b, P, an, q) => { b.sw(1.2); const o = R() < .5 ? 0 : 1; for (const f of [0, 1]) q(f * .95, () => { for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) if ((x + z + 10 + o + f) % 2 === 0 && g.arena.inside(x * 4, z * 4, -1)) emit(1, x * 4, z * 4, 2.35, 1.15, 0, 0, b.dmg, 5) }); return 3.6 },
-    (b, P, an, q) => { b.sw(1.4); for (let i = 0; i < (b.rage ? 4 : 2); i++) emit(4, b.x, b.z, 14, .9 + i * .55, 0, 6.5, b.dmg * .8, 5); emit(1, b.x, b.z, 3.2, .9, 0, 0, b.dmg * 1.3, 5); return 3.4 },
+    (b, P, an, q) => { b.sw(1.4); for (let i = 0; i < (b.rage ? 3 : 2); i++) emit(4, b.x, b.z, 14, .9 + i * 2.2, 0, 6.5, b.dmg * .8, 5); emit(1, b.x, b.z, 3.2, .9, 0, 0, b.dmg * 1.3, 5); return b.rage ? 6.2 : 4 },
     (b, P, an, q) => { b.sw(1.2); for (let i = 0; i < 3; i++) sum(['cult', 'whelp', 'spid'][i], b.x + Math.sin(i * 2.09) * 3, b.z + Math.cos(i * 2.09) * 3); return 2 }],
 };
 const aim = (b, p) => Math.atan2(p.x - b.x, p.z - b.z), sum = (id, x, z) => { if (g.foes.length < 5 + nPl() * 2) { const o = {x, z}; g.arena.clamp(o, .6); addFoe(F[id], o.x, o.z, {small: 1}) } };

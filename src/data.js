@@ -166,7 +166,7 @@ export const FOES = [
   {id: 'yeti', boss: 1, name: 'Hrimgar Zottelfaust', hp: 950, dmg: 18, spd: 2.3, r: 1.25, kind: 'slam', c: 0x9ad8ff, sc: 1.05},
   {id: 'chimera', boss: 1, name: 'Khymara Dreimaul', hp: 1300, dmg: 18, spd: 2.7, r: 1.35, kind: 'quad', c: 0xffa03a, sc: 1},
   {id: 'bull', boss: 1, name: 'Asterok Glutaxt', hp: 1300, dmg: 20, spd: 2.4, r: 1.25, kind: 'heavy', c: 0xff7a1c, sc: 1.1},
-  {id: 'puffer', boss: 1, name: 'Bolwin Stachelbauch', hp: 1000, dmg: 16, spd: 2.2, r: 1.4, kind: 'blob', c: 0xffc23a, sc: 1},
+  {id: 'puffer', boss: 1, name: 'Bolwin Stachelbauch', hp: 1000, dmg: 14, spd: 2.2, r: 1.4, kind: 'blob', c: 0xffc23a, sc: 1},
   {id: 'manta', boss: 1, name: 'Serenja Tiefenschwinge', hp: 1300, dmg: 18, spd: 2.6, r: 1.4, kind: 'dragon', c: 0x5af0ff, sc: 1, fly: 1},
   {id: 'kraken', boss: 1, name: 'Ulthorak, Herr der Arme', hp: 1700, dmg: 20, spd: 1.6, r: 1.6, kind: 'float', c: 0xc83a6a, sc: 1.05},
   {id: 'cupcake', boss: 1, name: 'Mampfred Sahnehaube', hp: 1000, dmg: 17, spd: 2.1, r: 1.35, kind: 'mush', c: 0xff8ac4, sc: 0.95},
