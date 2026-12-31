@@ -17,7 +17,7 @@ export const POSE = {
   // Helden
   kaz: {c: 1.3, kn: .35, hu: .24, bo: 1.5, tw: .8}, gnome: {c: 1.2, ro: 1.6, bo: 1.2}, shield: {c: .8, st: .9, kn: .22, hu: .12, ro: 1.8, br: 1.5}, knight: {c: .9, hu: .14, ar: .15, jt: .3, ro: 1, br: 1.8}, brokk: {c: .8, kn: .25, hu: .2, ar: .2, ro: 1.8, br: 2}, oskar: {c: .85, kn: .22, hu: .18, ar: .2, ro: 1.8, br: 2}, tilda: {c: .9, st: .3, fl: .14, bo: .3}, rurik: {c: 1, qz: 12, el: -.1}, yuki: {c: 1.2, st: 1.15, kn: .32, hu: .28, bo: 1.3}, freya: {hu: -.05, ar: .1, br: 1.4}, zara: {c: 1.25, kn: .18, hu: .22, bo: 1.8, ro: 1, tw: .4}, bjorn: {c: .92, kn: .16, hu: .1, ar: .14, ro: 1.4, br: 2.2}, archer: {c: 1.1, kn: .14, hu: .1, tw: .7},
   // Vierbeiner
-  wolf: {c: 1.15, gl: 1, hd: .12, sn: .5}, rat: {c: 1.8, st: .8, hd: .08, sn: 1, tw: .7}, rhino: {c: .7, hd: .22, sn: .4, br: 2}, ramling: {c: 1.3, gl: .7}, ram: {c: .8, hd: .15, br: 2}, boar: {c: .95, hd: .15, sn: 1, br: 2}, croc: {c: .7, sy: 1, st: .7, rr: .35}, cerberus: {c: .9, gl: .5, br: 2}, chimera: {c: .9, gl: .5, br: 1.5}, griffin: {c: .85, hd: -.05, tw: .5}, pin: {c: 1.2, sn: .8, st: .7},
+  wolf: {c: 1.15, gl: 1, hd: .12, sn: .5}, rat: {c: 1.8, st: .8, hd: .08, sn: 1, tw: .7}, rhino: {c: .7, hd: .22, sn: .4, br: 2}, ramling: {c: 1.3, gl: .7}, ram: {c: .8, hd: .15, br: 2}, boar: {c: .95, hd: .15, sn: 1, br: 2}, croc: {c: .7, sy: 1, st: .7, rr: .35}, cerberus: {c: .9, gl: .5, br: 2, rr: .62}, chimera: {c: .9, gl: .5, br: 1.5}, griffin: {c: .85, hd: -.05, tw: .5}, pin: {c: 1.2, sn: .8, st: .7},
   spid: {c: 1.25}, scarab: {c: 1.4}, crab: {c: 1.3}, weaver: {c: .8}, scorpion: {c: .8}, spiderbot: {c: .75}, snake: {c: 1.15}, cobra: {c: .7}, devourer: {c: .6},
 };
 // Geste in Ruhe, alle 8 Sekunden: r brüllen · b auf die Brust trommeln · s am Kopf kratzen · l Ausschau halten · v verbeugen · f Muskeln zeigen · h heulen
@@ -45,7 +45,7 @@ export function posture(m, a, t, w) {
   }
   // Auftritt der Bosse ohne Menschenkörper: aufbäumen, Flügel spreizen, aufrichten, anschwellen
   if (ro > 0 && m.kind !== 'human') { const e = Math.min(1, ro * 5, (1 - ro) * 4), q = e * e * (3 - 2 * e), z = S(ro * 60) * .03 * q, wide = ['jaw', 'jawL', 'jawR']; for (const b of wide) add(b, .75 * q);
-    if (m.kind === 'quad') { const k = q * (p.rr ?? 1); add('hip', -.62 * k); B.hip.position.y += B.hip.userData.y * .3 * k; add('fL', -.75 * k + z * 6 * (p.rr ?? 1)); add('fR', -.45 * k - z * 6 * (p.rr ?? 1)); add('bL', .62 * k); add('bR', .62 * k); add('head', .3 * q + z, z); add('wingL', 0, 0, .8 * q); add('wingR', 0, 0, -.8 * q) }
+    if (m.kind === 'quad') { const k = q * (p.rr ?? 1); add('hip', -.62 * k); B.hip.position.y += B.hip.userData.y * .3 * k; add('fL', -.75 * k + z * 6 * (p.rr ?? 1)); add('fR', -.45 * k - z * 6 * (p.rr ?? 1)); add('bL', .62 * k); add('bR', .62 * k); add('head', .05 * q + .5 * k + z, z); add('wingL', 0, 0, .8 * q); add('wingR', 0, 0, -.8 * q) }
     if (m.kind === 'dragon') { add('n1', -.4 * q); add('n2', -.3 * q); add('head', .35 * q + z, z * 2); add('wingL', 0, .3 * q, .5 * q); add('wingR', 0, -.3 * q, -.5 * q); add('wingL2', 0, .5 * q, .3 * q); add('wingR2', 0, -.5 * q, -.3 * q) }
     if (m.kind === 'spider') { add('body', -.35 * q); B.hip.position.y += B.hip.userData.y * .3 * q; add('l0L', -1.1 * q + z * 5, 0, .2 * q); add('l0R', -1.1 * q - z * 5, 0, -.2 * q); add('l1L', -.4 * q); add('l1R', -.4 * q); add('abd', -.25 * q + z * 3) }
     if (m.kind === 'snake') { add('n1', -.45 * q); add('n2', -.25 * q); add('head', .4 * q + z, S(ro * 14) * .25 * q) }
@@ -67,6 +67,6 @@ export function posture(m, a, t, w) {
   } else if (m.kind === 'quad') {
     const g = w * 1.5; for (const b of ['fL', 'fR', 'bL', 'bR']) if (B[b]) B[b].rotation.x *= st;
     if (p.gl) { const u = p.gl * Math.min(1, sp * 1.3), mix = (b, v) => { if (B[b]) B[b].rotation.x += (v * sp - B[b].rotation.x) * u }; mix('fL', S(g) * .95); mix('fR', S(g - .45) * .95); mix('bL', S(g + 2.7) * .95); mix('bR', S(g + 2.3) * .95); add('hip', S(g + 1.2) * .16 * u); add('head', -S(g + 1.2) * .13 * u); B.hip.position.y += Math.max(0, S(g + .4)) * .12 * u }
-    const sn = (p.sn || 0) * Math.max(0, S(t * .55)) ** 6 * (1 - Math.min(1, sp * 3)); add('head', (p.hd || 0) + br + sn * (.35 + S(t * 16) * .05), look * .45); add('body', br); if (p.sy) { add('body', 0, S(g) * .16 * sp * p.sy); add('head', 0, -S(g) * .12 * sp); add('tail', 0, -S(g - .6) * .35 * sp) }
+    const sn = (ro > 0 ? 0 : p.sn || 0) * Math.max(0, S(t * .55)) ** 6 * (1 - Math.min(1, sp * 3)); add('head', (p.hd || 0) + br + sn * (.35 + S(t * 16) * .05), look * .45); add('body', br); if (p.sy) { add('body', 0, S(g) * .16 * sp * p.sy); add('head', 0, -S(g) * .12 * sp); add('tail', 0, -S(g - .6) * .35 * sp) }
   }
 }

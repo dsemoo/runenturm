@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.5', t: 'Eigene Reiche', l: [
+    ['Neu', 'Fünf Endbosse haben jetzt ein ganz eigenes Reich: Stuffings Bauklotzburg, Caramellas Zuckergarten, Moneybags’ Tresor, Pharaohs Pyramide und Stormclaws goldene Schwingen'],
+    ['Besser', 'Hellmaw und Stormclaw zeigen beim Auftritt ihr Gesicht'],
+    ['Behoben', 'Hellmaw, Tusker, Thunderhorn, Triplemaw und das Nashorn haben ihren Körper mit der Zeit verdreht'],
+  ]},
   {v: '5.4', t: 'Hochkant', l: [
     ['Besser', 'Der Ruhmesweg läuft im Hochformat jetzt von oben nach unten, mit großen Belohnungskarten'],
     ['Besser', 'Bei der Turmwahl im Hochformat siehst du den ganzen Turm samt Spitze'],
