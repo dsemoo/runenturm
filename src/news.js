@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.0', t: 'Bossräume', l: [
+    ['Neu', 'Jeder Boss hat jetzt sein eigenes Reich: Skullkings Knochenthron, Nightwebs Riesennetz, Midnights Turmuhr, Kraken im Schiffswrack, Dawnfires Nest, Reflectors Spiegelsaal und viele mehr'],
+    ['Grafik', 'Die Lampen im Bossraum leuchten in der Farbe des Bosses'],
+    ['Besser', 'Beim Auftritt ist jeder Boss ganz zu sehen, auch die großen verschwinden nicht mehr hinter der Lebensleiste'],
+  ]},
   {v: '4.9', t: 'Lebendige Türme', l: [
     ['Neu', 'In jedem Turm leben jetzt eigene kleine Tiere: Ratten, Schneehasen, Papageien, Feuersalamander, Schildkröten und Fische, Aufziehkäfer, Eichhörnchen, Küken, Tauben und Katzen, Wüstenfüchse und mehr'],
     ['Neu', 'Kommst du näher, flitzen sie davon. Vögel fliegen auf und landen später woanders. Sie tun nichts und stehen nie im Weg'],

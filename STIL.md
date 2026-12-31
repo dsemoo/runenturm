@@ -36,3 +36,6 @@ Nach jeder Formänderung muss die Figur neu gebacken werden, sonst passen Netz u
 ## Leben
 - Kleintiere je Turm in src/life.js (`LIFE`): Zierde, klein, flüchtend, nie im Weg, unter 20000 Dreiecke je Raum. Geprüft in life_test.js.
 - Wind: `b.sw=[Höhe, Stärke]` vor `b.add`, Stärken in `SWAY` (src/world.js).
+
+## Bossräume
+- src/lair.js: jeder Boss hat ein Bühnenbild (`LAIR`) hinter dem hinteren Rand, höchstens 32000 Dreiecke, nie im Laufweg. Geprüft in lair_test.mjs.
