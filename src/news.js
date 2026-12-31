@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.5', t: 'Feinschliff', l: [
+    ['Menü', 'Neuer Endbildschirm mit deinem Helden, dem Weg durch den Turm und einem Tipp für den nächsten Lauf'],
+    ['Koop', 'Neue Lobby mit Einladen-Knopf: Dein Freund bekommt einen Link, der den Code gleich einträgt'],
+    ['Gegner', 'Beine von Krabbe, Skarabäus und Skorpion und die Flügel des Wasserspeiers sitzen jetzt richtig'],
+    ['Hinweise', 'Auch Wind und Blitze werden beim ersten Mal erklärt'],
+  ]},
   {v: '2.4', t: 'Schmiede und Heldenpfad', l: [
     ['Menü', 'Neue Runenschmiede: jede Rune hat ihre eigene Farbe, dazu siehst du die Stufen auf einen Blick'],
     ['Menü', 'Neuer Heldenpfad mit Bildern und Fortschritt. Die nächste Belohnung leuchtet golden'],

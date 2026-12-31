@@ -274,7 +274,7 @@ function surTick(dt) { // Überraschung der Ebene, wirkt nur auf den eigenen Hel
   if (k === 'gems' && g.ph === 'fight' && g.sT <= 0) { g.sT = .75; const [x, z] = A.spot(.6); loot(x, z, 'gem', Math.ceil(1 + (g.fl + g.tw * 5) * .06), .5); FX.burst(x, 2, z, 0x57e6ff, 6, 2, .4, .4) }
   if (g.sm && !h.down) { const d = hyp(h.x - g.sm.position.x, h.z - g.sm.position.z); if (k === 'spring' && d < 2.2 && g.sT <= 0 && (g.sU = g.sUf === g.fl ? g.sU : 14) > 0) { g.sUf = g.fl; if (h.hp < g.S.hp) { g.sU--; g.sT = .6; heal(g.S.hp * .04) } } if (k === 'shrine' && d < 1.9 && g.sUf !== g.fl) { g.sUf = g.fl; h.pow = 25; sfx('ult'); FX.boom(h.x, h.z, 3, 0xffb43a); g.ui?.toast('Kraftschrein: 50 % mehr Schaden', 2200) } if (k === 'shrine') g.sm.rotation.y += dt * (g.sUf === g.fl ? .1 : .9) }
   if (k === 'stars' && g.host && g.ph === 'fight' && g.sT <= 0) { g.sT = 1.1; const e = R() < .6 && g.foes.length ? g.foes[R() * g.foes.length | 0] : null, [x, z] = e ? [e.x, e.z] : A.spot(.8); emit(1, x, z, 1.7, 1, 0, 0, 6 * dmS(), 11); g.late.push({t: 1, f: () => { for (const f of g.foes) if (hyp(f.x - x, f.z - z) < 1.9) f.hp -= 32 * hpS() } }) } }
-function hzTick(dt) { const h = g.h; for (const z of g.arena.hz) { z.near = hyp(z.x - h.x, z.z - h.z); z.tick?.(g.ft, dt, hzSfx, h); if (z.near < z.r + 2.5 && g.ft > 6) g.ui?.hint(z.k) } }
+function hzTick(dt) { const h = g.h; for (const z of g.arena.hz) { z.near = hyp(z.x - h.x, z.z - h.z); z.tick?.(g.ft, dt, hzSfx, h); if ((z.near < z.r + 2.5 || z.k === 'wind' || z.k === 'blitz') && g.ft > 6) g.ui?.hint(z.k) } }
 
 // ---------- Gegner ----------
 function kill(e, i) { // bei allen: Wirkung, Beute, Buffs
