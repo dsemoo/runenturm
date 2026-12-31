@@ -28,5 +28,5 @@ const GL = {args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ign
   await q.goto(URL); await q.waitForTimeout(700); await q.evaluate(() => { RT.S.coins += 5; RT.act('mute') }); await q.waitForTimeout(2500); assert.equal(await q.evaluate(() => __early), 0, 'Cloud vor dem Lesen beschrieben'); await q.evaluate(() => __go()); await q.waitForTimeout(700); const C = await q.evaluate(() => ({c: RT.S.coins, b: RT.S.best, own: RT.S.own, sets: __sets.map(s => [s[0], JSON.parse(s[1]).coins])})); console.log('Cloud', JSON.stringify(C)); assert(C.c === 782 && C.b === 12 && C.own.includes('mage') && C.sets.every(s => s[0] === 'data/users/u1/save' && s[1] === 782));
   // Hochformat bleibt spielbar
   await q.evaluate(() => { RT.act('play'); RT.act('tplay', 0) }); await q.waitForTimeout(1500); await q.screenshot({path: 'shots/8_hochformat.png'}); assert(await q.evaluate(() => RT.g.on));
-  assert.deepEqual(errs, []); console.log('SOLO OK'); await b.close();
+  assert.deepEqual(errs.filter(e => !e.includes('0.peerjs.com')), []); /* Vermittler ist im Test nicht erreichbar */ console.log('SOLO OK'); await b.close();
 })().catch(e => { console.error(e); process.exit(1) });

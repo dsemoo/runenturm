@@ -6,6 +6,7 @@ import {MAT} from './geo.js';
 import {rig, animate} from './models.js';
 import {FX, uLin} from './fx.js';
 import {makePost, Q} from './post.js';
+import * as FR from './friends.js';
 import {buildArena, buildAir} from './world.js';
 import {buzz} from './haptic.js';
 import {HEROES, FOES, BIOMES, metaCost} from './data.js';
@@ -71,16 +72,19 @@ let net = null, rn = 0, lastRn = -1, joinT = 0, order = [];
 const myName = () => cleanName(S.name || $('nm').value);
 async function open(host) {
   unlock(); S.name = $('nm').value.trim() ? cleanName($('nm').value) : ''; save(); const code = host ? String(1000 + Math.random() * 9000 | 0) : $('code').value.replace(/\D/g, ''); if (code.length !== 4) { $('cerr').textContent = 'Der Code hat vier Ziffern.'; return } $('cerr').textContent = 'Verbinde …'; const bs = document.querySelectorAll('#coop .bt'); bs.forEach(b => b.disabled = true);
-  try { const n = await Net.open(code, host); if ($('coop').hidden) { n.leave(); return } if (host) { await new Promise(r => setTimeout(r, 500)); if (n.peers().some(p => p.host && p.age < 4000)) { n.leave(); bs.forEach(b => b.disabled = false); return open(true) } } net = n; rn = Date.now() % 1e9 | 0; lastRn = -1; joinT = 0; order = []; $('cerr').textContent = ''; show('lobby'); menuScene(true); net.iv = setInterval(lobbyTick, 150); lobbyTick() } catch (e) { $('cerr').textContent = e.message } bs.forEach(b => b.disabled = false) }
+  try { if (FR.on) FR.mine(); const n = await Net.open(code, host); if ($('coop').hidden) { n.leave(); return } if (host) { await new Promise(r => setTimeout(r, 500)); if (n.peers().some(p => p.host && p.age < 4000)) { n.leave(); bs.forEach(b => b.disabled = false); return open(true) } } net = n; rn = Date.now() % 1e9 | 0; lastRn = -1; joinT = 0; order = []; $('cerr').textContent = ''; show('lobby'); menuScene(true); net.iv = setInterval(lobbyTick, 150); lobbyTick() } catch (e) { $('cerr').textContent = e.message } bs.forEach(b => b.disabled = false) }
 function lobbyTick() {
-  if (!net || g.on || document.hidden) return; const ps = net.peers().filter(p => p.age < 5000), me = {id: net.me, name: myName(), hero: S.sel, lv: UI.level(S.xp[HEROES[S.sel].id]), host: net.host}; const base = {n: me.name, sk: S.sk[HEROES[S.sel].id], h: S.sel, lv: me.lv, p: null, D: null};
+  if (!net || g.on || document.hidden) return; const ps = net.peers().filter(p => p.age < 5000), me = {id: net.me, name: myName(), hero: S.sel, lv: UI.level(S.xp[HEROES[S.sel].id]), host: net.host}; const base = {n: me.name, sk: S.sk[HEROES[S.sel].id], h: S.sel, lv: me.lv, p: null, D: null, ...S.fid && {f: S.fid}}; for (const p of ps) p.add = FR.on && p.fr && !FR.known(p.fr);
   if (net.host) { order = order.filter(i => ps.some(p => p.id === i)); for (const p of ps) if (!p.host && !order.includes(p.id)) order.push(p.id); const l = order.slice(0, 2).map(i => ps.find(p => p.id === i)); net.send({...base, c: 'h', ph: 'lobby', rn, pl: [net.me, ...order.slice(0, 2)].filter(Boolean), tw: S.tw, E: '', V: [], pk: 0}); if (!$('lobby').hidden) UI.lobby([me, ...l], net.code, true, l.length ? 'Alle da? Dann los.' : 'Gib deinen Freunden den Code.', S.tw) }
   else { net.send({...base, c: 'g', rn: 0, pk: 0}); const h = ps.find(p => p.host); if (!h) { joinT += .15; if (!$('lobby').hidden) UI.lobby([me], net.code, false, joinT > 6 ? 'Unter diesem Code ist gerade kein Spiel offen.' : 'Suche den Gastgeber …', null); return } joinT = 0; const s = Net.hostState(h.s), mine = s.pl.includes(net.me); if (!$('lobby').hidden) UI.lobby([h, me, ...ps.filter(p => p !== h && s.pl.includes(p.id))], net.code, false, s.ph !== 'lobby' ? 'Der Lauf ist schon unterwegs. Beim nächsten bist du dabei.' : s.pl.length >= 3 && !mine ? 'Die Gruppe ist voll.' : 'Warte, bis der Gastgeber startet.', s.tw);
     if (s.ph !== 'lobby' && s.ph !== 'over' && mine && s.rn !== lastRn) { lastRn = s.rn; g.pl = s.pl; g.slot = s.pl.indexOf(net.me); g.hostId = h.id; g.rn = s.rn; g.name = me.name; run({net, host: false, seed: s.sd, tw: s.tw}) } } }
 // Einladung: Link mit Code im #-Teil, über das Teilen-Menü oder die Zwischenablage
 async function invite() { const code = net?.code; if (!code) return; const web = location.protocol === 'https:' && location.host.endsWith('github.io'), url = web ? location.href.split('#')[0] + '#koop' + code : '', text = `Komm in den Rune Tower! Code: ${code}`;
   try { if (navigator.share) await navigator.share(url ? {text, url} : {text}); else { await navigator.clipboard.writeText(`${text} ${url}`.trim()); UI.toast('Einladung kopiert') } } catch (e) { if (e.name !== 'AbortError') UI.toast(`Sag deinem Freund den Code ${code}`) } }
-function invited() { const c = /^#koop(\d{4})$/.exec(location.hash)?.[1]; if (!c) return; history.replaceState(null, '', location.pathname + location.search); act('coop'); $('code').value = c; $('cerr').textContent = 'Du wurdest eingeladen. Name eintragen und auf Beitreten tippen.' }
+// Freund einladen: bei Bedarf erst eine Gruppe eröffnen, dann den Code direkt schicken
+async function friendInvite(id) { if (!net) { act('coop'); await open(true) } if (net && FR.invite(id, net.code)) UI.toast('Einladung verschickt'); else UI.toast('Das hat nicht geklappt. Versuch es gleich nochmal.') }
+async function share() { const web = location.protocol === 'https:', text = `Spiel Rune Tower mit mir! Mein Freundes-Code: ${FR.show4(S.fid)}`, url = web ? location.href.split('#')[0] + '#freund' + S.fid : ''; try { if (navigator.share) await navigator.share(url ? {text, url} : {text}); else { await navigator.clipboard.writeText(`${text} ${url}`.trim()); UI.toast('Code kopiert') } } catch (e) { if (e.name !== 'AbortError') UI.toast(`Dein Code: ${FR.show4(S.fid)}`) } }
+function invited() { const fc = /^#freund([A-Z0-9]{8})$/.exec(location.hash)?.[1]; if (fc && FR.on) { history.replaceState(null, '', location.pathname + location.search); show('friends'); FR.open(fc); return } const c = /^#koop(\d{4})$/.exec(location.hash)?.[1]; if (!c) return; history.replaceState(null, '', location.pathname + location.search); act('coop'); $('code').value = c; $('cerr').textContent = 'Du wurdest eingeladen. Name eintragen und auf Beitreten tippen.' }
 function hostGo() { if (!net?.host) return; rn++; g.pl = [net.me, ...order.slice(0, 2)].filter(Boolean); g.slot = 0; g.rn = rn; g.name = myName(); run({net, host: true}) }
 
 // ---------- Knöpfe ----------
@@ -101,6 +105,7 @@ setInterval(() => { const on = S.vib && g.on && (g.h?.ult >= 1 || performance.no
 function act(a, k) {
   sfx('tap'); const h = HEROES[S.sel];
   if (a === 'sel') { S.sel = k; menuScene(true); UI.menu(S, act) }
+  if (a === 'friends') { show(a); FR.open() } if (a === 'fshare') share(); if (a === 'fadd') { const e = FR.add(k || $('fin').value); if (k) UI.toast(e || 'Anfrage verschickt'); else { $('ferr').textContent = e || 'Anfrage verschickt.'; if (!e) $('fin').value = '' } }
   if (HUBS[a]) { show(a); HUBS[a]() } if (a === 'tview') towers(k);
   if (a === 'play') { if (!S.own.includes(h.id)) { if (S.coins >= h.price) { S.coins -= h.price; S.own.push(h.id); save(); sfx('legend'); FX.burst(0, 1, 0, h.col, 60, 7, .7, 1); UI.menu(S, act) } } else towers() }
   if (a === 'towers' && net?.host) towers(); if (a === 'tplay' && k <= S.tc) { S.tw = k; save(); if (net) { show('lobby'); menuScene(true) } else run({}) }
@@ -122,7 +127,7 @@ function full() { const d = document, e = d.documentElement, no = () => UI.toast
   if (d.fullscreenElement || d.webkitFullscreenElement) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
   const q = e.requestFullscreen || e.webkitRequestFullscreen; if (!q) return no(); try { q.call(e)?.catch(no) } catch { no() } }
 function buy(m) { const l = S.up[m.id] || 0, c = metaCost(m, l); if (l >= m.max || S.coins < c) { sfx('nope'); return } S.coins -= c; S.up[m.id] = l + 1; save(); sfx('buy'); UI.forge(S, buy) }
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(b.dataset.a) }); $('code').addEventListener('keydown', e => { if (e.key === 'Enter') act('join') });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(...b.dataset.a.split(':')) }); $('code').addEventListener('keydown', e => { if (e.key === 'Enter') act('join') }); $('fnm').addEventListener('change', e => { S.name = e.target.value.trim() ? cleanName(e.target.value) : ''; save() });
 
 // ---------- Eingabe ----------
 const keys = {}; let stick = null, ox = 0, oy = 0; const st = $('stick'), kn = st.firstElementChild;
@@ -156,5 +161,6 @@ function frame(now) {
 function lamps() { const a = g.arena || mArena, l = a ? [...a.gl] : []; if (FX.light.intensity > 1) l.push([FX.light.position.x, FX.light.position.y, FX.light.position.z, FX.light.color.getHex(), 2.6, 0, 400, Math.min(2, FX.light.intensity / 25)]);
   if (g.h) { l.push([g.h.x, 1.6, g.h.z + .3, g.h.def.col, 1.3, 0, 900, .55]); for (const s of g.shots.slice(0, 5)) l.push([s.x, .9, s.z, s.c || 0xffc070, 1.1, 0, 40, .8]); for (const s of g.esh.slice(0, 5)) l.push([s.x, .9, s.z, s.o.c, 1.1, 0, 40, .8]); for (const p of g.pools.slice(0, 3)) l.push([p.x, .5, p.z, 0xff6a2a, 1.4, 1, 20, .7]) } else if (mShow) { const c = mShow.kind === 'chest' ? CHEST[mShow.k].c : BIOMES[mShow.kind === 'foe' ? mShow.side : mShow.k].torch; l.push([1.8, 2.6, 2.6, 0xffd8a8, 2.4, 0, 99, .8], [-2, 1.2, 1.6, c, 2, 0, 99, .8]) } else if (mHero) l.push([1.6, 2.2, 2.6, 0xffd8a8, 2.2, 0, 99, .9], [-1.8, 1.4, -1.2, HEROES[S.sel].col, 1.8, 0, 99, 1.1]); return l }
 window.RT = {g, str, S, FX, R, step, act, get net() { return net }, size: r => { ratio = dprMax = r; size() }};
-applySet(); portraits(); toMenu(); invited(); addEventListener('hashchange', () => { if (!g.on && !net) invited() }); R.compile(scene, cam); onChange(() => { applySet(); if (!g.on) { if (!$('shop').hidden) U2.shop(); if (!$('menu').hidden) { menuScene(true); UI.menu(S, act) } if (!$('forge').hidden) UI.forge(S, buy) } }); requestAnimationFrame(frame);
+applySet(); portraits(); toMenu(); $('bfr').hidden = !FR.on;
+FR.init({status: () => ({s: g.on ? 2 : net ? 1 : 0, fl: g.on ? Math.min(15, g.fl) : 0, tw: g.on ? g.tw : 0}), busy: () => !!g.on, group: () => !!net, invite: friendInvite, join: c => { act('coop'); $('code').value = c; open(false) }}); invited(); addEventListener('hashchange', () => { if (!g.on && !net) invited() }); R.compile(scene, cam); onChange(() => { applySet(); if (!g.on) { if (!$('shop').hidden) U2.shop(); if (!$('menu').hidden) { menuScene(true); UI.menu(S, act) } if (!$('forge').hidden) UI.forge(S, buy) } }); requestAnimationFrame(frame);
 { let i = 0; const l = [...FOES.map(f => f.m || f.id), 'chest', 'turret'], f = () => { if (i < l.length) { rig(l[i++]); setTimeout(f, 40) } }; setTimeout(f, 600) } // Figuren vorab bauen, damit im Kampf nichts ruckelt

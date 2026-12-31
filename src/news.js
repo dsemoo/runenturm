@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '3.1', t: 'Freunde', l: [
+    ['Neu', 'Freundesliste: Du siehst mit grünem Punkt, wer gerade online ist, was er macht und wann du ihn zuletzt gesehen hast'],
+    ['Neu', 'Einladen mit einem Tipp: Dein Freund bekommt die Einladung direkt ins Spiel und landet in deiner Gruppe, ganz ohne Code'],
+    ['Neu', 'Freunde hinzufügen per Code, per Link oder direkt in der Koop-Gruppe'],
+  ]},
   {v: '3.0', t: 'Rune Tower', l: [
     ['Neu', 'Das Spiel heißt jetzt Rune Tower, und alle Namen sind englisch: Helden, Bestien, Bosse, Türme, Runen, Truhen, Ränge und Attacken'],
     ['Neu', 'Menüs, Einstellungen und alle Beschreibungen bleiben deutsch'],
