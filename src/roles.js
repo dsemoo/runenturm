@@ -11,6 +11,7 @@ export const KIT = {
   shield: {role: 'tank', k: 0.85, x2: ['Shield Bash', 'Stürmt nach vorn, friert Getroffene kurz ein und schützt dich 2 s lang.', 7]},
   brokk: {role: 'tank', k: 1, x2: ['Iron Stance', '4 s lang nur 40 % Schaden, dazu ein Bodenstoß.', 10]},
   knight: {role: 'tank', k: 0.83, x2: ['Grave Grasp', 'Geisterhände halten alles vor dir fest und heilen dich.', 8]},
+  bjorn: {role: 'tank', k: .9, x2: ['Skull Leap', 'Springt nach vorn und schmettert die Axt in den Boden.', 7]},
   tilda: {role: 'sup', k: 1.85, x2: ['Healing Spring', 'Blumenkreis, der dich und Freunde 5 s lang heilt.', 11]},
   freya: {role: 'sup', k: 1.12, x2: ['Sun Blessing', 'Schild für dich und Freunde: 3 s lang nur 40 % Schaden.', 11]},
   grimm: {role: 'sup', k: 1.25, x2: ['Soul Bond', 'Saugt fünf Gegner aus und heilt dich und Freunde.', 9]},

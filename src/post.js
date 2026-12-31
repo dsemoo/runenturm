@@ -19,9 +19,9 @@ void main(){float d=texture2D(tD,u).r;vec3 p=wpos(u,d);float j=ign(gl_FragCoord.
 float ao=0.;if(d<1.){vec3 n=normalize(cross(dFdx(p),dFdy(p)));if(dot(n,cp-p)<0.)n=-n;float R=.75,a0=j*6.283;
 for(int i=0;i<AO;i++){float f=(float(i)+.5)/float(AO),a=a0+float(i)*2.4;vec2 q=u+vec2(cos(a),sin(a)*px.y/px.x)*rad*sqrt(f);vec3 v=wpos(q,texture2D(tD,q).r)-p;float l=dot(v,v);ao+=max(0.,dot(v,n)-.02)/(sqrt(l)+.01)*max(0.,1.-l/(R*R));}
 ao=clamp(1.-ao*2.1/float(AO),0.,1.);}else ao=1.;
-vec3 e=d<1.?p:cp+normalize(p-cp)*26.,r=e-cp;float top=(6.5-cp.y)/r.y,s0=clamp(top,0.,1.),v=0.;
-for(int i=0;i<VS;i++){vec3 q=cp+r*mix(s0,1.,(float(i)+j)/float(VS));vec4 s=sm*vec4(q,1.);s.xyz/=s.w;float l=1.;if(all(greaterThan(s.xyz,vec3(0.)))&&all(lessThan(s.xyz,vec3(1.))))l=texture(tS,vec3(s.xy,s.z-.001));v+=l*cloud(q)*smoothstep(-6.,1.,q.y);}
-gl_FragColor=vec4(ao,v/float(VS)*(1.-s0)*length(r)*.11,0.,1.);}`;
+vec3 e=d<1.?p:cp+normalize(p-cp)*26.,r=e-cp;float top=(6.5-cp.y)/r.y,s0=cp.y>6.5?clamp(top,0.,1.):0.,s1=cp.y<6.5&&r.y>0.?min(top,1.):1.,v=0.;
+for(int i=0;i<VS;i++){vec3 q=cp+r*mix(s0,s1,(float(i)+j)/float(VS));vec4 s=sm*vec4(q,1.);s.xyz/=s.w;float l=1.;if(all(greaterThan(s.xyz,vec3(0.)))&&all(lessThan(s.xyz,vec3(1.))))l=texture(tS,vec3(s.xy,s.z-.001));v+=l*cloud(q)*smoothstep(-6.,1.,q.y);}
+gl_FragColor=vec4(ao,v/float(VS)*min((s1-s0)*length(r),9.)*.11,0.,1.);}`;
 // halbe Auflösung: bis zu 16 farbige Lichter (Fackeln, Blumen, Geschosse) strahlen Boden, Wände und Figuren wirklich an
 const TORCH = COMMON + `uniform vec4 lp[16];uniform vec3 lc[16];uniform int ln;
 void main(){float d=texture2D(tD,u).r;if(d>=1.){gl_FragColor=vec4(0.);return;}vec3 p=wpos(u,d),n=normalize(cross(dFdx(p),dFdy(p)));if(dot(n,cp-p)<0.)n=-n;vec3 s=vec3(0.);

@@ -1,5 +1,14 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '4.2', t: 'Modellierte Helden', l: [
+    ['Neu', 'Neuer Held: Cleave, der Viking Berserker. Zweihandaxt mit Runen, Skull Leap und Blood Frenzy. Je weniger Leben er hat, desto härter schlägt er zu'],
+    ['Grafik', 'Alle 16 Helden sind neu modelliert: durchgehende Körper statt einzelner Teile, mit echtem Fell, Schuppen, Leder, Holz, Stoff und gehämmertem Metall'],
+    ['Grafik', 'Skullking komplett neu entworfen: offener Brustkorb mit brennender Seele, Krone mit Kristallen, Seelenschwert'],
+    ['Grafik', 'Ashwing komplett neu entworfen: Muskeln, Schuppen, Hörner, gezackte Flughäute'],
+    ['Grafik', 'Neuer Körperbau für über 30 Bosse und Gegner: Muskeln, Hände mit Fingern, echte Stiefel, ausdrucksstarke Gesichter'],
+    ['Grafik', 'Echter Himmel über jedem Turm: Mond, Wolken, Sterne und ferne Silhouetten'],
+    ['Behoben', 'Kein graues Band mehr am Horizont beim Auftritt der Bosse'],
+  ]},
   {v: '4.1', t: 'Drei Startbildschirme', l: [
     ['Neu', 'Drei Startbildschirme im Wechsel: Mondnacht mit Drache, Polarnacht mit wehendem Nordlicht und Schneefall, Vulkan mit Lavaströmen und fliegenden Brocken'],
     ['Grafik', 'Eigene Farbstimmung über jedem Startbildschirm, mit wanderndem Licht'],

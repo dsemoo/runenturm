@@ -31,6 +31,8 @@ export const HEROES = [
     wep: ['Sun Mace', 'Weite Hiebe. Jeder 6. heilt 4 % Leben.'], ult: ['Holy Light', 'Lichtschlag um sie herum, heilt dich und Freunde.'], pas: ['Blessed', 'Nimmt 8 % weniger Schaden.']},
   {id: 'zara', x30: ['Sky Kick', 'Eine Druckwelle schleudert alles weg.'], rig: 'zara', name: 'Bongo', cls: 'Monkey Monk', col: '#c24aff', kind: 'slash', price: 8500, hp: 112, dmg: 10, as: 3.3, rng: 2.2, spd: 6, area: 2.3,
     wep: ['Mighty Paws', 'Trommelfeuer aus Prankenhieben.'], ult: ['Fist Storm', 'Schlägt 3 s lang alles um sich herum weg.'], pas: ['Flow State', 'Je länger die Serie, desto schneller (bis +30 %).']},
+  {id: 'bjorn', x30: ['World Splitter', 'Die Erde reißt vor dir auf.'], rig: 'bjorn', name: 'Cleave', cls: 'Viking Berserker', col: '#ff6a2a', kind: 'heavy', price: 6000, hp: 142, dmg: 30, as: 1.15, rng: 3.1, spd: 4.9, area: 3.2,
+    wep: ['Rune Greataxe', 'Weite Zweihand-Hiebe. Jeder 3. spaltet den Boden.'], ult: ['Blood Frenzy', 'Wirbelt mit der Axt und schlägt am Ende ein Loch in den Boden.'], pas: ['Berserk', 'Je weniger Leben, desto mehr Schaden (bis +45 %).']},
 ];
 
 // Rolle und zweite Attacke anheften, Werte an die Rolle anpassen

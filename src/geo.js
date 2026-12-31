@@ -6,6 +6,8 @@ const bend = (g, f) => { const p = g.attributes.position; for (let i = 0; i < p.
 const ext = (pts, d = .12, bevel = .05) => { const s = new T.Shape(); pts.forEach((p, i) => p.length === 2 ? (i ? s.lineTo(...p) : s.moveTo(...p)) : s.quadraticCurveTo(...p));
   const g = new T.ExtrudeGeometry(s, {depth: d, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 5}); g.translate(0, 0, -d / 2); return g };
 const lathe = (pts, n = 20) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), n);
+// geschliffene Klinge: Stationen [Höhe, halbe Breite, halbe Dicke], Grat in der Mitte, Breite auf z
+const edge = st => { const p = [], at = ([y, w, t], k) => [[t, y, 0], [0, y, w], [-t, y, 0], [0, y, -w]][k % 4]; for (let i = 1; i < st.length; i++) for (let k = 0; k < 4; k++) { const [a, b, c, d] = [at(st[i - 1], k), at(st[i - 1], k + 1), at(st[i], k), at(st[i], k + 1)]; p.push(...a, ...c, ...b, ...b, ...c, ...d) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(p.slice(0, p.length / 3).map((_, i) => i)); g.computeVertexNormals(); return g };
 const LOCK = [[0, -.5], [.2, -.4], [.42, -.15], [.5, .12], [.42, .36], [.22, .47], [0, .5]];
 export const G = {
   // Körperteile mit weichem Profil (Höhe 1, Radius .5)
@@ -29,6 +31,7 @@ export const G = {
   horn: bend(new T.ConeGeometry(.5, 1, 7, 6), (x, y, z) => { const u = y + .5; return [x + u * u * .7, u * (1 - u * .15), z] }),
   tail: new T.CylinderGeometry(.3, .5, 1, 8),
   axe: ext([[0, -.22], [.25, -.3], [.42, -.62], [.78, 0, .42, .62], [.25, .3], [0, .22]], .06, .03),
+  sword: edge([[0, .13, .05], [.06, .2, .06], [.16, .15, .06], [.7, .17, .055], [1.2, .21, .05], [1.36, .29, .04], [1.39, .2, .045], [1.62, .15, .035], [1.95, .001, .004]]),
   heart: ext([[0, -.5], [.75, .1, .45, .42], [.15, .62, 0, .25], [-.15, .62, -.45, .42], [-.75, .1, 0, -.5]], .2, .08),
 };
 for (const k of ['o', 'K', 'q', 'p', 'P', 'i', 'I', 'd']) { if (G[k].index) G[k] = G[k].toNonIndexed(); G[k].computeVertexNormals() }
@@ -87,7 +90,7 @@ export class Rig {
     const mesh = new T.SkinnedMesh(this.geo, mat), g = new T.Group(); bs.forEach((b, i) => { if (this.bones[i].par < 0) mesh.add(b) });
     const inv = this.bones.map(d => new T.Matrix4().makeTranslation(-d.w[0], -d.w[1], -d.w[2])); mesh.bind(new T.Skeleton(bs, inv), new T.Matrix4());
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; g.add(mesh);
-    const B = {}; this.bones.forEach((d, i) => { B[d.n] = bs[i]; bs[i].userData.y = d.pos[1] }); return {g, mesh, B, kind: this.kind, mv: this.mv, ph: Math.random() * 6, dispose() { mesh.skeleton.dispose() }};
+    const B = {}; this.bones.forEach((d, i) => { B[d.n] = bs[i]; bs[i].userData.y = d.pos[1] }); return {rig: this, g, mesh, B, kind: this.kind, mv: this.mv, ph: Math.random() * 6, dispose() { mesh.skeleton.dispose() }};
   }
 }
 
@@ -97,14 +100,17 @@ function noiseTex() { if (noise) return noise; const n = 512, d = new Uint8Array
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, w = .5; for (const s of [8, 16, 32, 64, 128, 256]) { const u = x / n * s, t = y / n * s, i = Math.floor(u), j = Math.floor(t), f = u - i, g = t - j, F = f * f * (3 - 2 * f), H = g * g * (3 - 2 * g); a += w * ((h(i, j, s) * (1 - F) + h(i + 1, j, s) * F) * (1 - H) + (h(i, j + 1, s) * (1 - F) + h(i + 1, j + 1, s) * F) * H); w *= .55 } d.fill(Math.min(255, a * 235), (y * n + x) * 4, (y * n + x) * 4 + 4) }
   noise = new T.DataTexture(d, n, n); noise.wrapS = noise.wrapT = T.RepeatWrapping; noise.magFilter = T.LinearFilter; noise.minFilter = T.LinearMipmapLinearFilter; noise.generateMipmaps = true; noise.anisotropy = 8; noise.needsUpdate = true; return noise }
 export const WET = {value: 0}, SNOW = {value: 0};
-export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, tintP = 0, world = false} = {}) {
-  const M = new T.MeshStandardMaterial({vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}, uWet: WET, uSnow: SNOW};
-  M.userData.u = u; if (world) M.defines = {...M.defines, WORLDN: 1};
+export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, tintP = 0, world = false, maps} = {}) {
+  const M = new T.MeshStandardMaterial(maps ? {map: maps.c, normalMap: maps.n, normalScale: new T.Vector2(1, -1), roughnessMap: maps.o, roughness: 1} : {vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}, uWet: WET, uSnow: SNOW};
+  M.userData.u = u; if (maps) M.defines = {...M.defines, SCULPT: 1}; if (world) M.defines = {...M.defines, WORLDN: 1};
   M.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 fx;varying vec2 vFx;varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFx=fx;vWp=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vFx;varying vec3 vWp;uniform vec3 uRim,uTint;uniform float uFlash,uTintP;uniform sampler2D uNoise;uniform float uWet,uSnow;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n\n#ifndef SCULPT\nattribute vec2 fx;varying vec2 vFx;\n#endif\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifndef SCULPT\nvFx=fx;\n#endif\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef SCULPT\nvec2 vFx;\n#else\nvarying vec2 vFx;\n#endif\nvarying vec3 vWp;uniform vec3 uRim,uTint;uniform float uFlash,uTintP;uniform sampler2D uNoise;uniform float uWet,uSnow;')
       .replace('#include <color_fragment>', `#include <color_fragment>
+        #ifdef SCULPT
+        vFx=texture2D(roughnessMap,vRoughnessMapUv).rb*vec2(1.8,1.);
+        #endif
         #ifdef WORLDN
         float nz=texture2D(uNoise,vWp.xz*.17+vWp.y*.13).r+texture2D(uNoise,vWp.xz*.61+vWp.y*.37).r;diffuseColor.rgb*=mix(.62+nz*.42,1.,vFx.x);
         float flo=(1.-smoothstep(.12,.3,vWp.y))*smoothstep(-.12,-.04,vWp.y)*(1.-step(.05,vFx.x));
@@ -119,11 +125,20 @@ export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, ti
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.89,1.),flo*uSnow*smoothstep(.42,.62,texture2D(uNoise,vWp.xz*.29).r)*.75);
         #endif
         diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTintP);diffuseColor.rgb*=1.-min(vFx.x*.6,.85);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.34,vFx.y);\n#ifdef WORLDN\nroughnessFactor=mix(roughnessFactor,.12,uWet*(1.-smoothstep(.12,.3,vWp.y))*smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r));\n#endif')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifndef SCULPT\nroughnessFactor=mix(roughnessFactor,.34,vFx.y);\n#endif\n#ifdef WORLDN\nroughnessFactor=mix(roughnessFactor,.12,uWet*(1.-smoothstep(.12,.3,vWp.y))*smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r));\n#endif')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vFx.y*.8;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=vColor.rgb*min(vFx.x*.62,1.05)+uRim*rm+uFlash*vec3(1.,.93,.85);`);
+        #ifdef SCULPT
+        vec3 gc=diffuseColor.rgb*4.;
+        #define RIMK .35
+        #else
+        vec3 gc=vColor.rgb;
+        #define RIMK 1.
+        #endif
+        float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=gc*min(vFx.x*.62,1.05)+uRim*rm*RIMK+uFlash*vec3(1.,.93,.85);`);
   };
   return M;
 }
-export const MAT = {norm: mkMat(), flash: mkMat({flash: .85}), ice: mkMat({rim: 0xbdf3ff, rimP: 1.5, tint: 0x7fd6ff, tintP: .55}), fire: mkMat({rim: 0xff7a1c, rimP: 1.7}), elite: mkMat({rim: 0xffb02e, rimP: 2.2}), rage: mkMat({rim: 0xff2a2a, rimP: 1.9}), world: mkMat({rimP: 0, world: true})};
+const LOOK = {norm: {}, flash: {flash: .85}, ice: {rim: 0xbdf3ff, rimP: 1.5, tint: 0x7fd6ff, tintP: .55}, fire: {rim: 0xff7a1c, rimP: 1.7}, elite: {rim: 0xffb02e, rimP: 2.2}, rage: {rim: 0xff2a2a, rimP: 1.9}};
+export const looks = maps => Object.fromEntries(Object.entries(LOOK).map(([k, o]) => [k, mkMat({...o, maps})]));
+export const MAT = {...looks(), world: mkMat({rimP: 0, world: true})};

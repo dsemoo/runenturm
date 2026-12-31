@@ -98,3 +98,26 @@ export function buildAir(scene) {
   wet.frustumCulled = false; wet.renderOrder = 3; scene.add(wet);
   const ls = T.LinearSRGBColorSpace; return {floor: m, weather(k) { const d = WEATHER[k]; wg.setDrawRange(0, d[1]); wet.visible = d[1] > 0; wu.f.value = d[2]; wu.w.value = d[3]; wu.s.value = d[4]; wu.l.value = d[5]; wu.c.value.setHex(d[6], ls); WET.value = d[7]; SNOW.value = d[8]; return d }, set(th) { u.a.value.setHex(th.sky, ls); u.b.value.setHex(th.fog, ls); u.st.value = th.id === 'star' ? 1.2 : th.id === 'frost' ? .3 : 0; pu.c.value.setHex(th.pt, ls); pu.d.value = th.id === 'frost' ? -1.6 : th.id === 'forge' ? 1.6 : .5 }, tick(x, z) { pu.o.value.set(x, 0, z) }};
 }
+
+// Himmel: Verlauf aus Nebel- und Himmelsfarbe, Sterne, Mond oder Sonne und zwei Reihen ferner Silhouetten. shp = Höhe, Dichte, Kante (0 Berge, 1 Türme)
+const SHP = {crypt: [.1, 7, 1], frost: [.17, 5, 0], wood: [.12, 9, .25], forge: [.19, 4, 0], star: [.1, 6, .8], sea: [.08, 8, .3], candy: [.11, 6, .5], sky: [.05, 5, 0], tech: [.13, 8, 1], timber: [.12, 12, .1], cloth: [.09, 6, .5], beast: [.1, 7, .1], city: [.1, 11, 1], desert: [.09, 3, 0], void: [.16, 9, .7]};
+export function buildSky(scene) {
+  const u = {hz: {value: new T.Color()}, up: {value: new T.Color()}, li: {value: new T.Color()}, shp: {value: new T.Vector3()}, t: FX.uT, st: {value: 1}}, m = new T.Mesh(new T.SphereGeometry(100, 32, 20), new T.ShaderMaterial({side: T.BackSide, depthWrite: false, fog: false, uniforms: u,
+    vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: `varying vec3 d;uniform vec3 hz,up,li,shp;uniform float t,st;
+      float h(float n){return fract(sin(n*127.1)*43758.5453);}float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+      float n1(float x,float w){float i=mod(floor(x),w),f=fract(x);return mix(h(i),h(mod(i+1.,w)),f*f*(3.-2.*f));}
+      float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+1.),f.x),f.y);}
+      float ridge(float a,float k){float x=a*shp.y*k*4.,w=shp.y*k*4.;float m=n1(x,w)*.6+n1(x*3.,w*3.)*.28+n1(x*9.,w*9.)*.12;
+        float c=fract(x*2.),i=mod(floor(x*2.),w*2.),q=h(i+7.),e=abs(c-.5);float b=q>.45?step(e,.2+.12*q)*(.35+q*.6)+max(0.,.16-e)*step(.7,q)*4.:.0;return shp.x*mix(m,max(m*.5,b),shp.z);}
+      void main(){vec3 n=normalize(d);float a=atan(n.x,-n.z)/6.28318+.5,y=n.y;vec3 c=mix(hz,up,smoothstep(0.,.42,y));
+        vec3 md=normalize(vec3(-.42,.3,-1.));float g=max(0.,dot(n,md));c+=li*(pow(g,9.)*.16+pow(g,60.)*.22);float disc=smoothstep(.99915,.9993,g);c=mix(c,li*(1.25-.35*n2(n.xy*46.)),disc*.9);
+        vec2 q=vec2(a*9.,y*7.);float cl=n2(q+vec2(t*.012,0.))*.6+n2(q*2.3+vec2(t*.02,3.))*.4;c=mix(c,mix(hz,li,.22),smoothstep(.52,.85,cl)*smoothstep(.02,.16,y)*(1.-smoothstep(.3,.6,y))*.45);
+        vec2 s=vec2(a*260.,y*85.),i=floor(s);float r=h2(i);c+=st*(1.-disc)*step(.985,r)*smoothstep(.32,0.,length(fract(s)-.5))*smoothstep(.1,.3,y)*(.55+.45*sin(t*2.+r*900.))*.9;
+        float r1=ridge(a,1.)*1.25,r2=ridge(a+.37,2.)*.72;c=mix(c,mix(hz,up,.38),smoothstep(-.002,.002,r1-y));c=mix(c,mix(hz,up,.72),smoothstep(-.002,.002,r2-y)*smoothstep(-.01,.05,y+.03));
+        c=mix(hz,c,smoothstep(-.015,.07,y));gl_FragColor=vec4(c,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`})); m.renderOrder = -10; m.frustumCulled = false; scene.add(m);
+  return {m, set(th) { u.hz.value.set(th.fog); u.up.value.set(th.sky); u.li.value.set(th.torch).lerp(new T.Color(th.sun), .55); const l = u.up.value; u.st.value = l.r + l.g + l.b < .25 ? 1 : 0; u.shp.value.set(...(SHP[th.id] || SHP.crypt)) }};
+}
