@@ -129,6 +129,7 @@ function doUlt(h, vis) {
 function meteor(x, z, d, r) { FX.decal({m: 0, x, z, r, c: 0xffa040, life: .55, a: .5}); g.falls.push({x, z, t: .55, l: .55, n: 'orb', c: 0xff7a1c, s: 1.1, f() { boomHit(x, z, r, d, 0xff7a1c, {burn: 1}); FX.debris(x, .3, z, 0x4a2a20, 7, 6) }}) }
 
 // Treffer am Gegner durch den eigenen Helden
+export const rageAt = () => g.fl === 15 || g.tw > 2 ? .8 : .5; // ab diesem Lebensanteil wird ein Boss wütend
 export function hit(e, d, o = {}) { if (e.d.boss) d *= g.h.def.bk;
   if (e.hp <= 0 || e.gone || d <= 0) return; const h = g.h, S = g.S, pk = h.perks, soft = o.soft; let cr = !soft && R() < S.crit; if (cr) d *= 2; if (e.slowT > 0 || e.iceT > 0) d *= (pk.ice ? 1.7 : 1) * (h.def.id === 'oskar' ? 1.35 : 1); if (cr && h.def.id === 'grimm') heal(S.hp * .01); if (pk.exec && e.hp < e.max * .35) d *= 1 + .4 * pk.exec; if (pk.bers) d *= 1 + 1.2 * (1 - h.hp / S.hp); d *= .92 + R() * .16; if (!Number.isFinite(d)) return;
   if (e.d.block && !o.vis && Math.abs(angD(e.rot, Math.atan2((o.x ?? h.x) - e.x, (o.z ?? h.z) - e.z))) < 1 && !(e.iceT > 0) && e.st !== 'w') { d *= .4; if (!soft && R() < .35) { FX.num(e.x, 2.2, e.z, 'Schild', '#c8d4e4', 14); sfx('block', .3) } }
@@ -358,7 +359,7 @@ const aim = (b, p) => Math.atan2(p.x - b.x, p.z - b.z), sum = (id, x, z) => { if
 function leap(b, P, q, r, fx) { b.air = 1; q.at(.55, () => { const p = P(), o = {x: p.x, z: p.z}; g.arena.clamp(o, b.r); emit(1, o.x, o.z, r, .95, 0, 0, b.dmg * 1.2, fx); q.at(.35, () => { b.x = o.x; b.z = o.z }); q.at(.72, () => { b.air = 0; b.sw(.8) }) }) }
 Object.assign(BOSS, bossKits({g, emit, aim, sum, leap, cl, R})); const CALL = {king: 3, frost: 4, weaver: 4, golem: 4}; for (const k in BOSS) CALL[k] ??= BOSS[k].findIndex(f => f.k === 'call');
 function bossAI(e, dt, P, bd, an, go, face) {
-  e.sw ||= t => { e.ac++; e.at = 0; e.atl = t }; if (!e.rage && e.hp < e.max * (g.fl === 15 || g.tw > 2 ? .8 : .5) && !e.air) { e.rage = 1; e.q.length = 0; e.t = 1.6; emit(8, e.x, e.z, 0, 0, 0, 0, 0, 0); e.sw(1.4) }
+  e.sw ||= t => { e.ac++; e.at = 0; e.atl = t }; if (!e.rage && e.hp < e.max * rageAt() && !e.air) { e.rage = 1; e.q.length = 0; e.t = 1.6; emit(8, e.x, e.z, 0, 0, 0, 0, 0, 0); e.sw(1.4) }
   for (const k of [...e.q]) if ((k.t -= dt) <= 0) { e.q.splice(e.q.indexOf(k), 1); k.f() }
   if (e.spinA > 0) { const s = Math.min(e.spinA, dt * 14); e.spinA -= s; e.rot += s } if (e.busy > 0) { e.busy -= dt; return }
   if (e.t > 0) { if (bd > e.r + 1.6) { const w = g.arena.way(e, P); go(w ? Math.atan2(w[0] - e.x, w[1] - e.z) : an, e.d.spd * (e.rage ? 1.3 : 1) * (bd > 8 ? 1.7 : 1)) } else face(5); return }

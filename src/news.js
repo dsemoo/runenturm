@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '3.2', t: 'Kampf-Anzeige', l: [
+    ['Grafik', 'Neue Kampf-Anzeige: gerahmtes Heldenbild, plastische Lebensbalken und Knöpfe mit Tiefe'],
+    ['Bosse', 'Der Bossbalken trägt jetzt eine Krone und eine Marke. Ab dort wird der Boss wütend, und der Balken glüht'],
+    ['Balance', 'Pharaoh Amunkhet ist fordernder: mehr Lichtstrahlen, und nach seinem Sog schlagen die zwölf Stunden ein'],
+  ]},
   {v: '3.1', t: 'Freunde', l: [
     ['Neu', 'Freundesliste: Du siehst mit grünem Punkt, wer gerade online ist, was er macht und wann du ihn zuletzt gesehen hast'],
     ['Neu', 'Einladen mit einem Tipp: Dein Freund bekommt die Einladung direkt ins Spiel und landet in deiner Gruppe, ganz ohne Code'],

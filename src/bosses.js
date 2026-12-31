@@ -80,7 +80,7 @@ export function bossKits({g, emit, aim, sum, leap, cl, R}) {
     mayor: [A.spiral(18, 28, 11), A.cross(2, 4, 11, 4.6), A.cage(11), A.combo(3, 4, 5.4, .9, 11), A.call('guard', 'thief', 'guard'), A.checker(11)],
     scorpion: [A.lines(3, 5, 1, 0, .8, 10), A.heads(5.6, .6, 11), A.pools(3, 5, 1.9, 10), A.jump(2, 3, 2.8, 11), A.ring(2, 4, 12, 10)],
     cobra: [A.aimed(3, 5, 7, 1.2, 10), A.pull(1.9, 5, 11), A.sweep(4, 6, 7, .55, 11), A.donut(2, 3, 3.8, 11), A.combo(2, 4, 5.4, .6, 10, 14)],
-    pharao: [A.beams(3, 4, 8, 11, 11, .17), A.checker(11), A.pull(1.8, 4.5, 11), A.call('mummy', 'scarab', 'scarab'), A.cross(3, 5, 11), A.donut(2, 4, 4, 11), A.twelve(11)],
+    pharao: [A.beams(4, 5, 8, 11, 11, .2), A.checker(11), A.pull(1.8, 4.5, 11, A.twelve(11)), A.call('mummy', 'scarab', 'scarab'), A.cross(4, 6, 11), A.donut(3, 4, 3.8, 11), A.twelve(11)],
     mirror: [A.blink(3, 5, 5, 12), A.star(2, 3, 10, 12), A.lines(3, 5, 1, 0, .7, 12), A.ring(2, 4, 16, 12), A.donut(2, 4, 3.8, 12)],
     devourer: [A.pull(2.1, 5.5, 12), A.dive(3, 5, 12), A.pools(4, 6, 2.1, 12), A.sweep(5, 8, 7.5, .5, 12), A.cage(12)],
     heart: [A.pulse(4, 6, 12), A.beams(3, 5, 8, 12, 12, .17), A.spiral(22, 32, 12), A.checker(12), A.pull(1.9, 5, 12), A.donut(3, 5, 4, 12), A.cage(12), A.call('voidling', 'shade', 'voidling')],
