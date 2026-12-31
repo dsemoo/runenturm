@@ -28,7 +28,13 @@ export function mapOf(seed, tw, floor) { const r = rngOf(seed * 131 + tw * 17 + 
 const mapCache = new Map(), getMap = id => { if (!mapCache.has(id)) mapCache.set(id, buildMap(id)); return mapCache.get(id) };
 // Stimmung: unten hell und freundlich, nach oben dunkler
 const ls0 = T.LinearSRGBColorSpace, mixC = (a, b, t) => new T.Color().setHex(a, ls0).lerp(new T.Color().setHex(b, ls0), t).getHex(ls0);
-export function mood(th, floor, dark) { if (dark) { const c = mixC(th.sky, 0x04040c, .7); return {...th, sky: c, fog: c, sunI: th.sunI * .22, hemiI: th.hemiI * .3} } const d = Math.max(0, 1 - (floor - 1) / 13); return {...th, sky: mixC(th.sky, th.day, .5 * d), fog: mixC(th.fog, th.day, .55 * d), sunI: th.sunI * (.94 + .22 * d), hemiI: th.hemiI * (.92 + .2 * d), floor: th.floor.map(c => mixC(c, floor > 10 ? th.sky : 0xffffff, floor > 10 ? .16 : .1 * d))} }
+export function mood(th, floor, dark) { if (dark) { const c = mixC(th.sky, 0x04040c, .7); return {...th, sky: c, fog: c, sunI: th.sunI * .22, hemiI: th.hemiI * .3} } const d = Math.max(0, 1 - (floor - 1) / 13), t = {...th, sky: mixC(th.sky, th.day, .5 * d), fog: mixC(th.fog, th.day, .55 * d), sunI: th.sunI * (.94 + .22 * d), hemiI: th.hemiI * (.92 + .2 * d), floor: th.floor.map(c => mixC(c, floor > 10 ? th.sky : 0xffffff, floor > 10 ? .16 : .1 * d)), zeit: Math.min(2, Math.floor((floor - 1) / 5))};
+  // Je höher, desto später: 1-5 Tag, 6-10 Abendrot, 11-15 Nacht mit Sternen
+  if (t.zeit === 1) { const c = th.floor[0], warm = (c >> 16) > (c & 255) * 1.35; // auf warmen Böden violett dämmern, sonst gehen rote Warnflächen unter
+    return warm ? {...t, sun: mixC(th.sun, 0xff86d0, .55), sky: mixC(t.sky, 0x7a3ac0, .5), fog: mixC(t.fog, 0x5a2a90, .5), hemi: [mixC(th.hemi[0], 0x9a7af0, .6), mixC(th.hemi[1], 0x4a2a70, .5)]}
+      : {...t, sun: mixC(th.sun, 0xff7a30, .62), sky: mixC(t.sky, 0xe0603a, .34), fog: mixC(t.fog, 0xa8406a, .38), hemi: [mixC(th.hemi[0], 0xc86a9a, .45), th.hemi[1]]} }
+  if (t.zeit === 2) return {...t, sun: mixC(th.sun, 0x86a4ff, .72), sunI: t.sunI * .72, sky: mixC(th.sky, 0x080a2c, .6), fog: mixC(th.fog, 0x141a4a, .55), hemi: [mixC(th.hemi[0], 0x5a78e8, .55), mixC(th.hemi[1], 0x1c1c48, .5)], hemiI: t.hemiI * .85};
+  return t }
 
 export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
   const r = rngOf(seed * 7919 + floor * 104729 + tw * 31), bi = tw % BIOMES.length, th = mood(BIOMES[bi], menu ? 1 : floor, !menu && roomOf(seed, floor, way) === 'dark'), boss = floor % 5 === 0 && !menu, gl = [], fl0 = menu ? 0 : floor - 1;
@@ -107,7 +113,7 @@ export function buildAir(scene) {
   const wet = new T.Points(wg, new T.ShaderMaterial({transparent: true, depthWrite: false, uniforms: wu, vertexShader: 'uniform float t,k,f,w,s;uniform vec3 o;void main(){vec3 b=vec3(28.,11.,24.);vec3 q=position*b;float v=.75+position.z*.5;q.y-=t*f*v;q.x+=t*w*v+sin(t*1.7+position.z*40.)*.4*(1.-step(8.,f));q=mod(q-o,b)+o-b*.5;q.y=mod(position.y*b.y-t*f*v,b.y);vec4 m=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*m;gl_PointSize=s*k/-m.z;}',
     fragmentShader: 'uniform float lin;uniform vec3 c;uniform float l;void main(){vec2 p=gl_PointCoord-.5;float a=l>.5?step(abs(p.x+p.y*.18),.035)*(1.-abs(p.y)*2.)*.6:smoothstep(.5,.1,length(p))*.85;if(a<.02)discard;gl_FragColor=vec4(pow(max(c,0.),vec3(lin)),a);}'}));
   wet.frustumCulled = false; wet.renderOrder = 3; scene.add(wet);
-  const ls = T.LinearSRGBColorSpace; return {floor: m, weather(k) { const d = WEATHER[k]; wg.setDrawRange(0, d[1]); wet.visible = d[1] > 0; wu.f.value = d[2]; wu.w.value = d[3]; wu.s.value = d[4]; wu.l.value = d[5]; wu.c.value.setHex(d[6], ls); WET.value = d[7]; SNOW.value = d[8]; return d }, set(th) { u.a.value.setHex(th.sky, ls); u.b.value.setHex(th.fog, ls); u.st.value = th.id === 'star' ? 1.2 : th.id === 'frost' ? .3 : 0; pu.c.value.setHex(th.pt, ls); pu.d.value = th.id === 'frost' ? -1.6 : th.id === 'forge' ? 1.6 : .5 }, tick(x, z) { pu.o.value.set(x, 0, z) }};
+  const ls = T.LinearSRGBColorSpace; return {floor: m, weather(k) { const d = WEATHER[k]; wg.setDrawRange(0, d[1]); wet.visible = d[1] > 0; wu.f.value = d[2]; wu.w.value = d[3]; wu.s.value = d[4]; wu.l.value = d[5]; wu.c.value.setHex(d[6], ls); WET.value = d[7]; SNOW.value = d[8]; return d }, set(th) { u.a.value.setHex(th.sky, ls); u.b.value.setHex(th.fog, ls); u.st.value = Math.max(th.zeit === 2 ? 1.1 : 0, th.id === 'star' ? 1.2 : th.id === 'frost' ? .3 : 0); pu.c.value.setHex(th.pt, ls); pu.d.value = th.id === 'frost' ? -1.6 : th.id === 'forge' ? 1.6 : .5 }, tick(x, z) { pu.o.value.set(x, 0, z) }};
 }
 
 // Himmel: Verlauf aus Nebel- und Himmelsfarbe, Sterne, Mond oder Sonne und zwei Reihen ferner Silhouetten. shp = Höhe, Dichte, Kante (0 Berge, 1 Türme)

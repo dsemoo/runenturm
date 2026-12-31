@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.7', t: 'Tag, Abend, Nacht', l: [
+    ['Neu', 'Je höher du kletterst, desto später wird es: Ebene 1 bis 5 ist Tag, 6 bis 10 Abendrot, 11 bis 15 Nacht mit leuchtenden Lampen'],
+    ['Grafik', 'Bosse haben ein eigenes Licht und bleiben auch nachts gut zu erkennen'],
+    ['Besser', 'Beim Auftritt eines Bosses läuft kein Tier mehr durchs Bild'],
+  ]},
   {v: '5.6', t: 'Sieben neue Räume', l: [
     ['Neu', 'Auch Zwischenbosse bekommen ihr eigenes Reich: Crumbs wohnt im Lebkuchenhaus, Thunderhorn vor einem riesigen Donnergong, Swampjaw im Seerosenteich'],
     ['Neu', 'Emberaxe wartet an einem Vulkan voller Lava, Venomsting unter einem Riesengerippe, Widow in einer Eisgruft und Triplemaw im Schlangentempel'],
