@@ -5,6 +5,8 @@ import {BIOMES, HEROES} from './data.js';
 import {cleanName, okId, cleanStats, cleanDay} from './net.js';
 import {S, save} from './save.js';
 import {PORT, toast} from './ui.js';
+// Heldengruppe für sonst leere Seiten: der gewählte Held in der Mitte
+export const trio = () => { const e = document.createElement('div'), n = HEROES.length; e.className = 'trio'; for (const i of [S.sel + 5, S.sel, S.sel + 10]) { const m = document.createElement('img'); m.src = PORT[i % n]; m.alt = ''; m.style.setProperty('--c', HEROES[i % n].col); e.append(m) } return e };
 import {stats, dur, big} from './ui2.js';
 import {sfx} from './audio.js';
 const $ = id => document.getElementById(id), PRE = 'runenturm-f-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MAX = 20, BEAT = 4000, GONE = 13000;
@@ -62,7 +64,7 @@ function draw() {
   $('fl').replaceChildren(...(rows.length ? rows.map(f => { const e = el('div', 'frd pnl' + (f.o ? ' on' : '')), p = el('div', 'fp'), t = el('div', 'ft'), im = el('img'), bt = (x, c, fn) => { const q = el('button', c, x); q.onclick = fn; return q }; im.src = PORT[f.h || 0]; im.alt = ''; p.append(im, el('i')); t.append(el('b', '', nm(f)), el('small', '', f.s)); e.append(p, t);
     if (f.q) e.append(bt('Nein', 'bt m', () => { no.add(f.id); ask.delete(f.id); draw(); pop() }), bt('Annehmen', 'bt m p', () => add(f.id)));
     else if (del === f.id) e.append(bt('Behalten', 'bt m', () => { del = ''; draw() }), bt('Entfernen', 'bt m p', () => { del = ''; remove(f.id) }));
-    else { if (f.o) { const q = bt(f.w ? 'Eingeladen' : 'Einladen', 'bt m p', () => cb.invite(f.id)); q.disabled = f.w; e.append(q) } if (f.st) { p.onclick = t.onclick = () => cb.versus(f.id); p.className += ' tp'; t.className += ' tp'; e.append(bt('Profil', 'bt m', () => cb.versus(f.id))) } const x = bt('×', 'fx', () => { del = f.id; draw() }); x.setAttribute('aria-label', nm(f) + ' entfernen'); e.append(x) } return e }) : [el('p', 'hint', 'Noch keine Freunde. Schick deinen Code oder gib den deines Freundes ein.')])) }
+    else { if (f.o) { const q = bt(f.w ? 'Eingeladen' : 'Einladen', 'bt m p', () => cb.invite(f.id)); q.disabled = f.w; e.append(q) } if (f.st) { p.onclick = t.onclick = () => cb.versus(f.id); p.className += ' tp'; t.className += ' tp'; e.append(bt('Profil', 'bt m', () => cb.versus(f.id))) } const x = bt('×', 'fx', () => { del = f.id; draw() }); x.setAttribute('aria-label', nm(f) + ' entfernen'); e.append(x) } return e }) : [trio(), el('p', 'hint trt', 'Zu dritt klettert es sich besser. Schick deinen Code oder gib den deines Freundes ein.')])) }
 // Vergleich: links du, rechts dein Freund, der bessere Wert leuchtet
 export function versus(id) { const f = find(vsId = id); if (!f?.st) return; const a = stats(), b = f.st, L = ['Spielzeit', 'Schaden gesamt', 'Gegner besiegt', 'Bosse besiegt', 'Stärkster Treffer', 'Längste Serie', 'Läufe', 'Siege', 'Türme bezwungen', 'Helden', 'Ruhm'];
   const head = (n, h) => { const e = el('div', 'vh pnl'), im = el('img'), d = HEROES[h] || HEROES[0]; e.style.setProperty('--c', d.col); im.src = PORT[HEROES[h] ? h : 0]; im.alt = ''; const t = el('div'); t.append(el('b', '', n), el('small', '', d.name)); e.append(im, t); return e };

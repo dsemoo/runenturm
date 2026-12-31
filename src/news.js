@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.4', t: 'Hochkant', l: [
+    ['Besser', 'Der Ruhmesweg läuft im Hochformat jetzt von oben nach unten, mit großen Belohnungskarten'],
+    ['Besser', 'Bei der Turmwahl im Hochformat siehst du den ganzen Turm samt Spitze'],
+    ['Grafik', 'Freunde und Koop zeigen jetzt deine Heldengruppe statt einer leeren Seite'],
+  ]},
   {v: '5.3', t: 'Feinschliff', l: [
     ['Besser', 'Beim Auftritt eines Bosses blenden sich Knöpfe und Zahlen kurz aus, du siehst ihn ganz'],
     ['Besser', 'Hochformat: Im Hauptmenü verdeckt nichts mehr den Kopf deines Helden'],
