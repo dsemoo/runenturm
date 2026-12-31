@@ -1,6 +1,7 @@
 // Alle Figuren, komplett aus Code gebaut. Blickrichtung +z, linke Seite +x.
 import {Quaternion, Vector3} from 'three';
 import {Rig, Batch} from './geo.js';
+import {beasts} from './beasts.js';
 const M = {m: 1}, H = Math.PI / 2;
 
 const shade = (c, k) => ((c >> 16 & 255) * k) << 16 | ((c >> 8 & 255) * k) << 8 | (c & 255) * k;
@@ -376,6 +377,7 @@ function dragon({c, d, b, s, eye, mem, small}) {
   return r;
 }
 
+Object.assign(DEF, beasts({human, quad, spider, dragon, blade, horns, pauldron}));
 const cache = {};
 // Skins färben Kleidung und Rüstung um; Haut, Weiß (Augen) und Leuchtteile bleiben erkennbar
 const hsl = {}, tone = (c, o) => { c.getHSL(hsl, 'srgb'); return {...hsl, skin: hsl.h > .025 && hsl.h < .11 && hsl.l > .42 && hsl.l < .86 && !o.m} };
@@ -410,13 +412,20 @@ export function animate(m, a, dt) {
   } else if (m.kind === 'mush') {
     const h = Math.abs(S(w * .9)) * sp; B.hip.position.y = .2 + h * .3; rx('body', sp * .15, 0, S(w * .9) * .2 * sp); rx('legL', S(w * .9) * .9 * sp); rx('legR', -S(w * .9) * .9 * sp); rx('armL', -h * 2, 0, .3 + h); rx('armR', -h * 2, 0, -.3 - h); const p = at >= 0 ? 1 + S(at * 40) * .12 * at + at * .35 : 1 + S(t * 3) * .025; B.head.scale.set(p, 1 / p + (at > 0 ? at * .4 : 0), p);
   } else if (m.kind === 'quad') {
-    const g = S(w * 1.5), q = at >= 0 ? at : -1; rx('fL', g * .8 * sp); rx('fR', S(w * 1.5 + .7) * .8 * sp); rx('bL', -g * .8 * sp); rx('bR', -S(w * 1.5 + .7) * .8 * sp); B.hip.position.y = B.hip.userData.y + Math.abs(g) * .1 * sp - (q > 0 && q < .7 ? .14 : 0); rx('hip', q > 0 && q < .7 ? .15 : S(w * 1.5 + 1) * .08 * sp); rx('head', S(t * 2) * .05 + (q > 0 ? .1 : 0)); rx('jaw', q > 0 ? .55 : .1); rx('tail', .35 + sp * .3, S(t * 3) * .3); rx('tail2', .15, S(t * 3 - 1) * .35);
+    const g = S(w * 1.5), q = at >= 0 ? at : -1; rx('fL', g * .8 * sp); rx('fR', S(w * 1.5 + .7) * .8 * sp); rx('bL', -g * .8 * sp); rx('bR', -S(w * 1.5 + .7) * .8 * sp); B.hip.position.y = B.hip.userData.y + Math.abs(g) * .1 * sp - (q > 0 && q < .7 ? .14 : 0); rx('hip', q > 0 && q < .7 ? .15 : S(w * 1.5 + 1) * .08 * sp); rx('head', S(t * 2) * .05 + (q > 0 ? .1 : 0)); rx('jaw', q > 0 ? .55 : .1); rx('tail', .35 + sp * .3, S(t * 3) * .3); rx('tail2', .15, S(t * 3 - 1) * .35); rx('head2', S(t * 2.2) * .08, S(t * 1.3) * .2); rx('headL', S(t * 2.3) * .08 + (q > 0 ? .1 : 0), .25 + S(t * 1.4) * .12); rx('headR', S(t * 2.6 + 1) * .08 + (q > 0 ? .1 : 0), -.25 + S(t * 1.2) * .12); if (B.wingL) { const f = S(t * (a.fly ? 9 : 2)) * (a.fly ? .6 : .08) - .25 * (a.fly ? 0 : 1); rx('wingL', 0, .3, -f); rx('wingR', 0, -.3, f) }
   } else if (m.kind === 'spider') {
     for (let i = 0; i < 4; i++) for (const sd of [1, -1]) { const p = w * 1.6 + i * 1.7 + (sd > 0 ? 0 : 3.14), lf = Math.max(0, S(p)) * sp, up = at > 0 && i === 0 ? -S(Math.min(1, at * 1.3) * 3.14) * 1.1 : 0; rx('l' + i + (sd > 0 ? 'L' : 'R'), up, C(p) * .32 * sp, sd * (lf * .32 + S(t * 2 + i) * .02)) }
     B.hip.position.y = B.hip.userData.y * (1 + S(t * 2.2) * .04 + (at > 0 ? .15 * S(at * 3.14) : 0)); rx('body', at > 0 ? -.25 * S(at * 3.14) : 0, 0, S(w * 1.6) * .03 * sp); rx('abd', S(t * 2.2) * .06); rx('head', S(t * 1.7) * .06, S(t * .9) * .14); const q = 1 + S(t * 3) * .02; B.abd.scale.set(q, q, q);
   } else if (m.kind === 'dragon') {
     const fl = a.fly ?? 0, fp = S(t * (fl ? 9 : 2)) ; for (const [s, n] of [[1, 'L'], [-1, 'R']]) { rx('wing' + n, 0, s * (fl ? 0 : -.5), s * (fl ? fp * .65 : .55 + fp * .05)); rx('wing' + n + '2', 0, s * (fl ? 0 : -.75), s * (fl ? S(t * 9 - .9) * .55 : -.75 + fp * .04)); const g = S(w * 1.1 + (s > 0 ? 0 : 3.14)); rx('f' + n, fl ? .7 : g * .5 * sp); rx('b' + n, fl ? 1 : -g * .5 * sp) }
     B.hip.position.y = B.hip.userData.y + S(t * (fl ? 9 : 2) + 1) * (fl ? .1 : .03) * B.hip.userData.y; const q = at >= 0 && at <= 1 ? S(Math.min(1, at * 1.2) * 3.14) : 0, back = at >= 0 && at < .5 ? S(at * 6.28) : 0; rx('n1', -back * .55 + q * .25 + S(t * 1.6) * .06, S(t * .8) * .16); rx('n2', -back * .4 + q * .15, S(t * .8 - .7) * .14); rx('head', back * .7 + S(t * 1.6 - 1) * .07, S(t * .8 - 1.4) * .12); rx('jaw', q * .7 + .06); rx('tail', .12, S(t * 1.5) * .22 + (a.tail || 0)); rx('tail2', .08, S(t * 1.5 - .8) * .32 + (a.tail || 0)); rx('tail3', -.1, S(t * 1.5 - 1.6) * .42 + (a.tail || 0));
+  } else if (m.kind === 'blob') { // Schleim, Kugelfisch, Gebäck: hüpfen und stauchen
+    const h = Math.abs(S(w * .9)) * sp, q = at >= 0 && at <= 1 ? S(at * 9.42) * (1 - at) * .28 + at * .12 : 0, k = 1 + S(t * 2.6) * .035 - h * .1 + q; B.hip.position.y = B.hip.userData.y * (1 + h * .45); B.body.scale.set(k, 1 / k, k); rx('body', sp * .12 + (at >= 0 ? at * .2 : 0), 0, S(w * .9) * .12 * sp); rx('head', S(t * 1.7) * .05, S(t * .9) * .12); rx('armL', 0, 0, S(t * 9) * .4); rx('armR', 0, 0, -S(t * 9) * .4); rx('tail', 0, S(t * 5) * .4);
+  } else if (m.kind === 'float') { // Schwebende mit Fangarmen
+    B.hip.position.y = B.hip.userData.y * (1 + S(t * 1.9) * .07); rx('hip', sp * .22, 0, S(t * 1.3) * .06); const q = at >= 0 && at <= 1 ? S(at * 3.14) : 0; for (let i = 0; B['t' + i]; i++) { const a = t * 2.3 + i * 1.3, b = B['t' + i].position, l = Math.hypot(b.x, b.z) || 1, out = q * .9 + sp * .1, dx = b.z / l, dz = -b.x / l; for (const [k, j] of [['', 0], ['b', 1], ['c', 2]]) rx('t' + i + k, -out * dx * (j ? .8 : 1) + S(a - j * .9) * .16 + sp * .25, 0, -out * dz * (j ? .8 : 1) + C(a * .8 - j * .9) * .16) }
+    const z = 1 + S(t * 3.4) * .04 + q * .1; B.body.scale.set(z, 2 - z, z); if (B.ring) B.ring.rotation.y += dt * (1.2 + q * 6) * (B.t2 && !B.core ? 12 : 1); if (B.core) { const u = 1 + Math.max(0, S(t * 5)) ** 6 * .14 + q * .1; B.core.scale.set(u, u, u) } rx('armL', -q * 2 - .2 + S(t * 2) * .1, 0, .2); rx('armR', -q * 2 - .2 - S(t * 2) * .1, 0, -.2);
+  } else if (m.kind === 'snake') {
+    const q = at >= 0 && at <= 1 ? (at < .55 ? -ease(at / .55) * .5 : lerp(-.5, 1, Math.min(1, (at - .55) / .12)) * (at > .75 ? 1 - (at - .75) / .25 : 1)) : 0; for (let i = 0; B['b' + i]; i++) rx('b' + i, 0, S(w * .9 - i * .75 + t * .8) * (.16 + sp * .26) + (i ? 0 : S(t) * .1)); rx('n1', .12 + q * .5 + S(t * 1.7) * .05, S(t * 1.1) * .14); rx('n2', -.18 + q * .55 + S(t * 1.7 - .7) * .06, S(t * 1.1 - .6) * .16); rx('head', .1 - q * .9, S(t * 1.1 - 1.2) * .15); rx('jaw', .08 + Math.abs(q) * .6);
   } else if (m.kind === 'golem') {
     B.hip.position.y = B.hip.userData.y + S(t * 1.7) * .1; B.ring.rotation.y += dt * (at >= 0 ? 4 : .8); B.ring.position.y = .5 + S(t * 1.2) * .12; B.core.rotation.set(t * .7, t, 0); const z = 1 + S(t * 4) * .08 + (at > 0 ? .25 : 0); B.core.scale.set(z, z, z); const up = at >= 0 && at <= 1 ? (at < .65 ? ease(at / .65) : 1 - ease((at - .65) / .35)) : 0; rx('armL', -up * 2.3, 0, .1 + S(t * 1.7) * .06 + up * .3); rx('armR', -up * 2.3, 0, -.1 - S(t * 1.7) * .06 - up * .3); rx('foreL', -.15 - up * .3); rx('foreR', -.15 - up * .3); rx('body', at > .65 ? .3 * up : -up * .15, S(t * .7) * .06); rx('head', 0, S(t * .6) * .2);
   } else if (m.kind === 'turret') B.head.rotation.y = a.aim || 0;

@@ -4,8 +4,8 @@ const {chromium}=require('playwright'),{PeerServer}=require('peer'),assert=requi
 const open=async()=>{const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
  await p.addInitScript(()=>{localStorage.getItem('runenturm')||localStorage.setItem('runenturm',JSON.stringify({ts:1,tc:1}))});await p.addInitScript(()=>window.PEER_OPTS={host:'127.0.0.1',port:9123,path:'/',secure:false,config:{iceServers:[]}});await p.goto('file://'+__dirname+'/web/index.html');await p.waitForTimeout(1500);return p};
 const A=await open(),B=await open(),wait=ms=>A.waitForTimeout(ms);
-await A.tap('[data-a=coop]');await A.fill('#nm','Anna');await A.tap('[data-a=host]');await wait(3000);const code=await A.textContent('#lcode');assert(/^\d{4}$/.test(code),'kein Code: '+await A.textContent('#cerr'));
-await B.tap('[data-a=coop]');await B.fill('#nm','Ben');await B.fill('#code',code);await B.tap('[data-a=join]');await wait(8000);
+await A.tap('[data-a=coop]');await A.fill('#nm','Anna');await A.tap('[data-a=host]');await A.waitForFunction(()=>/^\d{4}$/.test(document.getElementById('lcode').textContent),null,{timeout:20000}).catch(()=>{});const code=await A.textContent('#lcode');assert(/^\d{4}$/.test(code),'kein Code: '+await A.textContent('#cerr'));
+await B.tap('[data-a=coop]');await B.fill('#nm','Ben');await B.fill('#code',code);await B.tap('[data-a=join]');await B.waitForFunction(()=>document.querySelectorAll('.sl b').length===2,null,{timeout:30000}).catch(async()=>console.log('Gast:',await B.textContent('#cerr')));await wait(1000);
 assert.equal(await A.locator('.sl b').count(),2);assert.equal(await B.locator('.sl b').count(),2);
 await A.evaluate(()=>{});await A.tap('#ltw');await A.locator('.tw').nth(1).tap();await A.tap('#tgo');await wait(1500);assert((await B.textContent('#ltw')).includes('Frostspitze'),'Gast sieht Turm nicht');
 await A.tap('[data-a=lgo]');await wait(9000);

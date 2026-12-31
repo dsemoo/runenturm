@@ -1,5 +1,22 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.0', t: '15 Türme, neue Welten', l: [
+    ['Türme', 'Zehn neue Türme: Korallentiefe, Zuckerschloss, Wolkenhort, Uhrwerk-Zitadelle, Holzfällerhort, Kissenburg, Bestiengehege, Giebelstadt, Sonnenpyramide und Runenherz'],
+    ['Karten', 'Alle Karten neu gebaut, keine ist nur gedreht oder gespiegelt: Rundwege mit Loch, Gassen mit Häusern, Inseln, Schnecke, Zahnrad, Herz, Pfote und viele mehr'],
+    ['Karten', 'Bogenbrücken, über die du wirklich hinübergehst'],
+    ['Karten', 'Der Rand sieht auf jeder Ebene anders aus. Unten im Turm ist es hell, nach oben wird es dunkler'],
+    ['Karten', 'Sprungfelder in vielen Formen und Farben, die unterschiedlich weit werfen'],
+    ['Karten', 'Neue Fallen und Helfer: Zahnräder, Stampfer, Laser, Wind, Geysire, Treibsand, Portale und mehr'],
+    ['Überraschung', 'Auf jeder Ebene ohne Boss wartet etwas anderes, zum Beispiel Schrein, Heilquelle, Riesen, Dunkelheit, Sternenregen, Schatzkobold oder eine Truhe, die zubeißt'],
+    ['Gegner', 'Rund 40 neue Gegner mit eigenem Aussehen. Manche teilen sich, blocken, heilen andere oder springen weg'],
+    ['Bosse', 'Jeder neue Turm hat eigene Bosse, vom Kraken bis zur Zuckerkönigin, jeder mit eigenen Angriffen'],
+    ['Bosse', 'Neue Warnzeichen am Boden: Bei Ringen mit Loch bist du innen sicher'],
+    ['Bosse', 'Bosse laufen um Hindernisse herum, statt hängen zu bleiben, und rufen weniger Helfer auf einmal'],
+    ['Balance', 'Jeder Boss wurde mehrfach in Probekämpfen vermessen und angepasst'],
+    ['Musik', '17 neue Stücke, passend zu jedem Turm und seinen Bossen'],
+    ['Grafik', 'Der Shader überstrahlt helle Türme nicht mehr'],
+    ['Koop', 'Beide müssen die Seite neu laden, damit ihr dieselbe Version habt'],
+  ]},
   {v: '1.9', t: 'Shop, Aufgaben, Truhen, Ruhm', l: [
     ['Shop', 'Alle 20 Minuten vier neue Angebote: Helden freischalten oder gleich um bis zu drei Stufen verbessern'],
     ['Shop', 'Jeden Tag ein Gratis-Geschenk, ein Tagesheld und zwei verbilligte Runen'],

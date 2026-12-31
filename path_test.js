@@ -14,7 +14,7 @@ for(const [i,sk] of [[2,2],[0,1]]){await p.evaluate(([i,sk])=>{RT.act('sel',i);R
 // jede Stufe-30-Attacke macht Schaden
 await p.evaluate(ids=>{for(const id of ids)RT.S.xp[id]=90000},IDS);
 for(let i=0;i<15;i++){await p.evaluate(i=>{RT.S.sel=i;RT.act('tplay',0)},i);await p.waitForTimeout(400);
- const r=await p.evaluate(()=>{RT.manual=1;const g=RT.g;const run=n=>{for(let k=0;k<n;k++){g.h.inv=9;RT.step(1/30)}};run(120);
+ const r=await p.evaluate(()=>{RT.manual=1;const g=RT.g;const run=n=>{for(let k=0;k<n;k++){g.h.inv=9;RT.step(1/30)}};run(120);for(let k=0;k<300&&!g.foes.length;k++)run(1);
   const set=()=>g.foes.forEach((e,j)=>{const a=g.h.rot+(j%3-1)*.15;const d=1.6+j%4;e.x=g.h.x+Math.sin(a)*d;e.z=g.h.z+Math.cos(a)*d;e.hp=e.max=1e7;e.dmg=0;e.born=1});
   set();run(2);g.h.xt=0;const n=g.h.xc;for(let k=0;k<60;k++){set();run(1)}RT.manual=0;return{id:g.h.def.id,lvl:g.h.lvl,casts:g.h.xc-n}});
  console.log(JSON.stringify(r),errs.join('|'));assert(r.lvl===50&&r.casts>=1,r.id);await p.evaluate(()=>RT.act('quit'))}

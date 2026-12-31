@@ -1,4 +1,5 @@
-// 20 Musikstücke als Noten-Rezepte. sc: Tonleiter, ch: Akkordfolge (Stufen), drum: k=Bassdrum s=Snare h=Hi-Hat (16 Schritte),
+import {BIOMES} from './themes.js';
+// 37 Musikstücke als Noten-Rezepte. sc: Tonleiter, ch: Akkordfolge (Stufen), drum: k=Bassdrum s=Snare h=Hi-Hat (16 Schritte),
 // bass/mel: Tonstufen je Sechzehntel ('.' = Pause, 0-9 = Stufe im Akkord), pad/lead/low: Klangfarbe
 const dur = [0, 2, 4, 5, 7, 9, 11], moll = [0, 2, 3, 5, 7, 8, 10], dor = [0, 2, 3, 5, 7, 9, 10], phry = [0, 1, 3, 5, 7, 8, 10], lyd = [0, 2, 4, 6, 7, 9, 11], harm = [0, 2, 3, 5, 7, 8, 11], mix = [0, 2, 4, 5, 7, 9, 10], penta = [0, 2, 4, 7, 9], blues = [0, 3, 5, 6, 7, 10];
 const T = (n, bpm, root, sc, ch, k, s, h, bass, mel, o = {}) => ({n, bpm, root, sc, ch, k, s, h, bass, mel, pad: 'sawtooth', low: 'sawtooth', lead: 'triangle', swing: 0, sev: 0, pv: .04, mv: .085, ...o});
@@ -30,12 +31,29 @@ export const TRACKS = {
   storm: T('Sturmherz', 156, 146.8, harm, [0, 0, 5, 6], 'x.x.x.x.x.x.x.x.', '....x.......x...', 'xxxxxxxxxxxxxxxx', '0000000000000046', '0247024770427420', {lead: 'square', pv: .04, mv: .055}),
   dread: T('Frostfürst', 128, 116.5, phry, [0, 1, 0, 1], 'x.....x.x.....x.', '....x.......x.x.', '..x...x...x...x.', '0.0...0.0.0...1.', '4.......5.......4...2...1.......', {lead: 'square', pv: .06, mv: .09}),
   finale: T('Herz des Turms', 148, 123.5, moll, [0, 5, 2, 6], 'x...x.x.x...x.x.', '....x.......x.xx', 'x.xxx.xxx.xxx.xx', '0.7.0.7.0.7.0.4.', '4...7...9.7.4...5...9...11..9...', {lead: 'sawtooth', sev: 1, pv: .05, mv: .1}),
+  // Türme ab der Korallentiefe
+  sea: T('Korallentanz', 100, 174.6, lyd, [0, 4, 1, 5], 'x.....x...x.....', '....x.......x...', '..x...x...x...x.', '0...4...2...4...', '4..5..7...4.2...4..5..9...7.....', {pad: 'sine', low: 'sine', lead: 'triangle', pv: .07, mv: .1}),
+  tide: T('Acht Arme', 138, 110, phry, [0, 1, 5, 4], 'x..x..x.x..x..x.', '....x.......x...', 'x.x.x.x.x.x.x.x.', '0..0..1.0..0..4.', '0...1.0...4.5.4.1...0.....7.8.7.', {lead: 'sawtooth', pv: .055, mv: .075}),
+  candy: T('Zuckerrausch', 132, 261.6, dur, [0, 3, 1, 4], 'x...x...x...x...', '..x...x...x...x.', 'x.x.x.x.x.x.x.x.', '0...7...4...7...', '4.4.5.4.2...0.2.4.4.5.7.9...7...', {pad: 'triangle', low: 'triangle', lead: 'square', pv: .03, mv: .055}),
+  waltz: T('Tanz der Königin', 146, 196, harm, [0, 3, 4, 0], 'x.....x.....x...', '..x.x...x.x...x.', 'x.x.x.x.x.x.x.x.', '0.....4.....7...', '7.....6.7.9.....8.7.....4.2.....', {pad: 'triangle', low: 'square', lead: 'triangle', pv: .05, mv: .11}),
+  heaven: T('Über den Wolken', 104, 220, lyd, [0, 1, 4, 0], 'x.......x.......', '............x...', '..x...x...x...x.', '0.......4.......', '4...7.9.11..9.7.6...4...2...4...', {pad: 'sine', low: 'sine', lead: 'sine', pv: .08, mv: .11, sev: 1}),
+  heavenly: T('Sturmkralle', 144, 174.6, dor, [0, 6, 3, 4], 'x...x.x.x...x.x.', '....x.......x.x.', 'x.x.x.x.x.x.x.x.', '0.0.4.0.0.0.7.4.', '4..7..9.11..9...7..4..2.4...7...', {lead: 'sawtooth', pv: .055, mv: .07}),
+  clockwork: T('Tick und Tack', 120, 196, dor, [0, 3, 0, 4], 'x.......x.......', '....x.......x...', 'x.xxx.x.x.xxx.x.', '0...4...0...4...', '0.4.2.4.0.4.2.4.1.5.3.5.4.2.1...', {pad: 'triangle', low: 'square', lead: 'square', pv: .025, mv: .045}),
+  machine: T('Zwölfschlag', 150, 123.5, moll, [0, 0, 5, 6], 'x.x.x.x.x.x.x.x.', '....x..x....x..x', 'xxxxxxxxxxxxxxxx', '0.0.0.7.0.0.0.4.', '7...4...7...4...9.7.6.4.2...0...', {lead: 'square', pv: .04, mv: .055}),
+  timber: T('Harz und Späne', 118, 164.8, mix, [0, 3, 0, 4], 'x.......x...x...', '....x.......x...', 'x..xx..xx..xx..x', '0...4...0...5...', '4.2.0.2.4.4.4...5.4.2.0.2.......', {swing: .22, pad: 'triangle', low: 'triangle', lead: 'sawtooth', mv: .055}),
+  lullaby: T('Unterm Sofa', 84, 261.6, dur, [0, 5, 3, 4], 'x...............', '........x.......', '....x.......x...', '0.......4.......', '4...2...4...7...5...4...2.......', {pad: 'sine', low: 'sine', lead: 'triangle', pv: .06, mv: .1, sev: 1}),
+  safari: T('Staub und Fell', 116, 146.8, penta, [0, 0, 3, 2], 'x..x..x...x.x...', '....x..x....x...', 'x.xxx.xxx.xxx.xx', '0..0..4.0..0..2.', '0...2.4.2.0.....4...5.7.5.4.....', {pad: 'triangle', low: 'triangle', lead: 'square', mv: .055}),
+  hunt: T('Drei Köpfe', 148, 116.5, harm, [0, 0, 3, 4], 'x..x..x...x.x...', '....x..x....x..x', 'x.xxx.xxx.xxx.xx', '0..0..7.0..0..6.', '7.6.7...0...7.8.7.6.4...2...0...', {lead: 'sawtooth', pv: .045, mv: .075}),
+  town: T('Laternengasse', 108, 174.6, dor, [0, 3, 6, 4], 'x.......x.......', '....x.......x...', 'x..xx..xx..xx..x', '0...4...2...5...', '4..5..4.2.0.....2..4..5.7...4...', {swing: .26, pad: 'triangle', low: 'triangle', lead: 'square', mv: .05}),
+  oasis: T('Oase der Schatten', 102, 146.8, [0, 1, 4, 5, 7, 8, 10], [0, 1, 0, 6], 'x.....x...x.....', '....x.......x.x.', 'x..xx.x.x..xx.x.', '0.....0...4.....', '0.1.2.1.0...4...5.4.2.1.0.......', {pad: 'triangle', low: 'sine', lead: 'sawtooth', pv: .05, mv: .055}),
+  pharaoh: T('Goldmaske', 140, 130.8, [0, 1, 4, 5, 7, 8, 11], [0, 1, 0, 5], 'x..xx...x..xx.x.', '....x.......x.xx', 'x.xxx.xxx.xxx.xx', '0..00..00..00.1.', '4.5.7...8.7.5.4.2.1.2...0...1...', {lead: 'sawtooth', pv: .05, mv: .075}),
+  rift: T('Zwischen den Runen', 96, 116.5, phry, [0, 5, 1, 0], 'x.........x.....', '........x.......', 'x.x...x.x.x...x.', '0.....0.....1...', '7.....8.4.....5.1.......0.......', {pad: 'sawtooth', low: 'sine', lead: 'sine', pv: .06, mv: .1, sev: 1}),
+  heartbeat: T('Herzschlag', 152, 110, harm, [0, 5, 3, 6], 'x.x.....x.x.....', '....x.......x.xx', 'x.xxx.xxx.xxx.xx', '0.0.7.0.0.0.6.4.', '4.7.9...11..9.7.8.7.4...6.7.....', {lead: 'sawtooth', pv: .055, mv: .085, sev: 1}),
 };
 // je Turm passende Stücke; Wetter 'fog'/'rain' wählt das düstere
-const TOWER = {crypt: ['arcade', 'house', 'jazz', 'pixel'], frost: ['frost', 'deep', 'lofi', 'retro'], wood: ['bloom', 'meadow', 'swing', 'funk'], forge: ['lava', 'techno', 'funk', 'retro'], star: ['techno', 'deep', 'arcade', 'house']};
-const BOSS = {crypt: 'boss', frost: 'dread', wood: 'boss', forge: 'storm', star: 'storm'};
+const NEW = new Set(['tide', 'waltz', 'heavenly', 'machine', 'hunt', 'pharaoh', 'heartbeat']);
 export function pick(th, wx, boss, floor = 1) {
-  if (boss) return floor >= 15 ? 'finale' : BOSS[th] || 'boss';
-  if (th !== 'wood' && (wx === 'fog' || wx === 'rain' || wx === 'storm')) return ['gloom', 'abyss'][floor % 2];
-  const l = TOWER[th] || TOWER.crypt; return l[(floor - 1 >> 1) % l.length]; // alle zwei Ebenen ein anderes
+  const b = BIOMES.find(t => t.id === th) || BIOMES[0]; if (boss) return floor >= 15 && !NEW.has(b.bm) ? 'finale' : b.bm;
+  if (['crypt', 'frost', 'forge', 'star', 'city'].includes(th) && (wx === 'fog' || wx === 'rain' || wx === 'storm')) return ['gloom', 'abyss'][floor % 2];
+  const l = b.tr; return l[(floor - 1 >> 1) % l.length]; // alle zwei Ebenen ein anderes
 }

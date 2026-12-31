@@ -35,9 +35,9 @@ export const MAPS = {
 };
 export const BOSSMAPS = ['arena', 'okt', 'kelch', 'krone', 'platz', 'dreieck'];
 
+const area = r => r.reduce((s, p, i) => { const w = r[(i + 1) % r.length]; return s + p[0] * w[1] - w[0] * p[1] }, 0) / 2;
 const G = .5, W = 21, N = W * 2 / G + 1; // Raster für den Abstand
-export function buildMap(id) {
-  const m = MAPS[id], A = m.add.map(one), K = (m.cut || []).map(one), f = (x, z) => { let d = 99; for (const a of A) d = Math.min(d, a(x, z)); for (const k of K) d = Math.max(d, -k(x, z)); return d };
+function contour(f) {
   // Randlinie: Marching Squares mit Feinschliff
   const q = .4, n = Math.round(W * 2 / q), v = new Float32Array((n + 1) * (n + 1)); for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) v[j * (n + 1) + i] = f(i * q - W, j * q - W);
   const pts = new Map(), seg = new Map(), P = (i, j, h) => { const k = `${i},${j},${h}`; if (!pts.has(k)) { const a = v[j * (n + 1) + i], b = h ? v[j * (n + 1) + i + 1] : v[(j + 1) * (n + 1) + i], t = a / (a - b); pts.set(k, h ? [(i + t) * q - W, j * q - W] : [i * q - W, (j + t) * q - W]) } return k };
@@ -46,8 +46,12 @@ export function buildMap(id) {
     ({1: () => ln(B(), L()), 2: () => ln(R(), B()), 3: () => ln(R(), L()), 4: () => ln(T(), R()), 5: () => { ln(T(), L()); ln(B(), R()) }, 6: () => ln(T(), B()), 7: () => ln(T(), L()), 8: () => ln(L(), T()), 9: () => ln(B(), T()), 10: () => { ln(L(), B()); ln(R(), T()) }, 11: () => ln(R(), T()), 12: () => ln(L(), R()), 13: () => ln(B(), R()), 14: () => ln(L(), B())})[s]() }
   const loops = []; while (seg.size) { const s = seg.keys().next().value, l = []; let k = s; while (seg.has(k)) { l.push(pts.get(k)); const x = seg.get(k); seg.delete(k); k = x } if (l.length > 6) loops.push(l) }
   // gleichmäßig neu abtasten (alle rund .75 m)
-  const rings = loops.map(l => { const L = [0]; for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length]; L.push(L[i] + hyp(b[0] - a[0], b[1] - a[1])) } const tot = L[l.length], c = Math.max(8, Math.round(tot / .75)), o = []; let i = 0; for (let k = 0; k < c; k++) { const u = k / c * tot; while (L[i + 1] < u) i++; const a = l[i], b = l[(i + 1) % l.length], t = (u - L[i]) / (L[i + 1] - L[i] || 1); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) } return o });
-  const area = r => r.reduce((s, p, i) => { const w = r[(i + 1) % r.length]; return s + p[0] * w[1] - w[0] * p[1] }, 0) / 2;
+  return loops.map(l => { const L = [0]; for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length]; L.push(L[i] + hyp(b[0] - a[0], b[1] - a[1])) } const tot = L[l.length], c = Math.max(8, Math.round(tot / .75)), o = []; let i = 0; for (let k = 0; k < c; k++) { const u = k / c * tot; while (L[i + 1] < u) i++; const a = l[i], b = l[(i + 1) % l.length], t = (u - L[i]) / (L[i + 1] - L[i] || 1); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) } return o });
+}
+export function buildMap(id) {
+  const m = MAPS[id], A = m.add.map(one), K = (m.cut || []).map(one), f = (x, z) => { let d = 99; for (const a of A) d = Math.min(d, a(x, z)); for (const k of K) d = Math.max(d, -k(x, z)); return d };
+  const f0 = (x, z) => { let d = 99; A.forEach((a, i) => { if (m.add[i][0] !== 'g') d = Math.min(d, a(x, z)) }); for (const k of K) d = Math.max(d, -k(x, z)); return d };
+  const rings = contour(f), base = m.add.some(a => a[0] === 'g') ? contour(f0) : rings; // base: ohne Brücken, dort ist Luft unter dem Bogen
   const E = []; rings.forEach((r, ri) => r.forEach((p, i) => { const b = r[(i + 1) % r.length], dx = b[0] - p[0], dz = b[1] - p[1], L = hyp(dx, dz); let nx = dz / L, nz = -dx / L; const mx = (p[0] + b[0]) / 2, mz = (p[1] + b[1]) / 2; if (f(mx + nx * .2, mz + nz * .2) < f(mx - nx * .2, mz - nz * .2)) { nx = -nx; nz = -nz } E.push({p, q: b, L, nx, nz, mx, mz, ri, i, n: r.length}) }));
   // Abstandsfeld
   const D = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i * G - W, z = j * G - W; let d = 1e9; for (const e of E) { const u = cl(((x - e.p[0]) * (e.q[0] - e.p[0]) + (z - e.p[1]) * (e.q[1] - e.p[1])) / (e.L * e.L), 0, 1), w = (x - e.p[0] - (e.q[0] - e.p[0]) * u) ** 2 + (z - e.p[1] - (e.q[1] - e.p[1]) * u) ** 2; if (w < d) d = w } D[j * N + i] = Math.sqrt(d) * (f(x, z) < 0 ? -1 : 1) }
@@ -60,7 +64,7 @@ export function buildMap(id) {
   const field = t => { let F = flow.get(t); if (F) return F; if (flow.size > 40) flow.clear(); F = new Float32Array(Q * Q).fill(1e9); F[t] = 0; let cur = [t]; while (cur.length) { const nx = []; for (const k of cur) for (const [a, b, c] of NB) { const o = k + a + b * Q; if (ok[o] && (c === 1 || (ok[k + a] && ok[k + b * Q])) && F[o] > F[k] + c + .01) { F[o] = F[k] + c; nx.push(o) } } cur = nx } flow.set(t, F); return F };
   const clear = (a, b) => { const d = hyp(b.x - a.x, b.z - a.z), n = Math.ceil(d / .6); for (let i = 1; i < n; i++) if (dist(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n) > -.4) return false; return true };
   const rx = Math.max(...E.map(e => Math.abs(e.mx))), rz = Math.max(...E.map(e => Math.abs(e.mz)));
-  const M = {id, m, rings, holes: rings.map(r => area(r)), E, dist, height, br, rx, rz, inside: (x, z, q = 0) => dist(x, z) < -q, ok, cell, field,
+  const M = {id, m, rings, base, areas: base.map(area), E, dist, height, br, rx, rz, inside: (x, z, q = 0) => dist(x, z) < -q, ok, cell, field,
     // schiebt o auf den nächsten Punkt mit Abstand q zum Rand
     clamp(o, q) { if (dist(o.x, o.z) <= -q) return; o.x = cl(o.x, -20, 20); o.z = cl(o.z, -20, 20); for (let k = 0; k < 4; k++) { const d = dist(o.x, o.z) + q; if (d <= .001) return; let gx = dist(o.x + .3, o.z) - dist(o.x - .3, o.z), gz = dist(o.x, o.z + .3) - dist(o.x, o.z - .3); const l = hyp(gx, gz); if (l < 1e-4) { gx = o.x; gz = o.z } const s = d / (l < 1e-4 ? hyp(gx, gz) || 1 : l); o.x -= gx * s; o.z -= gz * s } if (dist(o.x, o.z) > -q + .15) { let b = 1e9, bk = 0; for (let k = 0; k < Q * Q; k++) if (ok[k]) { const d = (k % Q - 20 - o.x) ** 2 + ((k / Q | 0) - 20 - o.z) ** 2; if (d < b) { b = d; bk = k } } o.x = bk % Q - 20; o.z = (bk / Q | 0) - 20 } },
     way(a, b) { if (clear(a, b)) return null; const t = cell(b.x, b.z); let k = cell(a.x, a.z); if (t < 0 || k < 0) return null; const F = field(t); if (F[k] > 1e8) return null; for (let s = 0; s < 2; s++) { let b0 = k; for (const [x, z, c] of NB) { const o = k + x + z * Q; if (F[o] < F[b0] && (c === 1 || (ok[k + x] && ok[k + z * Q]))) b0 = o } k = b0 } return [k % Q - 20, (k / Q | 0) - 20] }};
