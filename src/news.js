@@ -1,5 +1,17 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '4.8', t: 'Handschrift', l: [
+    ['Helden', 'Jeder Held hinterlässt jetzt seinen eigenen Treffer: Schnitte bei Klingen, Krallenspuren bei Tieren, wuchtige Sterne bei Hammer und Faust'],
+    ['Helden', 'Auch die Funken passen zum Helden, zum Beispiel Eissplitter, Giftblasen, Flammen, Federn oder Blüten'],
+    ['Grafik', 'Schlagspuren sehen aus wie echte Hiebe mit ausgefransten Rändern statt wie glatte Bögen'],
+    ['Menü', 'Helden im Shop sind größer zu sehen und ihre Waffen nicht mehr am Bildrand abgeschnitten'],
+    ['Besser', 'Bei vielen Treffern auf einmal bleibt das Bild ruhiger und du siehst die Gegner besser'],
+  ]},
+  {v: '4.7', t: 'Klare Sicht', l: [
+    ['Besser', 'Feuer, Eis, Gift und Blitze sind jetzt auch auf hellen Karten wie Sugar Castle gut zu sehen'],
+    ['Besser', 'Der Runenkreis unter deinem Helden hebt sich auf jedem Boden ab'],
+    ['Besser', 'Eingefrorene Gegner sind immer eisblau, egal welche Farbe sie sonst haben'],
+  ]},
   {v: '4.6', t: 'Feuer, Eis und Blitz', l: [
     ['Grafik', 'Jedes Element hat seine eigene Form: Feuer lodert in Flammenzungen, Eis zerspringt in Splitter, Gift steigt in Blasen auf'],
     ['Grafik', 'Blitze sind jetzt echte gezackte Blitze mit Verästelungen, die zucken und Funken schlagen'],

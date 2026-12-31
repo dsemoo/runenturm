@@ -124,7 +124,7 @@ export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, ti
         diffuseColor.rgb*=1.-flo*uWet*(.18+.22*pud);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.89,1.),flo*uSnow*smoothstep(.42,.62,texture2D(uNoise,vWp.xz*.29).r)*.75);
         #endif
-        diffuseColor.rgb=mix(diffuseColor.rgb,uTint,uTintP);diffuseColor.rgb*=1.-min(vFx.x*.6,.85);`)
+        diffuseColor.rgb=mix(diffuseColor.rgb,uTint*(.65+1.3*dot(diffuseColor.rgb,vec3(.3,.55,.15))),uTintP);diffuseColor.rgb*=1.-min(vFx.x*.6,.85);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifndef SCULPT\nroughnessFactor=mix(roughnessFactor,.34,vFx.y);\n#endif\n#ifdef WORLDN\nroughnessFactor=mix(roughnessFactor,.12,uWet*(1.-smoothstep(.12,.3,vWp.y))*smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r));\n#endif')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vFx.y*.8;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
@@ -139,6 +139,6 @@ export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, ti
   };
   return M;
 }
-const LOOK = {norm: {}, flash: {flash: .85}, ice: {rim: 0xbdf3ff, rimP: 1.5, tint: 0x7fd6ff, tintP: .55}, fire: {rim: 0xff7a1c, rimP: 1.7}, elite: {rim: 0xffb02e, rimP: 2.2}, rage: {rim: 0xff2a2a, rimP: 1.9}};
+const LOOK = {norm: {}, flash: {flash: .85}, ice: {rim: 0xbdf3ff, rimP: 1.5, tint: 0x7fd6ff, tintP: .85}, fire: {rim: 0xff7a1c, rimP: 1.7}, elite: {rim: 0xffb02e, rimP: 2.2}, rage: {rim: 0xff2a2a, rimP: 1.9}};
 export const looks = maps => Object.fromEntries(Object.entries(LOOK).map(([k, o]) => [k, mkMat({...o, maps})]));
 export const MAT = {...looks(), world: mkMat({rimP: 0, world: true})};
