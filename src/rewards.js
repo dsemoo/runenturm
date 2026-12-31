@@ -11,10 +11,10 @@ const shuffle = (l, r) => { l = [...l]; for (let i = l.length - 1; i > 0; i--) {
 
 // ---------- Truhen: immer Splitter und Erfahrung, mit Glück mehr. Die Chancen stehen offen im Menü. ----------
 export const CHEST = [
-  {n: 'Holztruhe', c: '#c98a4a', g: [80, 180], x: [60, 120], k: 1, rune: .1, hero: 0},
-  {n: 'Silbertruhe', c: '#b8d0ea', g: [220, 420], x: [150, 300], k: 2, rune: .25, hero: .03},
-  {n: 'Goldtruhe', c: '#ffc23a', g: [600, 1000], x: [400, 700], k: 3, rune: .5, hero: .1},
-  {n: 'Legendentruhe', c: '#c77bff', g: [1600, 2700], x: [1100, 1800], k: 3, rune: 1, hero: .35},
+  {n: 'Wooden Chest', c: '#c98a4a', g: [80, 180], x: [60, 120], k: 1, rune: .1, hero: 0},
+  {n: 'Silver Chest', c: '#b8d0ea', g: [220, 420], x: [150, 300], k: 2, rune: .25, hero: .03},
+  {n: 'Golden Chest', c: '#ffc23a', g: [600, 1000], x: [400, 700], k: 3, rune: .5, hero: .1},
+  {n: 'Legendary Chest', c: '#c77bff', g: [1600, 2700], x: [1100, 1800], k: 3, rune: 1, hero: .35},
 ];
 const give = { // Belohnung anwenden: ['c', Splitter] ['x', Held, XP] ['r', Rune] ['h', Held] ['t', Truhe]
   c: (S, v) => { S.coins += v }, x: (S, h, v) => { S.xp[h] = Math.min(xpAt(50), S.xp[h] + v) }, r: (S, m) => { S.up[m]++ }, h: (S, h) => { if (!S.own.includes(h)) S.own.push(h) }, t: (S, i) => { S.ch[i]++ } };
@@ -61,10 +61,10 @@ export function track(S, d, t) { quests(S, t); for (const k in d) { if (!d[k]) c
 
 // ---------- Erfolge ----------
 export const ACH = [
-  ['kill', 'Schnitter', n => `Besiege ${n} Gegner`, [100, 1000, 5000, 20000]], ['boss', 'Königsmörder', n => `Besiege ${n} Bosse`, [3, 20, 75, 250]], ['floor', 'Treppensteiger', n => `Schaffe ${n} Ebenen`, [15, 100, 400, 1500]],
-  ['win', 'Turmbezwinger', n => `Bezwinge ${n}-mal einen Turm`, [1, 5, 15, 50]], ['perf', 'Unberührbar', n => `Schaffe ${n} Ebenen ohne Treffer`, [3, 25, 100, 400]], ['multi', 'Gewitter', n => `Besiege ${n}-mal vier Gegner auf einmal`, [10, 80, 300, 1000]],
-  ['ult', 'Entfesselt', n => `Zünde ${n} Ultimates`, [20, 150, 600, 2500]], ['skill', 'Zweite Natur', n => `Nutze ${n}-mal eine zweite Attacke`, [50, 500, 2500, 10000]], ['rune', 'Runenleser', n => `Wähle ${n} Runen-Karten`, [25, 200, 800, 3000]],
-  ['coop', 'Seite an Seite', n => `Schaffe ${n} Ebenen im Koop`, [5, 40, 150, 600]], ['own', 'Gefolgschaft', n => `Besitze ${n} Helden`, [4, 8, 12, 15]], ['lvl', 'Meister', n => `Bringe einen Helden auf Stufe ${n}`, [5, 15, 30, 50]],
+  ['kill', 'Reaper', n => `Besiege ${n} Gegner`, [100, 1000, 5000, 20000]], ['boss', 'Kingslayer', n => `Besiege ${n} Bosse`, [3, 20, 75, 250]], ['floor', 'Stair Climber', n => `Schaffe ${n} Ebenen`, [15, 100, 400, 1500]],
+  ['win', 'Tower Conqueror', n => `Bezwinge ${n}-mal einen Turm`, [1, 5, 15, 50]], ['perf', 'Untouchable', n => `Schaffe ${n} Ebenen ohne Treffer`, [3, 25, 100, 400]], ['multi', 'Thunderstorm', n => `Besiege ${n}-mal vier Gegner auf einmal`, [10, 80, 300, 1000]],
+  ['ult', 'Unleashed', n => `Zünde ${n} Ultimates`, [20, 150, 600, 2500]], ['skill', 'Second Nature', n => `Nutze ${n}-mal eine zweite Attacke`, [50, 500, 2500, 10000]], ['rune', 'Rune Reader', n => `Wähle ${n} Runen-Karten`, [25, 200, 800, 3000]],
+  ['coop', 'Side by Side', n => `Schaffe ${n} Ebenen im Koop`, [5, 40, 150, 600]], ['own', 'Followers', n => `Besitze ${n} Helden`, [4, 8, 12, 15]], ['lvl', 'Master', n => `Bringe einen Helden auf Stufe ${n}`, [5, 15, 30, 50]],
 ];
 const APAY = [['c', 300], ['t', 1], ['t', 2], ['t', 3]];
 export const achVal = (S, k) => k === 'own' ? S.own.length : k === 'lvl' ? Math.max(...HEROES.map(h => level(S.xp[h.id]))) : S.st[k] || 0;
@@ -72,7 +72,7 @@ export const achTier = (S, a) => S.ac[a[0]] || 0, achReady = (S, a) => achTier(S
 export function claimAch(S, a) { if (!achReady(S, a)) return null; const i = achTier(S, a); S.ac[a[0]] = i + 1; grant(S, APAY[i]); return APAY[i] }
 
 // ---------- Ruhmesweg ---------- Ruhm: je Ebene 1 + Turm, je Boss 5 dazu. Verfällt nie.
-export const RANKS = [[0, 'Lehrling'], [40, 'Kletterer'], [120, 'Turmläufer'], [300, 'Runenritter'], [650, 'Bezwinger'], [1200, 'Turmherr'], [2200, 'Meister'], [4000, 'Legende']];
+export const RANKS = [[0, 'Apprentice'], [40, 'Climber'], [120, 'Tower Runner'], [300, 'Rune Knight'], [650, 'Conqueror'], [1200, 'Tower Lord'], [2200, 'Master'], [4000, 'Legend']];
 export const rank = f => RANKS.filter(r => f >= r[0]).pop()[1];
 export const ROAD = Array.from({length: 40}, (_, k) => { const i = k + 1; return {at: Math.round(6 * i + 2.1 * i ** 1.75), w: i === 5 ? ['h', 'brokk'] : i === 15 ? ['h', 'kaz'] : i === 30 ? ['h', 'yuki'] : i % 10 === 0 ? ['t', 3] : i % 5 === 0 ? ['t', 2] : i % 3 === 0 ? ['t', 1] : i % 2 ? ['c', 140 + i * 40] : ['t', 0]} });
 export const roadReady = S => S.rw < ROAD.length && (S.st.fame || 0) >= ROAD[S.rw].at;

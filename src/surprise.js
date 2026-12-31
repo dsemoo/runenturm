@@ -2,10 +2,10 @@
 import {Batch, MAT} from './geo.js';
 import {Mesh} from 'three';
 export const SUR = {
-  gems: ['Splitterregen', 'Es regnet Splitter. Sammle, was du kriegen kannst!'], dark: ['Finsternis', 'Die Lichter sind aus. Achte auf die roten Flächen.'], spring: ['Heilquelle', 'Stell dich ins Wasser, um dich zu heilen.'],
-  giant: ['Riesenwuchs', 'Weniger Gegner, dafür doppelt so groß.'], swarm: ['Gewimmel', 'Winzige Gegner in Massen.'], goldi: ['Schatzkobold', 'Fang ihn, bevor er mit der Beute verschwindet!'],
-  mimic: ['Falsche Truhe', 'Eine dieser Truhen hat Zähne.'], shrine: ['Kraftschrein', 'Berühre den Schrein: 25 Sekunden lang 50 % mehr Schaden.'], wind: ['Rückenwind', 'Du läufst auf dieser Ebene ein Viertel schneller.'],
-  stars: ['Sternschnuppen', 'Sterne stürzen herab. Sie treffen Gegner härter als dich.'], elite: ['Duell der Besten', 'Jede Welle beginnt mit einem Elitegegner. Er lässt viel fallen.'], luck: ['Glückskatze', 'Alle Runen dieser Ebene sind mindestens selten.'],
+  gems: ['Shard Rain', 'Es regnet Splitter. Sammle, was du kriegen kannst!'], dark: ['Darkness', 'Die Lichter sind aus. Achte auf die roten Flächen.'], spring: ['Healing Spring', 'Stell dich ins Wasser, um dich zu heilen.'],
+  giant: ['Giant Growth', 'Weniger Gegner, dafür doppelt so groß.'], swarm: ['Swarm', 'Winzige Gegner in Massen.'], goldi: ['Treasure Goblin', 'Fang ihn, bevor er mit der Beute verschwindet!'],
+  mimic: ['False Chest', 'Eine dieser Truhen hat Zähne.'], shrine: ['Power Shrine', 'Berühre den Schrein: 25 Sekunden lang 50 % mehr Schaden.'], wind: ['Tailwind', 'Du läufst auf dieser Ebene ein Viertel schneller.'],
+  stars: ['Shooting Stars', 'Sterne stürzen herab. Sie treffen Gegner härter als dich.'], elite: ['Duel of the Best', 'Jede Welle beginnt mit einem Elitegegner. Er lässt viel fallen.'], luck: ['Lucky Cat', 'Alle Runen dieser Ebene sind mindestens selten.'],
 };
 const K = Object.keys(SUR);
 export function surOf(seed, fl) { if (fl % 5 === 0) return null; let s = seed * 48271 % 2147483647 || 1; const rnd = () => (s = s * 48271 % 2147483647) / 2147483647, l = [...K]; for (let i = l.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [l[i], l[j]] = [l[j], l[i]] }

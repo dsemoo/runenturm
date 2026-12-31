@@ -16,5 +16,5 @@ for(let t=0;t<5;t++){await p.evaluate(t=>{const g=RT.g;g.tw=t;g.fl=14;g.ph='trav
 await p.evaluate(()=>{const g=RT.g;g.tw=1;g.h.inv=999});
 await p.evaluate(()=>{RT.manual=1;const g=RT.g;g.bossLeft=0;g.bud=0;g.pt=2;g.foes.forEach(e=>e.hp=0);for(let i=0;i<200&&g.ph!=='over';i++){g.h.inv=9;g.h.down=false;RT.step(1/30)}});
 await p.waitForTimeout(1800);await p.screenshot({path:'shots/t6.png'});
-await p.waitForSelector('#win:not([hidden])',{timeout:20000});assert.strictEqual(await p.textContent('#wt'),'Frostspitze bezwungen!');assert.strictEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('runenturm')).tc),2);
+await p.waitForSelector('#win:not([hidden])',{timeout:20000});assert.strictEqual(await p.textContent('#wt'),'Frost Spire bezwungen!');assert.strictEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem('runenturm')).tc),2);
 console.log('Fehler:',errs);assert(!errs.length);console.log('TÜRME OK');await b.close()})();

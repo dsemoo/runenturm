@@ -1,5 +1,13 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '3.0', t: 'Rune Tower', l: [
+    ['Neu', 'Das Spiel heißt jetzt Rune Tower, und alle Namen sind englisch: Helden, Bestien, Bosse, Türme, Runen, Truhen, Ränge und Attacken'],
+    ['Neu', 'Menüs, Einstellungen und alle Beschreibungen bleiben deutsch'],
+    ['Fehler', 'Jede Taste im Menü reagiert beim ersten Tippen, auch wenn der Finger dabei etwas wackelt'],
+    ['Besser', 'Belohnungen und Truhen lassen sich schneller weitertippen'],
+    ['Fehler', 'Die Bestien im Menü sind jetzt auch mit Shader und Ultra zu sehen'],
+    ['Grafik', 'Bestiarium und Turmauswahl hatten mit Shader einen grauen Balken im Hintergrund, der ist weg'],
+  ]},
   {v: '2.9', t: 'Splitter mit Wert', l: [
     ['Balance', 'Läufe geben rund 40 % weniger Runensplitter, Truhen, Aufgaben, Geschenke und Ruhmesweg rund 30 % weniger. Ein neuer Held ist jetzt etwas, worauf man hinspielt'],
     ['Balance', 'Alle Preise bleiben gleich, und was du schon gesammelt hast, behältst du'],
