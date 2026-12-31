@@ -1,5 +1,8 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '3.8', t: 'Leichtere Figuren', l: [
+    ['Technik', 'Die neuen Helden brauchen weniger Rechenleistung, damit das Spiel auf dem Handy flüssig bleibt'],
+  ]},
   {v: '3.7', t: 'Fabelhafte Helden', l: [
     ['Helden', 'Alle Helden außer Pim haben einen ganz neuen Körper: Schildkröte, Drache, Knochen-Minotaurus, Rabe, Troll, Spinne, Schmetterling, Eis-Yeti, Roboter, Goblin, Wolf, Kobra, Löwe und Affe'],
     ['Helden', 'Neue, übertrieben große Waffen, zum Beispiel ein Hammer, der größer ist als der Kopf vom Troll'],

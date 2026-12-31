@@ -2,12 +2,14 @@
 import {Quaternion, Vector3} from 'three';
 import {Rig} from './geo.js';
 const M = {m: 1}, H = Math.PI / 2, sin = Math.sin, cos = Math.cos;
+// kleine Kugeln mit weniger Flächen: spart etwa ein Fünftel, zu sehen ist es nicht
+const lite = (g, s) => g === 'S' && Math.max(...[].concat(s ?? 1)) < .17 ? 's' : g;
 const kit = r => ({
-  P: (b, g, c, p, ro, s, o) => r.p(b, g, c, p, ro, s, o),
+  P: (b, g, c, p, ro, s, o) => r.p(b, lite(g, s), c, p, ro, s, o),
   // echtes Spiegelbild auf beide Seiten; b: gemeinsamer Knochen oder Name ohne L/R
-  X: (b, g, c, p, ro = [0, 0, 0], s = 1, o) => { const [l, m] = r.ix[b] === undefined ? [b + 'L', b + 'R'] : [b, b], q = typeof s === 'number' ? [s, s, s] : s; r.p(l, g, c, p, ro, q, o).p(m, g, c, [-p[0], p[1], p[2]], [ro[0], -ro[1], -ro[2]], [-q[0], q[1], q[2]], o) },
+  X: (b, g, c, p, ro = [0, 0, 0], s = 1, o) => { const [l, m] = r.ix[b] === undefined ? [b + 'L', b + 'R'] : [b, b], q = typeof s === 'number' ? [s, s, s] : s; g = lite(g, s); r.p(l, g, c, p, ro, q, o).p(m, g, c, [-p[0], p[1], p[2]], [ro[0], -ro[1], -ro[2]], [-q[0], q[1], q[2]], o) },
   // Kranz aus Strähnen, Federn oder Schuppen; tilt > 0 stellt die Spitzen nach außen
-  ring: (b, cols, n, y, rx, rz, w, l, t, tilt = .3, o = {}) => { const {from = 0, to = 6.2832, z = 0, g = 'lock', ...m} = o; for (let i = 0; i < n; i++) { const a = from + (to - from) * i / (to - from > 6.2 ? n : n - 1), c = [].concat(cols); r.p(b, g, c[i % c.length], [sin(a) * rx, y, z + cos(a) * rz], [0, a - H, tilt], [t, l, w], m) } },
+  ring: (b, cols, n, y, rx, rz, w, l, t, tilt = .3, o = {}) => { const {from = 0, to = 6.2832, z = 0, g = 'lock', ...m} = o; for (let i = 0; i < n; i++) { const a = from + (to - from) * i / (to - from > 6.2 ? n : n - 1), c = [].concat(cols); r.p(b, lite(g, [t, l, w]), c[i % c.length], [sin(a) * rx, y, z + cos(a) * rz], [0, a - H, tilt], [t, l, w], m) } },
 });
 // Körper: L Bein, T Rumpf, W Schulter, A/F Ober-/Unterarm, a/f/l Dicke von Arm, Unterarm, Bein, hs Hand, fs Fuß
 function body(o) {
@@ -186,7 +188,7 @@ export const heroes = {
   grimm() {
     const c = 0x3c3a6a, d = 0x2a2648, b = 0xb8e68a, gr = 0x8aff4a, go = 0xd9b04a, bo = 0xefe6cc, h = .29, r = body({L: .5, T: .56, W: .24, A: .27, F: .27, c, d: c, a: .15, f: .15, hs: .17, hc: c, claw: gr, noLegs: 1, hz: .08, hy: .1}), {P, X, ring} = kit(r);
     // Leib: Rolle am Boden, daraus wächst der Hals
-    r.bone('coil', null, [0, 0, 0]); for (const [R, y, w, z] of [[.86, .16, .32, -.12], [.6, .37, .28, -.08]]) for (let i = 0; i < 18; i++) { const a = i * .349; P('coil', 'S', i % 3 ? c : d, [sin(a) * R / 2, y, z + cos(a) * R / 2], [0, a, 0], [.34, w * .94, w], {gr: .3}); P('coil', 's', b, [sin(a) * (R / 2 + w * .2), y - w * .22, z + cos(a) * (R / 2 + w * .2)], [0, a, 0], [.27, w * .5, w * .66], {gr: .2}); if (i % 3 === 0) P('coil', 'd', gr, [sin(a) * (R / 2 + w * .3), y + w * .3, z + cos(a) * (R / 2 + w * .3)], [0, a, 0], [.1, .09, .1], {g: .8}) }
+    r.bone('coil', null, [0, 0, 0]); for (const [R, y, w, z] of [[.86, .16, .32, -.12], [.6, .37, .28, -.08]]) for (let i = 0; i < 18; i++) { const a = i * .349; P('coil', 's', i % 3 ? c : d, [sin(a) * R / 2, y, z + cos(a) * R / 2], [0, a, 0], [.34, w * .94, w], {gr: .3}); P('coil', 's', b, [sin(a) * (R / 2 + w * .2), y - w * .22, z + cos(a) * (R / 2 + w * .2)], [0, a, 0], [.27, w * .5, w * .66], {gr: .2}); if (i % 3 === 0) P('coil', 'd', gr, [sin(a) * (R / 2 + w * .3), y + w * .3, z + cos(a) * (R / 2 + w * .3)], [0, a, 0], [.1, .09, .1], {g: .8}) }
     r.bone('tl', 'coil', [.42, .14, -.2]).bone('tl2', 'tl', [.15, .02, -.13]); P('tl', 'S', c, [.08, 0, -.08], [0, 2.3, 0], [.22, .22, .42]); P('tl2', 'S', c, [0, .02, 0], undefined, .2); P('tl2', 'k', c, [.09, .2, -.02], [0, 0, -.42], [.19, .44, .19]); P('tl2', 'd', gr, [.18, .39, -.02], undefined, [.1, .2, .1], {g: 1.4});
     P('hip', 'S', c, [0, -.02, -.03], undefined, [.42, .5, .4]); P('body', 'limb', c, [0, .26, -.01], undefined, [.46, .74, .4]); for (let i = 0; i < 6; i++) P(i > 3 ? 'hip' : 'body', 'S', i % 2 ? 0x94c86a : b, [0, i > 3 ? .02 - (i - 4) * .12 : .5 - i * .125, .11], undefined, [.31 - Math.abs(i - 2) * .012, .16, .24], {gr: .2});
     // Haube
