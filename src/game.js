@@ -38,6 +38,7 @@ export function end() { if (!g.on && !g.h) return; g.on = false; for (const l of
 const dropMate = m => { giveModel(m.m); FX.drop(m.ring) };
 export function recalc() { const h = g.h, old = g.S?.hp || 0; g.S = calcStats(h.i, g.up, h.lvl, h.perks); h.m.g.scale.setScalar(g.S.size); if (h.hp > g.S.hp) h.hp = g.S.hp; return g.S.hp - old }
 
+g.kl = {}; // Siege je Gegnerart fürs Bestiarium
 const count = (k, n = 1) => { g.st[k] = (g.st[k] || 0) + n }; // für Aufgaben und Erfolge
 // ---------- Buffs ----------
 export function offer(n = 3, minR = 0) { const pk = g.h.perks, luck = 1 + .12 * (g.up.luck || 0) + g.fl * .015, W = [100, 46 * luck, 17 * luck, 5.5 * luck], out = [];
@@ -277,7 +278,7 @@ function hzTick(dt) { const h = g.h; for (const z of g.arena.hz) { z.near = hyp(
 
 // ---------- Gegner ----------
 function kill(e, i) { // bei allen: Wirkung, Beute, Buffs
-  g.foes.splice(i, 1); e.gone = 1; const q = g.dmgOut.get(e.id), mine = q && g.T - q.t < 1.2, h = g.h, S = g.S, pk = h.perks; g.dmgOut.delete(e.id); g.kills++; count('kill'); g.mkN = g.T - g.mkT < .8 ? g.mkN + 1 : 1; g.mkT = g.T; if (g.mkN === 4) count('multi'); if (g.mkN > 3 && g.mkN % 4 === 0 && g.ph === 'fight') g.ui?.multi(g.mkN); g.combo++; g.comboT = 3.5; if (g.combo % 10 === 0) g.ui?.combo(g.combo);
+  g.foes.splice(i, 1); e.gone = 1; const q = g.dmgOut.get(e.id), mine = q && g.T - q.t < 1.2, h = g.h, S = g.S, pk = h.perks; g.dmgOut.delete(e.id); g.kills++; count('kill'); if (!(e.esc > 15)) g.kl[e.d.id] = (g.kl[e.d.id] || 0) + 1; g.mkN = g.T - g.mkT < .8 ? g.mkN + 1 : 1; g.mkT = g.T; if (g.mkN === 4) count('multi'); if (g.mkN > 3 && g.mkN % 4 === 0 && g.ph === 'fight') g.ui?.multi(g.mkN); g.combo++; g.comboT = 3.5; if (g.combo % 10 === 0) g.ui?.combo(g.combo);
   FX.debris(e.x, .8, e.z, e.d.c, e.d.boss ? 40 : e.elite ? 16 : 8, e.d.boss ? 9 : 5); FX.burst(e.x, .9, e.z, e.d.boss ? e.d.c : 0xffd0a0, e.d.boss ? 60 : 10, e.d.boss ? 11 : 5, .6, .5); FX.puff(e.x, .4, e.z, 0x3a3444, 5, 2, 1); FX.decal({m: 3, x: e.x, z: e.z, r: 1.4 * e.sc, c: 0xffe0b0, life: .25, add: 1}); sfx('die'); if (g.host && e.d.split && !e.small && g.ph === 'fight') for (const s of [-1, 1]) { const o = {x: e.x + s * .7, z: e.z}; g.arena.clamp(o, .4); addFoe(e.type, o.x, o.z, {small: 1}) } e.dt = e.d.boss ? 1.6 : .4; g.dying.push(e);
   const n = e.d.boss ? 18 : e.d.id === 'goldi' ? (e.esc > 15 ? 0 : 22) : e.d.id === 'mimic' ? 16 : e.elite ? (g.sur === 'elite' ? 11 : 7) : e.small ? 0 : R() < .55 ? 1 + (e.d.val > 2 ? 1 : 0) : 0; for (let k = 0; k < n; k++) loot(e.x, e.z, 'gem', Math.ceil(1 + (g.fl + g.tw * 5) * .1), e.d.boss ? 7 : 3.5); if (R() < (e.elite ? .6 : .045)) loot(e.x, e.z, 'heart', .14, 3);
   if (e.d.boss) { g.bossKills++; count('boss'); buzz([70, 60, 130]); FX.shake(1.1); FX.stop(.35); sfx('roar'); sfx('boom'); g.slow = 1.1; g.ui?.boss(null); if (g.host) for (const o of g.foes) o.hp = 0 }

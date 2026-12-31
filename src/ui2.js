@@ -2,6 +2,7 @@
 import {HEROES, META, PERK, BIOMES, FOES, level} from './data.js';
 import {ROLES} from './roles.js';
 import * as RW from './rewards.js';
+import {PAGES, foe, stars, claimStar, open, NEED} from './codex.js';
 import {ico} from './icons.js';
 import {sfx} from './audio.js';
 import {S, save} from './save.js';
@@ -19,7 +20,7 @@ export function got(list, title, done) {
 export function confetti(n) { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const b = $('conf'), f = document.createDocumentFragment(); for (let i = 0; i < n; i++) { const e = el('i'); e.style.cssText = `left:${50 + (Math.random() - .5) * 30}%;--x:${(Math.random() - .5) * 110}vw;--y:${-20 - Math.random() * 45}vh;--r:${Math.random() * 1400 - 700}deg;background:${pick(['#ffc23a', '#3fe0ff', '#ff5f8f', '#7dff8a', '#b88aff', '#fff'])};animation-delay:${Math.random() * .25}s;width:${6 + Math.random() * 7}px`; f.append(e) } b.append(f); setTimeout(() => { while (b.childElementCount > 0 && n-- > 0) b.firstChild.remove() }, 2800) }
 
 // ---------- Menüknöpfe mit rotem Punkt ----------
-export function badges() { const t = RW.todo(S, now()); for (const [k, id] of [['shop', 'bdS'], ['quest', 'bdQ'], ['chest', 'bdC'], ['road', 'bdR']]) { const e = $(id); e.hidden = !t[k]; e.textContent = k === 'shop' ? '!' : t[k] } $('fame').innerHTML = `${ico('road')}<div><b>${RW.rank(S.st.fame)}</b><small>${nr(S.st.fame)} Ruhm</small></div>` }
+export function badges() { const t = RW.todo(S, now()); for (const [k, id] of [['shop', 'bdS'], ['quest', 'bdQ'], ['chest', 'bdC'], ['road', 'bdR']]) { const e = $(id); e.hidden = !t[k]; e.textContent = k === 'shop' ? '!' : t[k] } const bk = open(S); $('bdB').hidden = !bk; $('bdB').textContent = bk; $('fame').innerHTML = `${ico('road')}<div><b>${RW.rank(S.st.fame)}</b><small>${nr(S.st.fame)} Ruhm</small></div>` }
 
 // ---------- Shop ----------
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = s / 3600 | 0; return h ? `${h} Std. ${(s % 3600 / 60 | 0)} Min.` : `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}` };
@@ -50,6 +51,14 @@ export const roadTo = () => { const n = $('rl').children[Math.max(0, S.rw - 1)];
 
 // ---------- Truhen ----------
 export function chests(open) { $('cl').replaceChildren(...RW.CHEST.map((c, i) => { const e = el('div', 'ce pnl' + (S.ch[i] ? '' : ' no')); e.style.setProperty('--c', c.c); e.innerHTML = ico('chest' + i, 'cx'); if (S.ch[i]) e.append(el('i', 'bd', S.ch[i])); e.append(el('b', '', c.n), el('small', '', `${nr(c.g[0])} bis ${nr(c.g[1])} Splitter, XP für ${c.k} ${c.k > 1 ? 'Helden' : 'Held'}`), el('small', 'od', `Rune ${Math.round(c.rune * 100)} % · Held ${Math.round(c.hero * 100)} %`)); const b = el('button', 'bt m' + (S.ch[i] ? ' p' : ''), S.ch[i] ? 'Öffnen' : 'Keine da'); b.disabled = !S.ch[i]; b.onclick = () => open(i); e.append(b); return e })) }
+
+// ---------- Bestiarium ----------
+export function book(p, i, th, go) { const pg = PAGES[p], id = pg.l[i], e = foe(id), n = S.kl[id] || 0, box = $('bki'), need = NEED[e.boss ? 'boss' : 'mob'], st = stars(S, id), c = S.kc[id] || 0, step = d => () => { sfx('tap'); go((p + d + PAGES.length) % PAGES.length) };
+  $('book').style.setProperty('--c', hex(pg.c)); $('bkn').textContent = pg.n; $('bkl').onclick = step(-1); $('bkr').onclick = step(1); const all = PAGES.flatMap(q => q.l), uniq = [...new Set(all)]; $('bkc').textContent = `${uniq.filter(x => S.kl[x]).length} von ${uniq.length} entdeckt`;
+  box.replaceChildren(el('h2', '', n ? e.n : '???'), el('small', 'bs', (e.boss ? 'Boss' : 'Gegner') + (n ? ` · ${nr(n)}-mal besiegt` : ' · noch nie besiegt'))); const line = (k, b, t) => { const q = el('li'); q.innerHTML = ico(k); const s = el('span'); s.append(el('b', '', b), t ? ' ' + t : ''); q.append(s); u.append(q) }, u = el('ul');
+  if (!n) line('lock', 'Noch unbekannt.', p < BIOMES.length ? `Triff ihn im Turm ${pg.n} und besiege ihn.` : 'Taucht als Überraschung auf manchen Ebenen auf.'); else if (e.boss) for (const [a, t] of e.atk) line('skull', a + ':', t); else { line('skull', e.ai[0]); line('star', 'Tipp:', e.ai[1]); for (const x of e.ex) line('road', x) } box.append(u);
+  const f = el('div', 'bst'); need.forEach((q, j) => { const s = el('span', j < st ? 'on' : ''); s.innerHTML = ico('star'); s.append(q); f.append(s) }); if (st > c) { const b = el('button', 'bt m p', 'Abholen'); b.onclick = () => { const v = claimStar(S, id); if (!v) return; save(); sfx('legend'); toast(`+${v} Splitter`, 1600); go(p, i) }; f.append(b) } box.append(f);
+  $('bkt').replaceChildren(...pg.l.map((x, j) => { const b = el('button', 'tw' + (j === i ? ' sel' : '') + (S.kl[x] ? '' : ' un')), im = el('img'); im.src = th[x]; im.alt = ''; b.setAttribute('aria-label', S.kl[x] ? foe(x).n : 'Unbekannt'); b.append(im); if (foe(x).boss) b.insertAdjacentHTML('beforeend', ico('crown', 'ck')); if (stars(S, x) > (S.kc[x] || 0)) b.append(el('i', 'bd', '!')); b.onclick = () => { sfx('tap'); go(p, j) }; return b })) }
 
 // ---------- Lob ----------
 const PRAISE = {boss: ['Boss zerlegt!', 'Was für ein Kampf!', 'Unaufhaltsam!', 'Meisterhaft!', 'Der liegt!', 'Eiskalt erledigt!', 'Legendär gekämpft!', 'So geht das!', 'Der Turm zittert!', 'Königsklasse!'], perf: ['Perfekt gespielt!', 'Makellos!', 'Unberührbar!', 'Kein Kratzer!', 'Wie ein Schatten!', 'Fehlerfrei!', 'Traumhaft!'],

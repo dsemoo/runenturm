@@ -1,5 +1,13 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.1', t: 'Bestiarium', l: [
+    ['Bestiarium', 'Neuer Knopf im Menü: alle 93 Gegner und Bosse in 3D, sortiert nach Türmen'],
+    ['Bestiarium', 'Zu jedem Gegner steht, was er tut und wie du ihn schlägst. Bei Bossen steht jeder Angriff mit Tipp dabei'],
+    ['Bestiarium', 'Unbekannte Gegner sind nur ein Schatten, bis du sie besiegst. Jeder hat drei Sterne, die Splitter bringen'],
+    ['Bosse', 'Die Kamera behält im Bosskampf dich und den Boss im Bild'],
+    ['Helden', 'Assassinen halten mehr aus. Yuki, Zara, Nia, Vaela, Rurik und Freya machen mehr Schaden, Grimm etwas weniger'],
+    ['Helden', 'Schützen und Elementare haben etwas mehr Leben'],
+  ]},
   {v: '2.0', t: '15 Türme, neue Welten', l: [
     ['Türme', 'Zehn neue Türme: Korallentiefe, Zuckerschloss, Wolkenhort, Uhrwerk-Zitadelle, Holzfällerhort, Kissenburg, Bestiengehege, Giebelstadt, Sonnenpyramide und Runenherz'],
     ['Karten', 'Alle Karten neu gebaut, keine ist nur gedreht oder gespiegelt: Rundwege mit Loch, Gassen mit Häusern, Inseln, Schnecke, Zahnrad, Herz, Pfote und viele mehr'],

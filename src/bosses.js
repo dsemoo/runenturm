@@ -46,6 +46,7 @@ export function bossKits({g, emit, aim, sum, leap, cl, R}) {
     lob: (n, nr, r, fx) => (b, P, an, q) => { const k = N(b, n, nr); for (let i = 0; i < k; i++) q(i * .6, () => { const p = P(); b.rot = aim(b, p); b.sw(.9); emit(1, cl(p.x + (p.vx || 0) * .6, -19, 19), cl(p.z + (p.vz || 0) * .6, -19, 19), r, 1, 0, 0, b.dmg, fx) }); return k * .6 + 1.2 },
     pulse: (n, nr, fx) => (b, P, an, q) => { b.sw(1.4); for (let i = 0; i < N(b, n, nr); i++) emit(4, b.x, b.z, 14, .8 + i * (i % 2 ? .62 : .58), 0, 6.5, b.dmg * .8, fx); return N(b, n, nr) * .6 + 1.6 },
   };
+  for (const k in A) { const f = A[k]; A[k] = (...a) => Object.assign(f(...a), {k}) } // Name des Musters fürs Bestiarium
   return {
     ooze: [A.jump(2, 3, 2.7, 10, 'pool'), A.pools(3, 5, 1.9, 10), A.pull(1.7, 4.5, 10), A.ring(2, 4, 10, 10), A.march(1, 3, 10)],
     widow: [A.donut(1, 3, 3.6, 2), A.blink(2, 3, 4.6, 12), A.spiral(14, 22, 2), A.cross(3, 5, 12), A.call('bones', 'cult', 'bones')],
