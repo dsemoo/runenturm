@@ -117,7 +117,7 @@ function act(a, k) {
   if (a === 'path') { show('path'); UI.path(S, act) }
   if (a === 'skin') { S.sk[h.id] = k; save(); mSel = -1; menuScene(true); UI.path(S, act) }
   if (a === 'forge') { show('forge'); UI.forge(S, buy) } if (a === 'set') { $('pause').hidden = true; show('set'); UI.settings(S, setChange) } if (a === 'news') { S.seen = UI.news(); save(); show('news') }
-  if (a === 'back') { if (g.on) { $('set').hidden = true; act('pause') } else if (net) { menuScene(true); show('lobby') } else { menuScene(true); show('menu'); UI.menu(S, act) } }
+  if (a === 'back') { $('splash')?.classList.remove('set'); if (g.on) { $('set').hidden = true; act('pause') } else if (net) { menuScene(true); show('lobby') } else { menuScene(true); show('menu'); UI.menu(S, act) } }
   if (a === 'coop') { $('nm').value = S.name; $('cerr').textContent = ''; show('coop') } if (a === 'host') open(true); if (a === 'join') open(false); if (a === 'invite') invite(); if (a === 'leave') toMenu(); if (a === 'lgo') hostGo();
   if (a === 'hprev' || a === 'hnext') { let i = S.sel; do i = (i + (a === 'hnext' ? 1 : HEROES.length - 1)) % HEROES.length; while (!S.own.includes(HEROES[i].id)); S.sel = i; save(); menuScene(true); lobbyTick() }
   if (a === 'full') full();
@@ -167,9 +167,13 @@ function frame(now) {
 // Lichter für den Shader: Kulisse, Geschosse, Explosion, Held
 function lamps() { const a = g.arena || mArena, l = a ? [...a.gl] : []; if (FX.light.intensity > 1) l.push([FX.light.position.x, FX.light.position.y, FX.light.position.z, FX.light.color.getHex(), 2.6, 0, 400, Math.min(2, FX.light.intensity / 25)]);
   if (g.h) { l.push([g.h.x, 1.6, g.h.z + .3, g.h.def.col, 1.3, 0, 900, .55]); for (const s of g.shots.slice(0, 5)) l.push([s.x, .9, s.z, s.c || 0xffc070, 1.1, 0, 40, .8]); for (const s of g.esh.slice(0, 5)) l.push([s.x, .9, s.z, s.o.c, 1.1, 0, 40, .8]); for (const p of g.pools.slice(0, 3)) l.push([p.x, .5, p.z, 0xff6a2a, 1.4, 1, 20, .7]) } else if (mShow) { const c = mShow.kind === 'chest' ? CHEST[mShow.k].c : BIOMES[mShow.kind === 'foe' ? mShow.side : mShow.k].torch; l.push([1.8, 2.6, 2.6, 0xffd8a8, 2.4, 0, 99, .8], [-2, 1.2, 1.6, c, 2, 0, 99, .8]) } else if (mHero) l.push([1.6, 2.2, 2.6, 0xffd8a8, 2.2, 0, 99, .9], [-1.8, 1.4, -1.2, HEROES[S.sel].col, 1.8, 0, 99, 1.1]); return l }
-// Startbildschirm: bleibt bis zum Tippen auf Start; solange ruht das Spielbild dahinter, damit die Animation die volle Bildrate behält
+// Startbildschirm: nur Start führt ins Spiel. Die Einstellungen öffnen sich davor und führen hierher zurück. Solange ruht das Spielbild, damit die Animation die volle Bildrate behält
 let cover = false;
-function splashReady() { const e = $('splash'); if (!e) return; const off = a => { if (!cover) return; unlock(); cover = false; e.classList.add('off'); setTimeout(() => e.remove(), 500); sfx('legend', .5); if (a) act(a) }; cover = true; e.classList.add('rdy'); $('sgo').disabled = false; $('sgo').querySelector('b').textContent = 'Start'; $('gs').hidden = false; $('sgo').onclick = () => off(); $('gs').onclick = () => off('set') }
+function splashReady() {
+  const e = $('splash'); if (!e) return; cover = true; e.classList.add('rdy'); $('sgo').disabled = false; $('sgo').querySelector('b').textContent = 'Start'; $('gs').hidden = false;
+  $('sgo').onclick = () => { if (!cover) return; unlock(); cover = false; e.classList.add('off'); setTimeout(() => e.remove(), 500); sfx('legend', .5) };
+  $('gs').onclick = () => { unlock(); act('set'); e.classList.add('set') };
+}
 window.RT = {g, str, S, FX, R, Q, step, act, get net() { return net }, size: r => { ratio = dprMax = r; size() }};
 applySet(); portraits(); toMenu(); $('bfr').hidden = !FR.on;
 FR.init({status: () => ({s: g.on ? 2 : net ? 1 : 0, fl: g.on ? Math.min(15, g.fl) : 0, tw: g.on ? g.tw : 0}), busy: () => !!g.on, group: () => !!net, invite: friendInvite, day: () => { if (!$('day').hidden) U2.day(S.fr, Date.now()) }, versus: id => { show('vs'); FR.versus(id) }, join: c => { act('coop'); $('code').value = c; open(false) }}); invited(); addEventListener('hashchange', () => { if (!g.on && !net) invited() }); R.compile(scene, cam); onChange(() => { applySet(); if (!g.on) { if (!$('shop').hidden) U2.shop(); if (!$('menu').hidden) { menuScene(true); UI.menu(S, act) } if (!$('forge').hidden) UI.forge(S, buy) } }); requestAnimationFrame(frame); requestAnimationFrame(() => setTimeout(splashReady));

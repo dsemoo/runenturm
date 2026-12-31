@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '4.1', t: 'Drei Startbildschirme', l: [
+    ['Neu', 'Drei Startbildschirme im Wechsel: Mondnacht mit Drache, Polarnacht mit wehendem Nordlicht und Schneefall, Vulkan mit Lavaströmen und fliegenden Brocken'],
+    ['Grafik', 'Eigene Farbstimmung über jedem Startbildschirm, mit wanderndem Licht'],
+    ['Verbessert', 'Ins Spiel geht es nur über Start. Die Einstellungen vom Startbildschirm führen wieder dorthin zurück'],
+  ]},
   {v: '4.0', t: 'Mondnacht und Bosse', l: [
     ['Neu', 'Neuer Startbildschirm: Mondnacht mit Runenring, feuerspeiendem Drachen, schwingender Laterne, Rabe und Goblins, alles flüssig bewegt. Mit Start-Knopf und direktem Weg in die Einstellungen'],
     ['Behoben', 'Der Shader schaltet sich nicht mehr von selbst aus. Wird das Handy zu langsam, rechnet er nur etwas sparsamer'],
