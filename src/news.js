@@ -1,0 +1,67 @@
+// Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
+export const NEWS = [
+  {v: '1.8', t: 'Shader, Rollen, neues Menü', l: [
+    ['Grafik', 'Shader-Paket: echte Lichtstrahlen, Wolkenschatten, Spiegelungen auf nassem Boden, weiche Schatten in Ecken, Leuchten und eine eigene Farbstimmung je Turm'],
+    ['Grafik', 'Fackeln, Kristalle, Lava und Geschosse strahlen jetzt wirklich: Boden, Mauern und Figuren leuchten in ihrer Farbe mit'],
+    ['Grafik', 'Mehr Tiefe: Nebel im Abgrund, dunklere Schatten und leichte Unschärfe in der Ferne'],
+    ['Grafik', 'Drei Stufen: Normal, Shader und Ultra. Ruckelt es, stellt sich die Grafik von selbst zurück'],
+    ['Helden', 'Fünf Rollen: Tank, Unterstützer, Assassine, Schütze und Elementar. Leben, Schaden und Tempo passen jetzt zur Rolle'],
+    ['Helden', 'Alle 15 Helden haben von Anfang an eine zweite Attacke mit eigenem Knopf, jede kann etwas anderes'],
+    ['Helden', 'Alle Helden neu ausbalanciert: Hunderte Probeläufe simuliert, damit sich jeder lohnt'],
+    ['Koop', 'Unterstützer heilen und schützen jetzt auch ihre Mitspieler'],
+    ['Menü', 'Komplett neues Menü: Knöpfe mit Bruchkanten, Heldenkarte mit Rolle, Werten und allen Fähigkeiten'],
+    ['Menü', 'Neuer Knopf „Einstellungen“: Grafik, Musik, Effekte, Vibration, Kamerawackeln, Schadenszahlen, Kamera-Abstand, Linkshänder'],
+    ['Menü', 'Neuer Knopf „Updates“ mit dieser Liste'],
+    ['Karten', 'Rune „Ausweichen“ lädt jetzt auch deine zweite Attacke schneller'],
+  ]},
+  {v: '1.7', t: 'Viel mehr Runensplitter', l: [
+    ['Beute', 'Bonus nach jeder geschafften Ebene, bei Bossen dreifach'],
+    ['Beute', 'Blaue Splitter sind viermal so viel wert'],
+    ['Beute', 'Großer Bonus für jeden bezwungenen Turm, je höher der Turm, desto mehr'],
+  ]},
+  {v: '1.6', t: 'Musik und Vibration', l: [
+    ['Musik', '20 neue Musikstücke, passend zu Turm, Wetter und Boss'],
+    ['Fix', 'Vibration beim Ulti-Knopf funktioniert jetzt auch auf neuen iPhones'],
+    ['Beute', 'Gegner lassen 2,5-mal so viele Splitter fallen'],
+    ['Grafik', 'Die Kamera wackelt bei harten Treffern'],
+  ]},
+  {v: '1.5', t: 'Stufenpfad und Skins', l: [
+    ['Helden', 'Stufenpfad für jeden Helden: du siehst, was welche Stufe bringt'],
+    ['Helden', 'Zwei Skins je Held, ab Stufe 20 und Stufe 50'],
+    ['Helden', 'Neue Attacke ab Stufe 30, für jeden Helden eine andere'],
+    ['Helden', 'Stufen steigen langsamer, dafür zählt jede mehr'],
+    ['Karten', 'Neue Formen: L-Form, Ring, Brücke und Hufeisen'],
+    ['Karten', 'Sprungfelder bringen dich über Abgründe'],
+  ]},
+  {v: '1.4', t: 'Zehn neue Helden', l: [
+    ['Helden', 'Zehn neue Helden: Brokk, Nia, Tilda, Oskar, Rurik, Kazimir, Yuki, Grimm, Freya und Zara'],
+    ['Helden', 'Alle Figuren neu gestaltet, mit kräftigen Farben und eigener Haltung'],
+    ['Menü', 'Alle Türme auf einen Blick statt Wischen'],
+  ]},
+  {v: '1.3', t: 'Gegner zum Lernen', l: [
+    ['Gegner', 'Jede Gegnerart verhält sich immer gleich'],
+    ['Gegner', 'Neu: Sprungangriff, Giftschütze und Sturmbock'],
+    ['Gegner', 'Blinkende Warnungen zeigen, wann du ausweichen musst'],
+    ['Grafik', 'Gebogene, farbige Schweife bei Schlägen'],
+    ['Steuerung', 'Vibration bei großen Treffern, Ultis und Bossen, abschaltbar'],
+  ]},
+  {v: '1.2', t: 'Fünf Türme', l: [
+    ['Türme', 'Fünf Türme mit je 15 Ebenen und Boss auf jeder fünften Ebene'],
+    ['Menü', 'Turmauswahl vor dem Lauf'],
+    ['Helden', 'Runas Schild hält jetzt 75 % Schaden ab'],
+    ['Grafik', 'Schärfere Texturen für Böden und Wände'],
+  ]},
+  {v: '1.1', t: 'Balance und Wetter', l: [
+    ['Grafik', 'Regen, Schnee, Nebel, Sturm und nasse Böden'],
+    ['Helden', 'Runas Ulti gibt einen Schild statt Unverwundbarkeit'],
+    ['Helden', 'Preise der Helden angepasst'],
+    ['Gegner', 'Bosse sind härter'],
+  ]},
+  {v: '1.0', t: 'Runenturm startet', l: [
+    ['Neu', '3D-Kampfspiel für iPhone und Computer, als Web-App im Vollbild'],
+    ['Neu', 'Fünf Helden mit Ulti und eigener Stärke'],
+    ['Neu', 'Runen-Karten nach jeder Ebene, über 25 Stück'],
+    ['Neu', 'Runenschmiede für dauerhafte Verbesserungen'],
+    ['Koop', 'Zu dritt online spielen mit vierstelligem Code'],
+  ]},
+];

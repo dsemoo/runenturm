@@ -111,7 +111,7 @@ export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, ti
         float grain=texture2D(uNoise,vWp.xz*1.9).r-.5,crk=1.-smoothstep(.004,.022,abs(texture2D(uNoise,vWp.xz*.23+.37).r-.47));
         float pud=smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r);
         diffuseColor.rgb*=1.+flo*(grain*.55-crk*.42);
-        vec2 wp=vec2(vWp.x+vWp.z,vWp.y);
+        vec3 fn=normalize(cross(dFdx(vWp),dFdy(vWp)));vec2 wp=abs(fn.y)>.7?vWp.xz:vec2(vWp.x+vWp.z,vWp.y);
         float wall=(1.-flo)*(1.-step(.05,vFx.x));
         float wg=texture2D(uNoise,wp*1.3).r-.5,wc=1.-smoothstep(.004,.02,abs(texture2D(uNoise,wp*.31+.61).r-.47));
         diffuseColor.rgb*=1.+wall*(wg*.45-wc*.3);

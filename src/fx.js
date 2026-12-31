@@ -8,9 +8,9 @@ class Points {
   constructor(n, add) {
     this.n = n; this.i = 0; this.d = Array.from({length: n}, () => ({t: 0})); const g = this.g = new T.BufferGeometry(); this.p = new Float32Array(n * 3); this.c = new Float32Array(n * 4); this.s = new Float32Array(n);
     g.setAttribute('position', new T.BufferAttribute(this.p, 3)); g.setAttribute('col', new T.BufferAttribute(this.c, 4)); g.setAttribute('size', new T.BufferAttribute(this.s, 1));
-    this.m = new T.Points(g, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending, uniforms: {k: FX.uK},
+    this.m = new T.Points(g, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending, uniforms: {k: FX.uK, lin: uLin},
       vertexShader: 'attribute vec4 col;attribute float size;varying vec4 v;uniform float k;void main(){v=col;vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=min(400.,size*k/-p.z);}',
-      fragmentShader: add ? 'varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);a=a*a+smoothstep(.45,.1,d)*.7;gl_FragColor=vec4(mix(v.rgb,vec3(1.),smoothstep(.35,0.,d)*.35),a*v.a);}' : 'varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(v.rgb,smoothstep(1.,.2,d)*v.a);}'}));
+      fragmentShader: add ? 'uniform float lin;varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);a=a*a+smoothstep(.45,.1,d)*.7;gl_FragColor=vec4(pow(mix(v.rgb,vec3(1.),smoothstep(.35,0.,d)*.35),vec3(lin))*(lin>1.?1.9:1.),a*v.a);}' : 'uniform float lin;varying vec4 v;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(pow(v.rgb,vec3(lin)),smoothstep(1.,.2,d)*v.a);}'}));
     this.m.frustumCulled = false; this.m.renderOrder = add ? 6 : 5;
   }
   add(x, y, z, vx, vy, vz, life, size, col, o) { const d = this.d[this.i = (this.i + 1) % this.n]; d.x = x; d.y = y; d.z = z; d.vx = vx; d.vy = vy; d.vz = vz; d.t = d.l = life; d.s = size; d.c = col; d.g = o?.g ?? 0; d.dr = o?.dr ?? 2; d.gr = o?.gr ?? -1; d.a = o?.a ?? 1 }
@@ -20,8 +20,9 @@ class Points {
 }
 
 // ein Shader für alle flachen Zeichen: 0 Kreis-Warnung, 1 Kegel, 2 Linie, 3 Welle, 4 Hieb, 5 Runenkreis, 6 Schein, 7 Flüssigkeit
+export const uLin = {value: 1}; // 1 = direkt auf den Schirm, 2.2 = ins HDR-Bild
 const DV = 'varying vec2 v;varying vec3 w;void main(){v=position.xz;w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}';
-const DF = `varying vec2 v;varying vec3 w;uniform float m,p,h,a,ad,t;uniform vec3 c;
+const DF = `varying vec2 v;varying vec3 w;uniform float m,p,h,a,ad,t,lin;uniform vec3 c;
 float n2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);vec4 s=fract(sin(vec4(0.,1.,57.,58.)+dot(i,vec2(1.,57.)))*43758.5);return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y);}
 void main(){float r=length(v),al=0.;vec3 k=c;float an=atan(v.x,v.y);
 if(m<.5){if(r>1.)discard;al=.16+.3*step(r,p)+.65*smoothstep(.9,.97,r)+.35*smoothstep(p-.12,p,r)*step(r,p);}
@@ -35,7 +36,7 @@ else if(m<5.5){if(r>1.)discard;float s=an+t*.6,s2=an-t*.9;al=smoothstep(.035,.0,
 else if(m<6.5){al=pow(max(0.,1.-r),2.);}
 else{float q=n2(w.xz*1.4+t*vec2(.25,.12))*.6+n2(w.xz*3.1-t*vec2(.2,.35))*.4;float e=r+(q-.5)*.28;if(e>1.)discard;al=smoothstep(1.,.86,e)*.92;k=mix(c*.42,c*1.15,smoothstep(.35,.75,q));k=mix(k,vec3(1.,.96,.8),smoothstep(.72,.86,q)*.6);k=mix(k,c*.25,smoothstep(.82,.95,e)*.7);}
 if(m<2.5){float f=smoothstep(.7,.78,p),bl=step(.5,fract(p*13.));al+=f*(.14+.22*bl);k=mix(k,vec3(1.,.93,.7),f*bl*.75);}
-al*=a;gl_FragColor=vec4(k*al,al*(ad>.5?0.:1.));}`;
+al*=a;if(lin>1.)k=pow(max(k,0.),vec3(lin))*(ad>.5?1.7:m>6.5?1.25:1.);gl_FragColor=vec4(k*al,al*(ad>.5?0.:1.));}`;
 const plane = new T.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); // lokale z zeigt nach +z
 { const p = plane.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0) }
 
@@ -58,11 +59,12 @@ export const FX = {
   boom(x, z, r, col, y = .5) { this.decal({m: 3, x, z, r: r * 1.25, c: col, life: .38, add: 1}); this.decal({m: 6, x, z, r: r * 1.3, c: col, life: .3, add: 1, a: 1.2}); this.burst(x, y, z, col, 12 + r * 5, 3 + r * 2.2, .55 + r * .12, .55); this.puff(x, .3, z, 0x6a6078, 4, r * 1.5, r * .7); this.flash(x, 1.4, z, col, 26 + r * 8) },
   bolt(x1, z1, x2, z2, col = 0x9fd8ff) { const c = raw(col), l = Math.hypot(x2 - x1, z2 - z1), n = Math.min(34, 8 + l * 5 | 0); let ox = 0, oz = 0; for (let i = 0; i <= n; i++) { const u = i / n, e = Math.sin(u * 3.14); if (i % 3 === 0) { ox = (R() - .5) * .8 * e; oz = (R() - .5) * .8 * e } this.glow.add(x1 + (x2 - x1) * u + ox, 1 + (R() - .5) * .25, z1 + (z2 - z1) * u + oz, 0, 0, 0, .14 + R() * .12, .55, c) } this.burst(x2, 1, z2, col, 5, 4, .4, .25) },
   flash(x, y, z, col, p) { if (p < this.light.intensity) return; this.light.position.set(x, y, z); this.light.color.set(col); this.light.intensity = p },
-  shake(a) { this.shakeV = Math.min(1.1, Math.max(this.shakeV, a)) },
+  shakeK: 1, showNum: true,
+  shake(a) { this.shakeV = Math.min(1.1, Math.max(this.shakeV, a * this.shakeK)) },
   stop(s) { this.stopT = Math.max(this.stopT, s) },
   // ---------- Bodenzeichen ----------
   decal(o) {
-    let d = this.free?.pop(); if (!d) { d = new T.Mesh(plane, new T.ShaderMaterial({vertexShader: DV, fragmentShader: DF, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: {m: {value: 0}, p: {value: 0}, h: {value: 1}, a: {value: 1}, ad: {value: 0}, t: this.uT, c: {value: new T.Color()}}})); d.frustumCulled = false; this.scene.add(d) }
+    let d = this.free?.pop(); if (!d) { d = new T.Mesh(plane, new T.ShaderMaterial({vertexShader: DV, fragmentShader: DF, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: {m: {value: 0}, p: {value: 0}, h: {value: 1}, a: {value: 1}, ad: {value: 0}, t: this.uT, lin: uLin, c: {value: new T.Color()}}})); d.frustumCulled = false; this.scene.add(d) }
     const u = d.material.uniforms; u.m.value = o.m; u.p.value = 0; u.h.value = o.m === 3 ? Math.min(.14, .5 / o.r) : o.h ?? 1; u.a.value = o.a ?? 1; u.ad.value = o.add ? (o.flip ? 4 : 6) : 0; u.c.value.copy(raw(o.c)); d.position.set(o.x, o.y ?? .05 + this.decals.length % 9 * .004, o.z); d.rotation.set(0, o.dir || 0, 0);
     if (o.m === 2) { d.scale.set(o.w, 1, o.l / 2); d.position.x += Math.sin(o.dir) * o.l / 2; d.position.z += Math.cos(o.dir) * o.l / 2 } else d.scale.set(o.r, 1, o.r);
     d.renderOrder = o.m === 7 ? 1 : o.add ? 4 : 3; d.visible = true; const e = {d, t: 0, life: o.life, m: o.m, a: o.a ?? 1, ...(o.ex || {})}; this.decals.push(e); return e },
@@ -70,7 +72,7 @@ export const FX = {
   // ---------- Geschosse und Beute (Instanzen) ----------
   shot(n, x, y, z, ry, sc, col, rx = 0, rz = 0) { const m = this.shots[n]; if (m.n >= m.instanceMatrix.count) return; dummy.position.set(x, y, z); dummy.rotation.set(rx, ry, rz, 'YXZ'); if (sc.length) dummy.scale.set(...sc); else dummy.scale.setScalar(sc); dummy.updateMatrix(); m.setMatrixAt(m.n, dummy.matrix); m.setColorAt(m.n++, tc.set(col)) },
   // ---------- Zahlen ----------
-  num(x, y, z, s, col, size = 17, o) { if (this.nums.length > 46) this.nums.shift(); this.nums.push({x: x + (R() - .5) * .5, y, z, s: String(s), c: col, k: size, t: 0, l: o?.l || .75, vx: (R() - .5) * 1.4, o}) },
+  num(x, y, z, s, col, size = 17, o) { if (!this.showNum && typeof s === 'number') return; if (this.nums.length > 46) this.nums.shift(); this.nums.push({x: x + (R() - .5) * .5, y, z, s: String(s), c: col, k: size, t: 0, l: o?.l || .75, vx: (R() - .5) * 1.4, o}) },
   tick(dt, rdt) {
     this.time += dt; this.uT.value = this.time; this.glow.tick(dt); this.smoke.tick(dt); this.light.intensity *= Math.exp(-dt * 9); if (this.light.intensity < .05) this.light.intensity = 0; this.shakeV *= Math.exp(-rdt * 7); this.stopT = Math.max(0, this.stopT - rdt);
     let n = 0; for (let i = 0; i < 170; i++) { const d = this.db[i]; if (d.t > 0) { d.t -= dt; d.vy -= 20 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; if (d.y < .1) { d.y = .1; d.vy *= -.42; d.vx *= .6; d.vz *= .6; d.w *= .5 } d.r += d.w * dt; n = i + 1 } const s = d.t > 0 ? d.s * Math.min(1, d.t * 3) : 0; dummy.position.set(d.x || 0, d.y || 0, d.z || 0); dummy.rotation.set(d.r || 0, (d.r || 0) * .7, 0); dummy.scale.set(s * 1.5, s, s); dummy.updateMatrix(); this.deb.setMatrixAt(i, dummy.matrix) } this.deb.count = n; this.deb.instanceMatrix.needsUpdate = true;

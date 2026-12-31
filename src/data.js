@@ -1,3 +1,4 @@
+import {KIT, ROLES} from './roles.js';
 // Spielinhalte: Helden, Gegner, Bosse, Buffs, dauerhafte Verbesserungen, Stockwerk-Themen
 export const HEROES = [
   {id: 'gnome', x30: ['Nietenhagel', 'Ein Ring aus Sprengnieten um dich.'], rig: 'gnome', name: 'Pim Zahnrad', cls: 'Gnomentüftler', col: '#f0a23a', kind: 'aim', price: 0, hp: 100, dmg: 8.8, as: 2.9, rng: 8, spd: 5.1, area: 1.5,
@@ -32,6 +33,9 @@ export const HEROES = [
     wep: ['Eisenfäuste', 'Trommelfeuer aus Schlägen.'], ult: ['Faustgewitter', 'Schlägt 3 s lang alles um sich herum weg.'], pas: ['Im Fluss', 'Je länger die Serie, desto schneller (bis +30 %).']},
 ];
 
+// Rolle und zweite Attacke anheften, Werte an die Rolle anpassen
+for (const h of HEROES) { const k = KIT[h.id], r = ROLES[k.role]; Object.assign(h, {role: k.role, x2: k.x2, dr: r.dr, hp: Math.round(h.hp * r.hp), dmg: h.dmg * r.dmg * k.k, spd: h.spd * r.spd}) }
+
 // Stufenpfad jedes Helden; zusätzlich gibt jede Stufe +2 % Leben und Schaden
 export const PATH = [[2, 'Flink', '+5 % Lauftempo'], [3, 'Funke', 'Ulti lädt 10 % schneller'], [5, 'Zäh', '+8 % Leben'], [10, 'Meisterwaffe', '+10 % Angriffstempo'], [20, 'Skin: Königsgold', 'Goldene Rüstung mit dunklem Stoff'], [30, 'Neue Attacke', ''], [40, 'Veteran', '+12 % Schaden'], [50, 'Skin: Sternenglut', 'Leuchtet, mit Sternenschweif']];
 export const SKINS = [['Original', 1], ['Königsgold', 20], ['Sternenglut', 50]];
@@ -58,7 +62,7 @@ export const PERKS = [
   {id: 'orbit', n: 'Kreisende Äxte', r: 1, max: 4, d: n => `${n + 1} Runenäxte umkreisen dich`, ic: 'M12 9a3 3 0 1 0 .1 0M4 7a10 10 0 0 1 8-5M20 7a10 10 0 0 1 0 10M12 22a10 10 0 0 1-8-5M1 6l5 2M20 4v5M11 20l3 3'},
   {id: 'exec', n: 'Henkersrune', r: 1, max: 3, d: n => `+${40 * n} % Schaden gegen Gegner unter 35 % Leben`, ic: 'M6 3v18M6 4c8-2 13 2 13 7-5 0-8 1-13 4'},
   {id: 'mine', n: 'Sprengschritt', r: 1, max: 3, d: n => `Ausweichen hinterlässt eine Explosion (${250 * n} %)`, syn: ['dodge'], ic: 'M10 9a6.5 6.5 0 1 0 .1 0M14 10l3-4M17 6c0-3 3-3 4-1M19 9l3 1M21 2l1-1'},
-  {id: 'dodge', n: 'Schattenrolle', r: 1, max: 3, d: n => `Ausweichen lädt ${pc(1 - .8 ** n)} schneller`, st: (s, n) => s.dcd *= .8 ** n, syn: ['mine'], ic: 'M20 12a8 8 0 1 1-3-6M17 2v5h-5M9 12h6'},
+  {id: 'dodge', n: 'Schattenrolle', r: 1, max: 3, d: n => `Ausweichen und Fähigkeit laden ${pc(1 - .8 ** n)} schneller`, st: (s, n) => { s.dcd *= .8 ** n; s.scd *= .8 ** n }, syn: ['mine'], ic: 'M20 12a8 8 0 1 1-3-6M17 2v5h-5M9 12h6'},
   {id: 'shard', n: 'Splittertod', r: 1, max: 3, d: n => `Besiegte Gegner verschießen ${2 + 2 * n} Splitter`, ic: 'M12 8l4 4-4 4-4-4zM12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3'},
   {id: 'multi', n: 'Zwillingsrune', r: 2, max: 3, d: n => `+${n} Geschoss${n > 1 ? 'e' : ''} (Nahkampf: +${n} Schwertwelle${n > 1 ? 'n' : ''})`, ic: 'M4 20L8 4M12 20V3M20 20L16 4M6 7l2-3 2 2M10 6l2-3 2 3M14 6l2-2 2 3'},
   {id: 'raven', n: 'Geisterrabe', r: 2, max: 3, d: n => `${n} Rabe${n > 1 ? 'n greifen' : ' greift'} mit dir an`, ic: 'M2 8c5 0 6 4 10 4s5-4 10-4c-1 6-5 9-10 9S3 14 2 8zM12 17v4M10 9l2-3 2 3'},
@@ -86,8 +90,8 @@ export const metaCost = (m, l) => Math.round(m.c * 1.42 ** l / 5) * 5;
 
 export function calcStats(hero, up, lvl, perks) {
   const h = HEROES[hero], u = k => up[k] || 0, m = 1 + .02 * (lvl - 1), at = l => lvl >= l;
-  const s = {hp: h.hp * m * (1 + .06 * u('hp')), dmg: h.dmg * m * (1 + .06 * u('dmg')), as: h.as * (1 + .03 * u('as')), dr: (h.id === 'shield' ? .1 : h.id === 'freya' ? .08 : 0) + .03 * u('arm'), crit: .05 + (h.id === 'archer' ? .15 : h.id === 'nia' ? .2 : 0) + .02 * u('crit'),
-    ult: 1 + .08 * u('ult'), gold: 1 + .1 * u('gold'), rng: h.rng, spd: h.spd, area: 1, reg: h.id === 'tilda' ? .004 : 0, leech: h.id === 'knight' ? .03 : 0, dcd: 1, mag: 0, size: 1};
+  const s = {hp: h.hp * m * (1 + .06 * u('hp')), dmg: h.dmg * m * (1 + .06 * u('dmg')), as: h.as * (1 + .03 * u('as')), dr: h.dr + (h.id === 'freya' ? .08 : 0) + .03 * u('arm'), crit: .05 + (h.id === 'archer' ? .15 : h.id === 'nia' ? .2 : 0) + .02 * u('crit'),
+    ult: 1 + .08 * u('ult'), gold: 1 + .1 * u('gold'), rng: h.rng, spd: h.spd, area: 1, reg: h.id === 'tilda' ? .004 : 0, leech: h.id === 'knight' ? .03 : 0, dcd: 1, scd: 1, mag: 0, size: 1};
   if (at(2)) s.spd *= 1.05; if (at(3)) s.ult *= 1.1; if (at(5)) s.hp *= 1.08; if (at(10)) s.as *= 1.1; if (at(40)) s.dmg *= 1.12;
   for (const p of PERKS) if (p.st && perks[p.id]) p.st(s, perks[p.id]);
   s.hp = Math.round(s.hp); s.crit = Math.min(1, s.crit); return s;
@@ -118,8 +122,8 @@ export const F = Object.fromEntries(FOES.map((f, i) => [f.id, i]));
 
 export const BIOMES = [
   {id: 'crypt', n: 'Moosgruft', bosses: ['king', 'frost', 'king'], mob: ['bones', 'gob', 'bowman', 'cult', 'dart'], boss: 'king', hz: 'spikes', sky: 0x0b1e26, fog: 0x12323a, sun: 0xd8f0ff, sunI: 2.1, hemi: [0x7fc4d8, 0x2a3a30], hemiI: 1.15, torch: 0x59ffb4, floor: [0x5d6f70, 0x4d6064, 0x6b7a74, 0x556a5a], wall: 0x55656b, trim: 0x3f7a52, under: 0x123038, pt: 0x8dffce, root: 146.8, scale: [0, 2, 3, 5, 7, 8, 10], bpm: 104},
-  {id: 'frost', n: 'Frostspitze', bosses: ['king', 'weaver', 'frost'], mob: ['draugr', 'wolf', 'bones', 'bowman', 'brute'], boss: 'frost', hz: 'ice', sky: 0x122442, fog: 0x2a4a78, sun: 0xffe6c4, sunI: 2.1, hemi: [0x9cc6ff, 0x4a4a68], hemiI: 1.05, torch: 0xffa23a, floor: [0x5f7c9c, 0x54708f, 0x6d8aa8, 0x496583], wall: 0x5d6f8a, trim: 0xb4cfe2, under: 0x1c3a5c, pt: 0xffffff, root: 164.8, scale: [0, 2, 3, 5, 7, 9, 10], bpm: 112},
+  {id: 'frost', n: 'Frostspitze', bosses: ['king', 'weaver', 'frost'], mob: ['draugr', 'wolf', 'bones', 'bowman', 'brute'], boss: 'frost', hz: 'ice', sky: 0x122442, fog: 0x2a4a78, sun: 0xffe6c4, sunI: 2.1, hemi: [0x9cc6ff, 0x4a4a68], hemiI: 1.05, ex: .62, torch: 0xffa23a, floor: [0x5f7c9c, 0x54708f, 0x6d8aa8, 0x496583], wall: 0x5d6f8a, trim: 0xb4cfe2, under: 0x1c3a5c, pt: 0xffffff, root: 164.8, scale: [0, 2, 3, 5, 7, 9, 10], bpm: 112},
   {id: 'wood', n: 'Dschungeltempel', bosses: ['frost', 'wyrm', 'weaver'], mob: ['mush', 'spid', 'gob', 'dart', 'wolf', 'cult'], boss: 'weaver', hz: 'pool', sky: 0x0c2416, fog: 0x1f5a38, sun: 0xfff2c0, sunI: 2.4, hemi: [0xbfe8a0, 0x3a3018], hemiI: 1.2, torch: 0xffb844, floor: [0x8a7f52, 0x6f7346, 0x9a8a5c, 0x5f6b3e], wall: 0x6f6a44, trim: 0x3fae4a, under: 0x0e3a24, pt: 0xd8ff8a, root: 138.6, scale: [0, 1, 3, 5, 7, 8, 10], bpm: 108},
-  {id: 'forge', n: 'Vulkanschlund', bosses: ['weaver', 'golem', 'wyrm'], mob: ['whelp', 'gob', 'brute', 'mush', 'dart', 'draugr'], boss: 'wyrm', hz: 'lava', sky: 0x240a0a, fog: 0x5c1c12, sun: 0xffd2a0, sunI: 2.2, hemi: [0xff9a6a, 0x3a1a24], hemiI: 1.05, torch: 0xff7a1c, floor: [0x4f4148, 0x43363e, 0x5d4a4c, 0x4a3a3a], wall: 0x483a42, trim: 0xb8693a, under: 0xff4a10, pt: 0xffa040, root: 130.8, scale: [0, 1, 4, 5, 7, 8, 10], bpm: 122},
+  {id: 'forge', n: 'Vulkanschlund', bosses: ['weaver', 'golem', 'wyrm'], mob: ['whelp', 'gob', 'brute', 'mush', 'dart', 'draugr'], boss: 'wyrm', hz: 'lava', sky: 0x240a0a, fog: 0x5c1c12, sun: 0xffd2a0, sunI: 2.2, hemi: [0xff9a6a, 0x3a1a24], hemiI: 1.05, wet: 0, ex: .7, torch: 0xff7a1c, floor: [0x4f4148, 0x43363e, 0x5d4a4c, 0x4a3a3a], wall: 0x483a42, trim: 0xb8693a, under: 0xff4a10, pt: 0xffa040, root: 130.8, scale: [0, 1, 4, 5, 7, 8, 10], bpm: 122},
   {id: 'star', n: 'Sturmzinne', bosses: ['frost', 'wyrm', 'golem'], mob: ['cult', 'whelp', 'brute', 'wolf', 'dart', 'spid', 'draugr', 'bones'], boss: 'golem', hz: 'rune', sky: 0x0c1018, fog: 0x2c3850, sun: 0xc8d8ff, sunI: 2.1, hemi: [0x8fa4d0, 0x2a2c40], hemiI: 1.2, torch: 0x8ad0ff, floor: [0x5a6272, 0x4c5464, 0x697284, 0x434a58], wall: 0x505a70, trim: 0xd0a850, under: 0x141c30, pt: 0xb8d8ff, root: 155.6, scale: [0, 2, 4, 6, 7, 9, 11], bpm: 116},
 ];

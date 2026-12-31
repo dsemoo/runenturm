@@ -1,17 +1,19 @@
 // Musik und Klänge, vollständig erzeugt
-let ac, out, mus, rev, noiseB, timer, cur = null, step = 0, next = 0, muted = false;
+let vMus = .42, vSfx = 1, ac, out, fxOut, mus, rev, noiseB, timer, cur = null, step = 0, next = 0, muted = false;
 const R = Math.random;
 export function unlock() {
-  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 5; out = ac.createGain(); out.gain.value = muted ? 0 : .8; out.connect(cp).connect(ac.destination);
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 5; out = ac.createGain(); out.gain.value = muted ? 0 : .8; out.connect(cp).connect(ac.destination); fxOut = ac.createGain(); fxOut.gain.value = vSfx; fxOut.connect(out);
     noiseB = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = R() * 2 - 1;
     const ir = ac.createBuffer(2, ac.sampleRate * 1.8, ac.sampleRate); for (let c = 0; c < 2; c++) { const a = ir.getChannelData(c); for (let i = 0; i < a.length; i++) a[i] = (R() * 2 - 1) * (1 - i / a.length) ** 3.2 }
-    rev = ac.createConvolver(); rev.buffer = ir; const rg = ac.createGain(); rg.gain.value = .32; rev.connect(rg).connect(out); mus = ac.createGain(); mus.gain.value = .42; mus.connect(out); mus.connect(rev); timer = setInterval(sched, 60) }
+    rev = ac.createConvolver(); rev.buffer = ir; const rg = ac.createGain(); rg.gain.value = .32; rev.connect(rg).connect(out); mus = ac.createGain(); mus.gain.value = vMus; mus.connect(out); mus.connect(rev); timer = setInterval(sched, 60) }
   if (ac.state !== 'running') ac.resume().catch(() => {});
 }
 export const setMute = m => { muted = m; if (out) out.gain.setTargetAtTime(m ? 0 : .8, ac.currentTime, .03) };
+// Lautstärke 0–10
+export function setVol(m, s) { vMus = m * .06; vSfx = s / 8; if (mus) { mus.gain.value = vMus; fxOut.gain.value = vSfx } }
 export const suspend = () => ac?.suspend().catch(() => {});
-function osc(t, f, f2, d, v, type = 'triangle', dest = out, a = .004) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(dest); o.start(t); o.stop(t + d + .02) }
-function hiss(t, f, f2, d, v, q = 1, type = 'bandpass', dest = out) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseB; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(g).connect(dest); s.start(t, R() * .5); s.stop(t + d + .02) }
+function osc(t, f, f2, d, v, type = 'triangle', dest = fxOut, a = .004) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2 !== f) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g).connect(dest); o.start(t); o.stop(t + d + .02) }
+function hiss(t, f, f2, d, v, q = 1, type = 'bandpass', dest = fxOut) { const s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseB; b.type = type; b.Q.value = q; b.frequency.setValueAtTime(f, t); b.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + d); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(b).connect(g).connect(dest); s.start(t, R() * .5); s.stop(t + d + .02) }
 const last = {};
 const SFX = {
   rivet: t => { hiss(t, 2600, 700, .07, .22); osc(t, 420, 130, .07, .13, 'square') }, boom: t => { osc(t, 150, 32, .42, .55, 'sine'); hiss(t, 900, 90, .4, .42, .7, 'lowpass'); hiss(t, 300, 80, .6, .2, .7, 'lowpass', rev) },
@@ -26,7 +28,7 @@ const SFX = {
   roar: t => { osc(t, 118, 46, 1.15, .5, 'sawtooth', rev, .08); osc(t, 83, 38, 1.2, .42, 'square', rev, .1); hiss(t, 380, 110, 1.15, .5, .7, 'lowpass') }, slam: t => { osc(t, 105, 26, .5, .7, 'sine'); hiss(t, 620, 60, .36, .5, .6, 'lowpass') }, clear: t => [392, 523, 659, 784].forEach((f, i) => { osc(t + i * .09, f, f, .5, .13, 'sawtooth', rev); osc(t + i * .09, f / 2, f / 2, .5, .1, 'square', rev) }),
   chest: t => { hiss(t, 260, 900, .16, .3, 1.2); [784, 988, 1175, 1568, 1976].forEach((f, i) => osc(t + .12 + i * .05, f, f, .42, .1, 'triangle', rev)) }, over: t => [392, 349, 311, 196].forEach((f, i) => osc(t + i * .24, f, f * .985, .9, .19, 'sawtooth', rev)), revive: t => [262, 392, 523, 784].forEach((f, i) => osc(t + i * .08, f, f, .5, .14, 'triangle', rev)),
 };
-export function sfx(n, gap = .045) { if (!ac || muted || ac.state !== 'running') return; const t = ac.currentTime; if (t - (last[n] || 0) < gap) return; last[n] = t; SFX[n](t) }
+export function sfx(n, gap = .045) { if (!ac || muted || !vSfx || ac.state !== 'running') return; const t = ac.currentTime; if (t - (last[n] || 0) < gap) return; last[n] = t; SFX[n](t) }
 // Spielt ein Rezept aus tracks.js
 export function music(t) { if (cur !== t) { cur = t; step = 0 } }
 function sched() {
