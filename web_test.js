@@ -7,7 +7,7 @@ const A=await open(),B=await open(),wait=ms=>A.waitForTimeout(ms);
 await A.tap('[data-a=coop]');await A.fill('#nm','Anna');await A.tap('[data-a=host]');await A.waitForFunction(()=>/^\d{4}$/.test(document.getElementById('lcode').textContent),null,{timeout:20000}).catch(()=>{});const code=await A.textContent('#lcode');assert(/^\d{4}$/.test(code),'kein Code: '+await A.textContent('#cerr'));
 await B.tap('[data-a=coop]');await B.fill('#nm','Ben');await B.fill('#code',code);await B.tap('[data-a=join]');await B.waitForFunction(()=>document.querySelectorAll('.sl b').length===2,null,{timeout:30000}).catch(async()=>console.log('Gast:',await B.textContent('#cerr')));await wait(1000);
 await A.waitForFunction(()=>document.querySelectorAll('.sl b').length===2,null,{timeout:10000}).catch(()=>{});assert.equal(await A.locator('.sl b').count(),2);assert.equal(await B.locator('.sl b').count(),2);
-await A.evaluate(()=>{});await A.tap('#ltw');await A.locator('.tw').nth(1).tap();await A.tap('#tgo');await wait(1500);assert((await B.textContent('#ltw')).includes('Frost Spire'),'Gast sieht Turm nicht');
+await A.evaluate(()=>{});await A.tap('#ltw');await A.locator('.tw').nth(1).tap();await A.tap('#tgo');await B.waitForFunction(()=>document.querySelector('#ltw').textContent.includes('Frost Spire'),null,{timeout:15000}).catch(()=>{});assert((await B.textContent('#ltw')).includes('Frost Spire'),'Gast sieht Turm nicht');
 await A.tap('[data-a=lgo]');await wait(9000);
 for(const p of[A,B])assert(await p.isVisible('#hud'),'kein Spiel');
 const t=async p=>(await p.textContent('#mates'))+' | '+(await p.textContent('#flo'));console.log('A:',await t(A),' B:',await t(B));

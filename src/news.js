@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '4.4', t: 'Gold und Kristall', l: [
+    ['Neu', 'Jede Figur hat in Ruhe ihre eigene Geste: Cleave brüllt, Howl heult, Flurry trommelt auf die Brust, Goblins kratzen sich am Kopf. Zu sehen in der Heldenauswahl und im Bestiarium'],
+    ['Grafik', 'Skins sitzen jetzt auf den neu modellierten Helden, mit echtem Gold und leuchtendem Kristall'],
+    ['Behoben', 'Die Eiszacken des Wolfs schweben nicht mehr über dem Rücken'],
+    ['Grafik', 'Die letzten Figuren sind fertig: Caramella, Phönix, Greif, Harpyie, Geier, Mumie und Kristallwesen'],
+  ]},
   {v: '4.3', t: 'Wähle deinen Weg', l: [
     ['Neu', 'Wegwahl: Vor manchen Ebenen stehen drei Türen. Links der geplante Raum, in der Mitte Händler oder ruhiger Raum, rechts ein Secret Room. Im Koop entscheidet der Gastgeber'],
     ['Neu', 'Merchant: Vor jedem Boss kannst du beim Händler rasten. Er verkauft Heiltrank, seltene Rune und Würfel gegen Splitter'],

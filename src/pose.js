@@ -20,6 +20,8 @@ export const POSE = {
   wolf: {c: 1.15, gl: 1, hd: .12, sn: .5}, rat: {c: 1.8, st: .8, hd: .08, sn: 1, tw: .7}, rhino: {c: .7, hd: .22, sn: .4, br: 2}, ramling: {c: 1.3, gl: .7}, ram: {c: .8, hd: .15, br: 2}, boar: {c: .95, hd: .15, sn: 1, br: 2}, croc: {c: .7, sy: 1, st: .7}, cerberus: {c: .9, gl: .5, br: 2}, chimera: {c: .9, gl: .5, br: 1.5}, griffin: {c: .85, hd: -.05, tw: .5}, pin: {c: 1.2, sn: .8, st: .7},
   spid: {c: 1.25}, scarab: {c: 1.4}, crab: {c: 1.3}, weaver: {c: .8}, scorpion: {c: .8}, spiderbot: {c: .75}, snake: {c: 1.15}, cobra: {c: .7}, devourer: {c: .6},
 };
+// Geste in Ruhe, alle 8 Sekunden: r brüllen · b auf die Brust trommeln · s am Kopf kratzen · l Ausschau halten · v verbeugen · f Muskeln zeigen · h heulen
+const GE = {bjorn: 'r', kaz: 'l', gnome: 'l', shield: 'v', mage: 'r', knight: 'r', archer: 'l', brokk: 'f', nia: 'l', tilda: 'v', oskar: 'b', rurik: 'f', yuki: 'h', grimm: 'v', freya: 'r', zara: 'b', gob: 's', goldi: 's', monkey: 's', thief: 'l', orc: 'r', king: 'r', bull: 'r', draugr: 'r', frost: 'r', gargoyle: 'f', bear: 'f', ginger: 'f', saw: 'f', ape: 'b', yeti: 'b', guard: 'v', priest: 'v', queen: 'v', mayor: 'v', bowman: 'l', fishman: 'l', beaver: 's', lumber: 'f'};
 const S = Math.sin, C = Math.cos, NONE = {}, rnd = n => { const x = S(n * 127.1) * 43758.5; return (x - Math.floor(x)) * 2 - 1 };
 export const poseOf = m => m.po ||= POSE[m.rig?.id.split('~')[0]] || NONE;
 // Blick springt ruckartig weiter und hält dann, wie bei wachen Tieren
@@ -30,6 +32,16 @@ export function posture(m, a, t, w) {
   if (m.kind === 'human' && at >= 0 && at <= 1 && a.kind !== 'aim' && a.kind !== 'staff') {
     const W = m.mv ? .22 : a.kind === 'slam' ? .62 : a.wind || .25, e = x => x * x * (3 - 2 * x), bk = at < W ? e(at / W) : Math.max(0, 1 - (at - W) / .08), go = at < W ? 0 : e(Math.min(1, (at - W) / .12)) * (1 - e(Math.min(1, Math.max(0, (at - W - .15) / Math.max(.1, .85 - W))))), L = B.hip.userData.y, f = a.alt ? 'R' : 'L', b = f === 'L' ? 'R' : 'L', q = 1 - sp * .8;
     B.hip.position.y -= L * (.05 * bk + .12 * go) * q; add('hip', -.1 * bk + .14 * go); add('leg' + f, (.12 * bk - .75 * go) * q); add('shin' + f, (.1 * bk + .55 * go) * q); add('leg' + b, (.1 * bk + .4 * go) * q); add('shin' + b, (.15 * bk + .25 * go) * q);
+  }
+  const ge = m.kind === 'human' && at < 0 && sp < .05 && GE[m.rig.id.split('~')[0]], u = (t % 8 - 5.4) / 2.2;
+  if (ge && u > 0 && u < 1) { const e = Math.min(1, u * 5, (1 - u) * 4), q = e * e * (3 - 2 * e), to = (b, x, y, z) => { const o = B[b]?.rotation; if (o) o.set(o.x + (x - o.x) * q, o.y + (y - o.y) * q, o.z + (z - o.z) * q) }, z = S(u * 38);
+    if (ge === 'r') { const k = u < .28 ? -.22 : .2; add('body', k * q + z * .012 * q); add('head', -.38 * q); add('jaw', .6 * q); to('armL', -.5, 0, 1.05); to('foreL', -.9, 0, 0); to('armR', -2.3, 0, -.45); to('foreR', -.3, 0, 0) }
+    if (ge === 'h') { add('body', -.2 * q); add('head', -.75 * q + z * .02 * q); add('jaw', .55 * q); to('armL', .35, 0, .5); to('armR', .35, 0, -.5) }
+    if (ge === 'b') { add('body', -.14 * q, z * .1 * q); add('head', -.22 * q); add('jaw', .4 * q); to('armL', -.75 - z * .3, -.55, .15); to('armR', -.75 + z * .3, .55, -.15); to('foreL', -1.9 + z * .35, 0, 0); to('foreR', -1.9 - z * .35, 0, 0) }
+    if (ge === 'f') { add('body', -.08 * q, S(u * 6.3) * .3 * q); to('armL', -.15, 0, 1.45); to('armR', -.15, 0, -1.45); to('foreL', -2 + z * .06, 0, 0); to('foreR', -2 - z * .06, 0, 0) }
+    if (ge === 's') { add('head', .05 * q, .15 * q, -.28 * q); to('armL', -2.25, 0, .75); to('foreL', -1.65 + z * .16, 0, 0) }
+    if (ge === 'l') { add('body', .1 * q, S(u * 6.3) * .3 * q); add('head', 0, S(u * 6.3) * .45 * q); to('armL', -1.75, -.25, .55); to('foreL', -1.75, 0, 0) }
+    if (ge === 'v') { add('body', .5 * q); add('head', .2 * q); to('armL', -.7, -.5, 0); to('foreL', -1.6, 0, 0) }
   }
   if (p === NONE) return;
   const br = S(t * 1.7) * .018 * (p.br || 0), look = p.tw ? dart(t * 1.4) * p.tw : 0, st = p.st ?? 1;
