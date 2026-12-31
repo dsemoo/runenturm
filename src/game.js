@@ -129,7 +129,7 @@ function doUlt(h, vis) {
 function meteor(x, z, d, r) { FX.decal({m: 0, x, z, r, c: 0xffa040, life: .55, a: .5}); g.falls.push({x, z, t: .55, l: .55, n: 'orb', c: 0xff7a1c, s: 1.1, f() { boomHit(x, z, r, d, 0xff7a1c, {burn: 1}); FX.debris(x, .3, z, 0x4a2a20, 7, 6) }}) }
 
 // Treffer am Gegner durch den eigenen Helden
-export function hit(e, d, o = {}) {
+export function hit(e, d, o = {}) { if (e.d.boss) d *= g.h.def.bk;
   if (e.hp <= 0 || e.gone || d <= 0) return; const h = g.h, S = g.S, pk = h.perks, soft = o.soft; let cr = !soft && R() < S.crit; if (cr) d *= 2; if (e.slowT > 0 || e.iceT > 0) d *= (pk.ice ? 1.7 : 1) * (h.def.id === 'oskar' ? 1.35 : 1); if (cr && h.def.id === 'grimm') heal(S.hp * .01); if (pk.exec && e.hp < e.max * .35) d *= 1 + .4 * pk.exec; if (pk.bers) d *= 1 + 1.2 * (1 - h.hp / S.hp); d *= .92 + R() * .16; if (!Number.isFinite(d)) return;
   if (e.d.block && !o.vis && Math.abs(angD(e.rot, Math.atan2((o.x ?? h.x) - e.x, (o.z ?? h.z) - e.z))) < 1 && !(e.iceT > 0) && e.st !== 'w') { d *= .4; if (!soft && R() < .35) { FX.num(e.x, 2.2, e.z, 'Schild', '#c8d4e4', 14); sfx('block', .3) } }
   if (h.pow > 0) d *= 1.5; const q = g.dmgOut.get(e.id) || {d: 0, s: 0, f: 0}; q.d += d; q.t = g.T; g.dmgOut.set(e.id, q); g.dealt += d; if (g.host) e.hp -= d; e.fl = .09; if (S.leech) { const a = h.down ? 0 : Math.min(h.lc, d * S.leech); h.lc -= a; h.hp = Math.min(S.hp, h.hp + a) }

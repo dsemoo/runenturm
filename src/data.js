@@ -34,7 +34,7 @@ export const HEROES = [
 ];
 
 // Rolle und zweite Attacke anheften, Werte an die Rolle anpassen
-for (const h of HEROES) { const k = KIT[h.id], r = ROLES[k.role]; Object.assign(h, {role: k.role, x2: k.x2, dr: r.dr, hp: Math.round(h.hp * r.hp), dmg: h.dmg * r.dmg * k.k, spd: h.spd * r.spd}) }
+for (const h of HEROES) { const k = KIT[h.id], r = ROLES[k.role]; Object.assign(h, {role: k.role, x2: k.x2, dr: r.dr, bk: r.boss || 1, hp: Math.round(h.hp * r.hp), dmg: h.dmg * r.dmg * k.k, spd: h.spd * r.spd}) }
 
 // Stufenpfad jedes Helden; zusätzlich gibt jede Stufe +2 % Leben und Schaden
 export const PATH = [[2, 'Flink', '+5 % Lauftempo'], [3, 'Funke', 'Ulti lädt 10 % schneller'], [5, 'Zäh', '+8 % Leben'], [10, 'Meisterwaffe', '+10 % Angriffstempo'], [20, 'Skin: Königsgold', 'Goldene Rüstung mit dunklem Stoff'], [30, 'Neue Attacke', ''], [40, 'Veteran', '+12 % Schaden'], [50, 'Skin: Sternenglut', 'Leuchtet, mit Sternenschweif']];

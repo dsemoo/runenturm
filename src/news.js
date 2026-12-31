@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '2.6', t: 'Bossbrecher', l: [
+    ['Helden', 'Tanks machen 60 % mehr Schaden gegen Bosse. Vorher dauerten ihre Bosskämpfe viel zu lange'],
+    ['Helden', 'Alle Heldenbilder sind neu: schärfer, und keine Waffe verdeckt mehr das Gesicht'],
+    ['Anzeige', 'Im Hochformat verdecken die Runensplitter nicht mehr deinen Lebensbalken. Den Vollbild-Knopf gibt es dort nur noch im Menü'],
+  ]},
   {v: '2.5', t: 'Feinschliff', l: [
     ['Menü', 'Neuer Endbildschirm mit deinem Helden, dem Weg durch den Turm und einem Tipp für den nächsten Lauf'],
     ['Koop', 'Neue Lobby mit Einladen-Knopf: Dein Freund bekommt einen Link, der den Code gleich einträgt'],

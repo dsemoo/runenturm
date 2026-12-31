@@ -1,6 +1,6 @@
-// Rollen: hp/dmg/spd sind Faktoren auf die Grundwerte, dr = Schaden, der immer abgezogen wird
+// Rollen: hp/dmg/spd sind Faktoren auf die Grundwerte, dr = Schaden, der immer abgezogen wird, boss = Faktor gegen Bosse
 export const ROLES = {
-  tank: {n: 'Tank', p: 'Tanks', c: '#5fa8ff', d: 'Hält viel aus und steht vorne. Macht dafür weniger Schaden.', ic: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', hp: 1.22, dmg: .85, spd: .95, dr: .08},
+  tank: {n: 'Tank', p: 'Tanks', c: '#5fa8ff', d: 'Hält viel aus und steht vorne. Macht wenig Schaden, bricht aber Bosse: 60 % mehr.', ic: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z', hp: 1.22, dmg: .85, spd: .95, dr: .08, boss: 1.6},
   sup: {n: 'Unterstützer', p: 'Unterstützer', c: '#6fe08a', d: 'Heilt und schützt sich und das Team.', ic: 'M12 4v16M4 12h16', hp: 1.08, dmg: .9, spd: 1, dr: 0},
   sin: {n: 'Assassine', p: 'Assassinen', c: '#ff5f8f', d: 'Wenig Leben, sehr schnell, sehr viel Schaden aus der Nähe.', ic: 'M19 3l-9 11M14 3h5v5M7 12l5 5M9 16l-5 5', hp: 1.14, dmg: 1.2, spd: 1.08, dr: .1},
   mark: {n: 'Schütze', p: 'Schützen', c: '#ffc04a', d: 'Schießt aus sicherer Entfernung. Hält wenig aus.', ic: 'M12 4a8 8 0 1 0 .1 0M12 1v6M12 17v6M1 12h6M17 12h6', hp: 1.02, dmg: 1, spd: 1, dr: 0},
