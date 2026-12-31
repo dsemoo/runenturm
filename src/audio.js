@@ -1,5 +1,5 @@
 // Musik und Klänge, vollständig erzeugt
-let ac, out, mus, rev, noiseB, timer, cur = null, step = 0, next = 0, lvl = 0, muted = false;
+let ac, out, mus, rev, noiseB, timer, cur = null, step = 0, next = 0, muted = false;
 const R = Math.random;
 export function unlock() {
   if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; ac = new A(); const cp = ac.createDynamicsCompressor(); cp.threshold.value = -16; cp.ratio.value = 5; out = ac.createGain(); out.gain.value = muted ? 0 : .8; out.connect(cp).connect(ac.destination);
@@ -27,17 +27,17 @@ const SFX = {
   chest: t => { hiss(t, 260, 900, .16, .3, 1.2); [784, 988, 1175, 1568, 1976].forEach((f, i) => osc(t + .12 + i * .05, f, f, .42, .1, 'triangle', rev)) }, over: t => [392, 349, 311, 196].forEach((f, i) => osc(t + i * .24, f, f * .985, .9, .19, 'sawtooth', rev)), revive: t => [262, 392, 523, 784].forEach((f, i) => osc(t + i * .08, f, f, .5, .14, 'triangle', rev)),
 };
 export function sfx(n, gap = .045) { if (!ac || muted || ac.state !== 'running') return; const t = ac.currentTime; if (t - (last[n] || 0) < gap) return; last[n] = t; SFX[n](t) }
-// Stimmung: b = Thema, i = Stufe (0 Menü, 1 Kampf, 2 Boss)
-export function music(b, i) { if (cur !== b) { cur = b; step = 0 } lvl = i }
-const PROG = [[0, 5, 3, 4], [0, 3, 5, 4], [0, 0, 5, 6], [0, 5, 6, 4]], MEL = [0, -1, 2, -1, 4, 2, -1, 1, 0, -1, 4, 5, 4, -1, 2, -1, 7, -1, 5, 4, -1, 2, 4, -1, 2, -1, 1, -1, 0, -1, -1, -1];
+// Spielt ein Rezept aus tracks.js
+export function music(t) { if (cur !== t) { cur = t; step = 0 } }
 function sched() {
-  if (!cur || ac.state !== 'running') return; if (next < ac.currentTime) next = ac.currentTime + .05; const s16 = 60 / (cur.bpm * (lvl === 2 ? 1.14 : lvl ? 1 : .78)) / 4;
-  while (next < ac.currentTime + .16) { const t = next, s = step % 64, bar = s >> 4, q = s % 16, P = PROG[(step >> 7) % 4], deg = d => cur.root * 2 ** ((cur.scale[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)) / 12), ch = P[bar];
-    if (q === 0) for (const n of [0, 2, 4]) { osc(t, deg(ch + n), deg(ch + n), s16 * 15, lvl ? .045 : .075, 'sawtooth', mus, .3); osc(t, deg(ch + n) * 1.006, deg(ch + n) * 1.006, s16 * 15, .04, 'triangle', mus, .3) }
-    if (lvl) { if (q % 4 === 0 || (lvl === 2 && q % 4 === 2)) osc(t, deg(ch) / 4 * (q === 14 ? 2 : 1), deg(ch) / 4, s16 * 2.6, .32, 'sawtooth', mus);
-      if (q === 0 || q === 6 || q === 8 || (lvl === 2 && q === 14)) osc(t, 135, 38, .2, .7, 'sine', mus); if (q === 4 || q === 12) { hiss(t, 1900, 900, .13, .28, .8, 'bandpass', mus); osc(t, 210, 120, .1, .2, 'triangle', mus) } if (q % 2 === 0) hiss(t, 8200, 6800, .035, q % 4 ? .1 : .055, 1, 'highpass', mus) }
-    else if (q % 4 === 0) osc(t, deg(ch + [0, 2, 4, 7][q >> 2]) * 2, deg(ch + [0, 2, 4, 7][q >> 2]) * 2, s16 * 7, .085, 'sine', mus);
-    const m = MEL[(step + (step >> 6 & 1) * 9) % 32]; if (m >= 0 && (step >> 5) % 4 !== 3 && (lvl || q % 4 === 0)) osc(t, deg(m + (bar === 3 ? 1 : 0)) * 2, deg(m + (bar === 3 ? 1 : 0)) * 2, s16 * (lvl ? 2.4 : 6), lvl === 2 ? .12 : .085, lvl === 2 ? 'square' : 'triangle', mus);
-    if (lvl === 2 && q % 2) osc(t, deg(ch + q % 7) * 2, deg(ch + q % 7) * 2, s16 * .9, .04, 'square', mus);
+  if (!cur || ac.state !== 'running') return; if (next < ac.currentTime) next = ac.currentTime + .05; const T = cur, s16 = 60 / T.bpm / 4;
+  while (next < ac.currentTime + .16) { const s = step % 16, bar = step >> 4, part = (bar >> 3) % 4, t = next + (s % 2 ? s16 * T.swing : 0), deg = d => T.root * 2 ** ((T.sc[((d % T.sc.length) + T.sc.length) % T.sc.length] + 12 * Math.floor(d / T.sc.length)) / 12), ch = T.ch[bar % T.ch.length];
+    if (s === 0) for (const n of T.sev ? [0, 2, 4, 6] : [0, 2, 4]) { const f = deg(ch + n); osc(t, f, f, s16 * 15, T.pv, T.pad, mus, s16 * 5); osc(t, f * 1.006, f * 1.006, s16 * 15, T.pv * .7, 'triangle', mus, s16 * 5) }
+    const b = T.bass[step % T.bass.length]; if (b !== '.') { const f = deg(ch + +b) / 2; osc(t, f, f, s16 * (T.bpm < 80 ? 12 : 2.4), T.low === 'sine' ? .34 : .16, T.low, mus, .01) }
+    if (part !== 3) { // jeder vierte Abschnitt atmet ohne Schlagzeug
+      if (T.k[s] === 'x') osc(t, 135, 38, .2, .6, 'sine', mus); if (T.s[s] === 'x') { hiss(t, 1900, 900, .13, .22, .8, 'bandpass', mus); osc(t, 210, 120, .09, .13, 'triangle', mus) } }
+    if (T.h[s] === 'x') hiss(t, 8200, 6800, .035, s % 4 ? .075 : .04, 1, 'highpass', mus);
+    const m = T.mel[step % T.mel.length]; if (m !== '.' && part !== 0) { const f = deg(+m + (part === 2 && bar % 4 === 3 ? 2 : 0)) * 2; osc(t, f, f, s16 * (T.bpm < 100 ? 6 : 2.6), T.mv, T.lead, mus, .008); if (part === 2) osc(t + s16 * 3, f * 2, f * 2, s16 * 3, T.mv * .25, 'sine', mus) }
+    else if (part === 0 && s % 8 === 0) { const f = deg(ch + (s ? 4 : 2)) * 2; osc(t, f, f, s16 * 7, T.mv * .6, 'sine', mus) }
     next += s16; step++ }
 }

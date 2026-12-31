@@ -1,4 +1,5 @@
 // Start, Bildschleife, Eingabe, Menü- und Koop-Ablauf
+import {TRACKS, pick} from './tracks.js';
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {MAT} from './geo.js';
@@ -31,7 +32,7 @@ function portraits() { const s = new T.Scene(); s.environment = scene.environmen
 let mTw = -1, mArena = null, mHero = null, mSel = -1, mRing = null;
 function menuScene(on) { if (!on) { if (mArena) { mArena.dispose(); mArena = null } if (mHero) { scene.remove(mHero.g); mHero.dispose(); mHero = null; mSel = -1 } if (mRing) { FX.drop(mRing); mRing = null } return }
   if (mArena && mTw !== S.tw) { mArena.dispose(); mArena = null; mSel = -1; if (mHero) { scene.remove(mHero.g); mHero.dispose(); mHero = null } }
-  if (!mArena) { FX.clear(); mTw = S.tw; mArena = buildArena(scene, 1, 77, true, S.tw); theme(mArena.th); air.weather(mArena.wx); music(mArena.th, 0) }
+  if (!mArena) { FX.clear(); mTw = S.tw; mArena = buildArena(scene, 1, 77, true, S.tw); theme(mArena.th); air.weather(mArena.wx); music(TRACKS.menu) }
   if (mSel !== S.sel) { mSel = S.sel; if (mHero) { scene.remove(mHero.g); mHero.dispose() } const h = HEROES[S.sel]; mHero = rig(skinned(h, S.sk[h.id])).make(MAT.norm); mHero.k = h.kind; mHero.t = 0; scene.add(mHero.g); if (mRing) FX.drop(mRing); mRing = FX.decal({m: 5, x: 0, z: 0, r: 1.7, c: h.col, life: 1e9, add: 1}); FX.burst(0, .3, 0, h.col, 26, 3, .5, .8, {g: -4}) } }
 function toMenu() { end(); net?.leave(); net = null; $('hud').hidden = true; $('wipe').classList.remove('on'); $('pick').hidden = true; menuScene(true); show('menu'); UI.menu(S, act) }
 
@@ -58,8 +59,9 @@ function hostGo() { if (!net?.host) return; rn++; g.pl = [net.me, ...order.slice
 function towers() { show('towers'); UI.towers(S, act, !!net) }
 const vibIcon = () => { document.querySelectorAll('[data-a=vib]').forEach(b => b.classList.toggle('off', !S.vib)); $('pvib').textContent = `Vibration: ${S.vib ? 'an' : 'aus'}` };
 // echter Schalter über dem Ulti-Knopf: nur so vibriert ein iPhone ab iOS 26.5
-const ux = $('ux'); ux.addEventListener('pointerdown', () => ult());
-setInterval(() => { const on = S.vib && g.on && g.h?.ult >= 1 && !g.h.down && !$('hud').hidden && !navigator.vibrate; ux.hidden = !on; if (on) { const r = $('bU'); Object.assign(ux.style, {left: r.offsetLeft + 'px', top: r.offsetTop + 'px', width: r.offsetWidth + 'px', height: r.offsetHeight + 'px'}) } }, 150);
+// Ulti sofort beim Berühren; der Schalter bleibt noch kurz liegen, damit das Loslassen ihn umlegt (= Vibration)
+const ux = $('ux'); let uxT = 0; ux.addEventListener('pointerdown', () => { uxT = performance.now(); ult() });
+setInterval(() => { const on = S.vib && g.on && (g.h?.ult >= 1 || performance.now() - uxT < 1500) && !g.h.down && !$('hud').hidden && !navigator.vibrate; ux.hidden = !on; if (on) { const r = $('bU'); Object.assign(ux.style, {left: r.offsetLeft + 'px', top: r.offsetTop + 'px', width: r.offsetWidth + 'px', height: r.offsetHeight + 'px'}) } }, 150);
 function act(a, k) {
   sfx('tap'); const h = HEROES[S.sel];
   if (a === 'sel') { S.sel = k; menuScene(true); UI.menu(S, act) }

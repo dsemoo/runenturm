@@ -1,5 +1,6 @@
 // Spielkern. Jeder Spieler rechnet den eigenen Helden (Treffer, Schaden, Beute) selbst,
 // der Gastgeber rechnet Gegner, Wellen und Stockwerke. Solo = Gastgeber ohne Gäste.
+import {TRACKS, pick} from './tracks.js';
 import * as T from 'three';
 import {MAT} from './geo.js';
 import {rig, animate} from './models.js';
@@ -46,7 +47,7 @@ function nextFloor() { g.fl++; g.wv = 0; g.ws = g.fl % 5 === 0 ? 1 : g.fl < 3 ? 
 export function enterFloor() {
   g.arena?.dispose(); for (const e of g.foes) giveModel(e.m); g.foes.length = 0; for (const e of g.dying) giveModel(e.m); g.dying.length = 0; for (const k of ['shots', 'esh', 'zones', 'pools', 'loot', 'falls', 'late']) g[k].length = 0; for (const t of g.turrets) giveModel(t.m); g.turrets.length = 0; if (g.chest) giveModel(g.chest.m); g.chest = null; FX.clear();
   g.arena = buildArena(g.scene, g.fl, g.seed, false, g.tw); g.ft = 0; const h = g.h, a = g.net ? (g.slot || 0) * 2.09 : 0; h.x = g.net ? Math.sin(a) * 1.3 : 0; h.z = 3.2 + (g.net ? Math.cos(a) * 1.3 : 0); h.vx = h.vz = 0; h.jp = null; if (h.down) revive(.5); if ((g.fl - 1) % 5 === 0) h.revived = 0; g.cam.x = h.x; g.cam.z = h.z; for (const m of g.mates.values()) m.ring = matRing(m);
-  music(g.arena.th, g.arena.boss ? 2 : 1); g.ui?.floor(); FX.decal({m: 5, x: h.x, z: h.z, r: 2.4, c: HEROES[h.i].col, life: 1.4, add: 1}); FX.burst(h.x, .4, h.z, HEROES[h.i].col, 24, 4, .5, .8, {g: -5});
+  music(TRACKS[pick(g.arena.th.id, g.arena.wx, g.arena.boss, g.fl)]); g.ui?.floor(); FX.decal({m: 5, x: h.x, z: h.z, r: 2.4, c: HEROES[h.i].col, life: 1.4, add: 1}); FX.burst(h.x, .4, h.z, HEROES[h.i].col, 24, 4, .5, .8, {g: -5});
 }
 function nextWave() { g.wv++; g.gw++; g.spawnT = g.wv === 1 ? 1.5 : .5; g.bossAdd = 0; const b = g.arena.boss; g.bud = b ? 0 : (5 + g.fl * 1.1 + g.wv * 1.8) * (1 + .4 * (nPl() - 1)); g.bossLeft = b ? 1 : 0; setPh('fight') }
 const capF = () => g.net ? MAXFOES - 4 : Math.min(20, 9 + g.fl * .9);
@@ -119,7 +120,7 @@ function meteor(x, z, d, r) { FX.decal({m: 0, x, z, r, c: 0xffa040, life: .55, a
 export function hit(e, d, o = {}) {
   if (e.hp <= 0 || e.gone || d <= 0) return; const h = g.h, S = g.S, pk = h.perks, soft = o.soft; let cr = !soft && R() < S.crit; if (cr) d *= 2; if (e.slowT > 0 || e.iceT > 0) d *= (pk.ice ? 1.7 : 1) * (h.def.id === 'oskar' ? 1.35 : 1); if (cr && h.def.id === 'grimm') heal(S.hp * .01); if (pk.exec && e.hp < e.max * .35) d *= 1 + .4 * pk.exec; if (pk.bers) d *= 1 + 1.2 * (1 - h.hp / S.hp); d *= .92 + R() * .16; if (!Number.isFinite(d)) return;
   const q = g.dmgOut.get(e.id) || {d: 0, s: 0, f: 0}; q.d += d; q.t = g.T; g.dmgOut.set(e.id, q); g.dealt += d; if (g.host) e.hp -= d; e.fl = .09; if (S.leech) { const a = h.down ? 0 : Math.min(h.lc, d * S.leech); h.lc -= a; h.hp = Math.min(S.hp, h.hp + a) }
-  if (!soft && !(h.spin > 0)) h.ult = Math.min(1, h.ult + (e.d.boss ? .009 : .012) * S.ult); if (!soft || d >= 4) FX.num(e.x, 1.4 + e.r * 1.4, e.z, Math.round(d), cr ? '#ffd23a' : o.col || '#ffffff', cr ? 25 : soft ? 13 : 17); FX.burst(e.x, .9, e.z, cr ? 0xffd23a : o.c || 0xffe0b0, cr ? 9 : 4, 5, .42, .3); sfx(cr ? 'crit' : 'hit'); if (cr) FX.stop(.02);
+  if (!soft && !(h.spin > 0)) h.ult = Math.min(1, h.ult + (e.d.boss ? .009 : .012) * S.ult); if (!soft || d >= 4) FX.num(e.x, 1.4 + e.r * 1.4, e.z, Math.round(d), cr ? '#ffd23a' : o.col || '#ffffff', cr ? 25 : soft ? 13 : 17); FX.burst(e.x, .9, e.z, cr ? 0xffd23a : o.c || 0xffe0b0, cr ? 9 : 4, 5, .42, .3); sfx(cr ? 'crit' : 'hit'); if (cr) FX.stop(.02); if (!soft) FX.shake(cr ? .12 : .05);
   const an = Math.atan2(e.x - (o.x ?? h.x), e.z - (o.z ?? h.z)), kn = (o.kn ?? 2.2) * (e.d.boss ? 0 : e.elite ? .4 : 1) / (e.d.val > 2.5 ? 2.5 : 1); e.kx += Math.sin(an) * kn; e.kz += Math.cos(an) * kn;
   if (soft) return;
   const bn = (pk.burn || 0) + (h.def.id === 'mage' ? 1 : 0); if (bn || o.burn) { e.burnT = 3; e.burnD = Math.max(e.burnD, S.dmg * .4 * Math.max(1, bn) / 3) }
@@ -241,7 +242,7 @@ function shotsTick(dt) {
   for (const l of g.late) { l.t -= dt; if (l.t <= 0) l.f() } g.late = g.late.filter(l => l.t > 0) }
 function loot(x, z, n, v, sp = 4) { if (g.loot.length > 130) return; const a = R() * PI2, s = sp * (.4 + R() * .7); g.loot.push({n, v, x, z, y: .6, vx: Math.sin(a) * s, vz: Math.cos(a) * s, vy: 4 + R() * 4, t: 0, r: R() * 6}) }
 function lootTick(dt) { const h = g.h; for (const l of g.loot) { l.t += dt; const d = hyp(h.x - l.x, h.z - l.z); if (l.t > .45 && !h.down && (l.mag || d < 2.6 + g.S.mag)) { l.mag = 1; l.v0 = (l.v0 || 4) + dt * 32; l.x += (h.x - l.x) / d * Math.min(d, l.v0 * dt); l.z += (h.z - l.z) / d * Math.min(d, l.v0 * dt); l.y += (.9 - l.y) * dt * 8 } else { l.vy -= 20 * dt; l.y += l.vy * dt; if (l.y < .3) { l.y = .3; l.vy = Math.abs(l.vy) > 2 ? -l.vy * .4 : 0; l.vx *= .5; l.vz *= .5 } l.x += l.vx * dt; l.z += l.vz * dt; g.arena.clamp(l, .3) }
-    FX.shot(l.n, l.x, l.y + Math.sin(g.T * 4 + l.r) * .06, l.z, g.T * 3 + l.r, l.n === 'gem' ? [.24, .38, .24] : .42, l.n === 'gem' ? 0x3fe0ff : 0xff4a5a); if (R() < dt * 2) FX.spark(l.x, l.y, l.z, l.n === 'gem' ? 0x8ff0ff : 0xff8a9a, .5, .4); if (l.t > .45 && d < .6 && !h.down) { l.dead = 1; if (l.n === 'gem') { g.coins += l.v * g.S.gold * .5; sfx('coin'); FX.spark(h.x, 1.2, h.z, 0x8ff0ff, .7, .25); g.ui?.coin() } else { heal(g.S.hp * l.v); sfx('heal') } } } g.loot = g.loot.filter(l => !l.dead) }
+    FX.shot(l.n, l.x, l.y + Math.sin(g.T * 4 + l.r) * .06, l.z, g.T * 3 + l.r, l.n === 'gem' ? [.24, .38, .24] : .42, l.n === 'gem' ? 0x3fe0ff : 0xff4a5a); if (R() < dt * 2) FX.spark(l.x, l.y, l.z, l.n === 'gem' ? 0x8ff0ff : 0xff8a9a, .5, .4); if (l.t > .45 && d < .6 && !h.down) { l.dead = 1; if (l.n === 'gem') { g.coins += l.v * g.S.gold * 1.25; sfx('coin'); FX.spark(h.x, 1.2, h.z, 0x8ff0ff, .7, .25); g.ui?.coin() } else { heal(g.S.hp * l.v); sfx('heal') } } } g.loot = g.loot.filter(l => !l.dead) }
 function hzTick(dt) { for (const z of g.arena.hz) if (z.mesh) { const p = (g.ft + z.ph) % 4.4, warn = p > 3 && p < 3.6; z.up = p > 3.6 && p < 4.25; const ty = z.up ? 0 : warn ? -.86 + Math.sin(g.ft * 50) * .02 : -1.7; z.mesh.position.y += (ty - z.mesh.position.y) * Math.min(1, dt * (z.up ? 30 : 9)); if (z.up && !z.was) { if (hyp(z.x - g.h.x, z.z - g.h.z) < 9) sfx('swing', .3); FX.puff(z.x, .1, z.z, 0x8a8a90, 5, 2, .7) } z.was = z.up } }
 
 // ---------- Gegner ----------
