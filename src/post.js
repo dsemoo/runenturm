@@ -41,8 +41,10 @@ float hi=max(c.r,max(c.g,c.b));
 float lit=1.;if(d<1.){float ao=mix(L.r,1.,smoothstep(1.,3.,hi));c*=mix(cool*.55,vec3(1.),ao);lit=cloud(p);c*=mix(cool*.5,warm,lit);vec3 T=texture2D(tT,u).rgb;c=c*(1.+T*tk)+T*.012;c=mix(c,sky*vec3(.4,.42,.46)*(.7+.6*vn(p.xz*.16+t*.05))+T*.03,smoothstep(-.6,-9.,p.y)*.8*ab);}
 // nasser Boden: Strahl an der Ebene spiegeln und durch das Bild verfolgen
 if(p.y>-.14&&p.y<.13&&d<1.&&wet>.02){float pud=smoothstep(.42,.62,vn(p.xz*.55+3.)*.65+vn(p.xz*1.7)*.35)*.8+.2;
-vec2 rp=(vec2(vn(p.xz*5.+t*1.3),vn(p.xz*5.-t*1.1))-.5)*.09;vec3 v=normalize(p-cp),r=reflect(v,normalize(vec3(rp.x,1.,rp.y)*vec3(clamp(-v.y*2.,.2,1.),1.,clamp(-v.y*2.,.2,1.))));float s=.12+ign(gl_FragCoord.xy)*.05;vec3 rc=sky*.55;
-for(int i=0;i<RS;i++){vec3 q=p+r*s;vec4 e=VP*vec4(q,1.);vec2 k=e.xy/e.w*.5+.5;if(k.x<0.||k.x>1.||k.y>1.||k.y<0.)break;float dd=texture2D(tD,k).r;vec3 h=wpos(k,dd);float df=length(q-cp)-length(h-cp);if(df>0.&&df<.55&&h.y>.12){rc=min(texture2D(tC,k).rgb,vec3(4.));break;}s*=1.33;s+=.04;}
+vec2 rp=(vec2(vn(p.xz*5.+t*1.3),vn(p.xz*5.-t*1.1))-.5)*.09;vec3 v=normalize(p-cp),r=reflect(v,normalize(vec3(rp.x,1.,rp.y)*vec3(clamp(-v.y*2.,.2,1.),1.,clamp(-v.y*2.,.2,1.))));float s=.12+ign(gl_FragCoord.xy)*.05,s0=0.;vec3 rc=sky*.55;
+for(int i=0;i<RS;i++){vec3 q=p+r*s;vec4 e=VP*vec4(q,1.);vec2 k=e.xy/e.w*.5+.5;if(k.x<0.||k.x>1.||k.y>1.||k.y<0.)break;float dd=texture2D(tD,k).r;vec3 h=wpos(k,dd);float df=length(q-cp)-length(h-cp);if(df>0.&&df<.3+s*.35&&h.y>.12){// Treffer einkreisen und weich abtasten, sonst rastert die Spiegelung
+float a=s0,b=s;for(int j=0;j<5;j++){float m=(a+b)*.5;q=p+r*m;e=VP*vec4(q,1.);vec2 g=e.xy/e.w*.5+.5;if(length(q-cp)>length(wpos(g,texture2D(tD,g).r)-cp)){b=m;k=g;}else a=m;}
+vec2 E=smoothstep(vec2(0.),vec2(.06),k)*smoothstep(vec2(0.),vec2(.06),1.-k);vec3 bl4=(texture2D(tS1,k+px*vec2(2.,1.)).rgb+texture2D(tS1,k+px*vec2(-2.,-1.)).rgb+texture2D(tS1,k+px*vec2(1.,-3.)).rgb+texture2D(tS1,k+px*vec2(-1.,3.)).rgb)*.25;rc=mix(rc,min(bl4,vec3(4.)),E.x*E.y);break;}s0=s;s*=1.33;s+=.04;}
 float gl=pow(max(0.,dot(r,normalize(sd))),60.);float f=.1+.9*pow(1.-max(0.,-v.y),2.5);c=mix(c,rc,clamp(wet*pud*f*1.5,0.,.75))+sc*gl*wet*pud*1.6*lit;}
 c+=sc*max(0.,L.g-.12)*vol*ab;
 c+=texture2D(tB,u).rgb*bl;

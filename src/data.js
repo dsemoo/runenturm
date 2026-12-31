@@ -119,8 +119,8 @@ export const FOES = [
   {id: 'wyrm', boss: 1, name: 'Ashwing', hp: 1500, dmg: 23, spd: 2.1, r: 1.45, kind: 'dragon', c: 0xff5a1c, sc: 1},
   {id: 'golem', boss: 1, name: 'Monolith', hp: 1650, dmg: 20, spd: 1.7, r: 1.4, kind: 'golem', c: 0xb79bff, sc: 1.1},
   // m = geliehene Figur
-  {id: 'dart', m: 'bowman', hp: 26, dmg: 9, spd: 2.8, r: .4, val: 1.7, ai: 'venom', kind: 'aim', rng: 7.5, wind: .9, cd: 2.8, c: 0x8aff4a, sc: 1.08},
-  {id: 'brute', m: 'draugr', hp: 100, dmg: 22, spd: 2.1, r: .75, val: 3.4, ai: 'leap', kind: 'slam', rng: 6.5, wind: 1.25, cd: 3.4, c: 0xff6a3a, sc: 1.18},
+  {id: 'dart', m: 'hexer', hp: 26, dmg: 9, spd: 2.8, r: .4, val: 1.7, ai: 'venom', kind: 'aim', rng: 7.5, wind: .9, cd: 2.8, c: 0x8aff4a, sc: 1.08},
+  {id: 'brute', m: 'orc', hp: 100, dmg: 22, spd: 2.1, r: .75, val: 3.4, ai: 'leap', kind: 'slam', rng: 6.5, wind: 1.25, cd: 3.4, c: 0xff6a3a, sc: 1.18},
   // Bewohner der neuen Türme. fx: Farbe, split: teilt sich, block: Schild vorn, hr: Sprungradius
   {id: 'crab', hp: 24, dmg: 9, spd: 3, r: 0.5, val: 1, ai: 'melee', kind: 'spider', rng: 1.5, wind: 0.55, cd: 1, c: 0xff6a4a, fx: 9},
   {id: 'jelly', hp: 26, dmg: 10, spd: 2, r: 0.45, val: 1.6, ai: 'ring', kind: 'float', rng: 3.4, wind: 0.9, cd: 2.6, c: 0xb08aff, fx: 9},

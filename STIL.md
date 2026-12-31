@@ -15,3 +15,17 @@ Budget: höchstens 25.000 Punkte und drei Texturen mit 1024 Pixeln je Figur, gel
 
 Ablauf: Entwurf in `src/heroes.js` oder `src/models.js`, dann `tools/sculpt` (Blender) verschmilzt, vergibt Materialien und backt; `pack.py` legt die Dateien in `src/fig/` ab. Fehlt eine Datei, zeigt das Spiel den Entwurf.
 Nach jeder Formänderung muss die Figur neu gebacken werden, sonst passen Netz und Skelett nicht zusammen (`fig_test.mjs` prüft das).
+
+## Normale Gegner
+- Kleidung ist glatt: Muskelpakete nur bei nackter Haut oder Bossen (`sm` in `human()`).
+- Gold nur, wo es zur Figur gehört (`trim`). Sonst Leder und Eisen. Keine zwei Figuren tragen dieselben Beschläge.
+- Augen müssen aus der Spielkamera lesbar sein: Helm- und Hutkante liegt über der Braue.
+- Jede Gegnerart hat ein eigenes Modell, nie nur eine umgefärbte Kopie.
+- Gebacken mit 512er Texturen und rund 4000 Flächen, Helden und Bosse mit 1024 und rund 11000.
+
+## Klang
+- Jeder Turm hat ein Rauschbett und zwei seltene Einzelklänge (`AMB` in `audio.js`), Regen und Sturm liegen darüber. Immer deutlich leiser als Treffer.
+
+## Körpersprache
+- `src/pose.js` gibt jeder Kreatur Tempo, Haltung und Eigenheiten. Neue Figur = neue Zeile dort, nie der Standardgang.
+- Prüffrage: Erkennt man die Kreatur schon am Gang, wenn man nur den Schatten sieht?

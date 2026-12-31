@@ -1,7 +1,7 @@
 // Oberfläche: Menüs, HUD, Buff-Karten. Fremde Texte nur über textContent.
 import {HINT} from './codex.js';
 import {S as SV} from './save.js';
-import {SUR} from './surprise.js';
+import {SUR, waysOf} from './surprise.js';
 import {HEROES, PERKS, PERK, RAR, META, metaCost, BIOMES, PATH, SKINS, level, xpAt} from './data.js';
 export {level};
 import {ROLES} from './roles.js';
@@ -33,7 +33,7 @@ export const hooks = { // vom Spielkern gerufen
   toast, banner, praise, multi,
   hint(k) { if (!HINT[k] || SV.hk.includes(k)) return; SV.hk.push(k); toast(HINT[k], 3400) },
   floor() { const th = g.arena.th; $('flo').textContent = `Ebene ${g.fl}/15 · ${th.n}`; $('wipe').classList.remove('on'); if (!g.arena.boss) banner(`Ebene ${g.fl}`, g.sur ? SUR[g.sur][0] : th.n); $('boss').hidden = true; if (g.fl === 1) setTimeout(() => g.on && g.fl === 1 && toast('Lauf mit dem Stick. Angriffe treffen von selbst, sobald ein Gegner nah ist.', 5000), 2300); else if (g.sur) { const f = g.fl; setTimeout(() => g.on && g.fl === f && toast(SUR[g.sur][1], 3800), 1500) } },
-  phase(p) { const w = $('wav'); w.hidden = !!g.arena?.boss; w.replaceChildren(...Array.from({length: g.ws}, (_, i) => el('i', i + 1 < g.wv || (i + 1 === g.wv && p !== 'fight') ? 'on' : i + 1 === g.wv ? 'cu' : ''))); if (p === 'travel') $('wipe').classList.add('on'); if (p !== 'pick' && cards && !chosen) hooks.autoPick(); if (p === 'over') { $('pick').hidden = true; cards = null; hooks.onOver() } },
+  phase(p) { ways(p === 'way'); const w = $('wav'); w.hidden = !!g.arena?.boss; w.replaceChildren(...Array.from({length: g.ws}, (_, i) => el('i', i + 1 < g.wv || (i + 1 === g.wv && p !== 'fight') ? 'on' : i + 1 === g.wv ? 'cu' : ''))); if (p === 'travel') $('wipe').classList.add('on'); if (p !== 'pick' && cards && !chosen) hooks.autoPick(); if (p === 'over') { $('pick').hidden = true; cards = null; hooks.onOver() } },
   boss(e) { bossE = e; $('boss').hidden = !e; if (e) { const n = e.d.name; $('boss').children[0].textContent = n; $('boss').style.setProperty('--rg', rageAt() * 100 + '%'); intro(e) } },
   perks() { const w = $('perks'); w.replaceChildren(...PERKS.filter(p => g.h.perks[p.id]).map(p => { const e = el('div', 'pi'); e.style.setProperty('--c', RAR[p.r].c); e.innerHTML = svg(p.ic); if (g.h.perks[p.id] > 1) e.append(el('b', '', g.h.perks[p.id])); return e })) },
   coin() { $('coin').textContent = Math.floor(g.coins) },
@@ -48,15 +48,28 @@ export const hooks = { // vom Spielkern gerufen
 };
 function draw() {
   $('cards').replaceChildren(...cards.map((p, i) => { const n = (g.h.perks[p.id] || 0) + 1, b = el('button', 'cd r' + p.r); b.style.setProperty('--c', RAR[p.r].c); b.style.animationDelay = i * .09 + 's'; const sy = (p.syn || []).filter(s => g.h.perks[s] || (s === 'burn' && g.h.def.id === 'mage')); b.innerHTML = `<span class="cm">${svg(p.ic)}</span>`; const pp = el('div', 'cp'); pp.append(...Array.from({length: p.max}, (_, k) => el('i', k < n - 1 ? 'on' : k === n - 1 ? 'nw' : ''))); pp.setAttribute('aria-label', `Stufe ${n} von ${p.max}`); b.append(el('h3', '', p.n), el('small', '', RAR[p.r].n), el('p', '', p.d(n)), pp); if (sy.length) b.append(el('em', '', 'Verstärkt ' + PERK[sy[0]].n)); b.onclick = () => take(i); return b }));
-  const r = $('reroll'); r.textContent = `Neu würfeln (${g.rerolls})`; r.hidden = !g.rerolls }
+  const r = $('reroll'); r.textContent = `Neu würfeln (${g.rerolls})`; r.hidden = !g.rerolls; wares() }
+// Wegwahl vor manchen Ebenen: drei Türen, im Koop entscheidet der Gastgeber
+const ROOM = {gems: ['M6 3h12l4 6-10 12L2 9zM2 9h20M9 9l3 12 3-12', '#57e6ff'], dark: ['M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10', '#8a7ac8'], spring: ['M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11M12 11v6M9 14h6', '#4ae0a0'], giant: ['M12 21V4M6 10l6-6 6 6M4 21h16', '#ff7a4a'], swarm: ['M5 6h3v3H5zM16 6h3v3h-3zM10 12h4v4h-4zM4 17h3v3H4zM17 17h3v3h-3z', '#ff5a6a'], goldi: ['M8 7c-6 4-6 14 4 14s10-10 4-14M8 7l-1-4h10l-1 4zM12 11v6', '#ffc83a'], mimic: ['M3 11c0-8 18-8 18 0v9H3zM3 11l3 3 3-3 3 3 3-3 3 3 3-3', '#ff8a3a'], shop: ['M3 9l2-6h14l2 6c0 3-4 3-4.500 0 0 3-4.500 3-4.500 0 0 3-4.500 3-4.500 0C7 12 3 12 3 9M5 12v9h14v-9M10 21v-5h4v5', '#ffb43a'], shrine: ['M12 2l5 8-5 8-5-8zM4 21h16M7 18h10', '#ffa02a'], wind: ['M3 8h11a3 3 0 1 0-3-3M3 13h16a3 3 0 1 1-3 3M3 18h7', '#9ad8ff'], stars: ['M14 3l2 5 5 .4-4 3.400 1.300 5L14 14l-4.300 2.800 1.300-5-4-3.400 5-.4zM3 21l5-5', '#ffe27a'], elite: ['M4 19h16M4 16l-1-9 5 4 4-7 4 7 5-4-1 9z', '#ff5ad8'], luck: ['M6 9V3l4 3h4l4-3v6a6 7 0 0 1-12 0M9.500 10h.1M14.500 10h.1M12 12v1M5 21c2-4 12-4 14 0', '#7ae86a'], secret: ['M8 8a4 4 0 1 1 6 3.500c-1.500 1-2 1.500-2 3.500M12 19v.1', '#c07aff']};
+function ways(on) {
+  $('way').hidden = !(on && g.host); if (!on) return; if (!g.host) return hooks.toast('Der Gastgeber wählt den Weg', 3000);
+  $('ways').replaceChildren(...waysOf(g.seed, g.fl + 1).map((k, i) => { const id = i === 2 ? 'secret' : k, [n, d] = i === 2 ? ['Secret Room', 'Niemand weiß, was hinter dieser Tür wartet.'] : SUR[k], b = el('button', 'cd'); b.style.setProperty('--c', ROOM[id][1]); b.style.animationDelay = i * .09 + 's'; b.innerHTML = `<span class="cm">${svg(ROOM[id][0])}</span>`; b.append(el('h3', '', n), el('p', '', d)); b.onclick = () => { if (g.ph !== 'way' || g.nway != null) return; g.nway = i; b.classList.add('ch'); sfx('pick') }; return b })); sfx('card');
+}
+// Händler: jede Ware einmal je Besuch, bezahlt wird mit den Splittern dieses Laufs
+const WARE = [['Potion', 'Heilt 50 % Leben', 40, () => { g.h.hp = Math.min(g.S.hp, g.h.hp + g.S.hp * .5) }, () => g.h.hp < g.S.hp], ['Rune Box', 'Eine zufällige seltene Rune', 110, () => { const p = offer(1, 1)[0]; if (!p) return; addPerk(p.id, true); hooks.perks(); hooks.toast(p.n + ': ' + p.d(g.h.perks[p.id]), 3200); cards = cards.filter(c => (g.h.perks[c.id] || 0) < c.max); if (!cards.length) cards = offer(3) }, () => true], ['Dice', 'Zweimal neu würfeln', 30, () => { g.rerolls += 2 }, () => true]];
+export const price = i => Math.round(WARE[i][2] * (1 + g.fl * .25) / 5) * 5;
+function wares() {
+  const w = $('wares'); w.hidden = !(g.sur === 'shop' && g.wv >= g.ws); if (w.hidden) return;
+  w.replaceChildren(el('span', 'have', `Du hast ${Math.floor(g.coins)} Splitter`), ...WARE.map(([n, d, , f, ok], i) => { const b = el('button', 'wr'), p = price(i), sold = g.sold.includes(i); b.append(el('b', '', n), el('small', '', d), el('i', '', sold ? 'Verkauft' : p)); b.disabled = sold || g.coins < p || !ok(); b.onclick = () => { if (g.sold.includes(i) || g.coins < p || !ok() || chosen || !cards) return; g.sold.push(i); g.coins -= p; f(); hooks.coin(); sfx('coin'); draw() }; return b })) }
 $('reroll').onclick = () => { if (!g.rerolls || chosen || !cards) return; g.rerolls--; cards = offer(3, g.arena.boss ? 2 : g.sur === 'luck' ? 1 : 0); draw(); sfx('card') };
-export function take(i) { if (!cards || chosen || !cards[i]) return; chosen = true; const p = cards[i]; $('cards').children[i]?.classList.add('ch'); addPerk(p.id); sfx(p.r > 2 ? 'legend' : 'pick'); setTimeout(() => { if (chosen) { cards = null; if (g.net && g.ph === 'pick') { $('cards').replaceChildren(el('p', '', 'Warte auf deine Gefährten …')); $('reroll').hidden = true } else $('pick').hidden = true } }, 380) }
+export function take(i) { if (!cards || chosen || !cards[i]) return; chosen = true; const p = cards[i]; $('cards').children[i]?.classList.add('ch'); addPerk(p.id); sfx(p.r > 2 ? 'legend' : 'pick'); setTimeout(() => { if (chosen) { cards = null; if (g.net && g.ph === 'pick') { $('cards').replaceChildren(el('p', '', 'Warte auf deine Gefährten …')); $('reroll').hidden = $('wares').hidden = true } else $('pick').hidden = true } }, 380) }
 
 // ---------- pro Bild ----------
 const ring = (b, v) => { const s = (283 * (1 - v)).toFixed(0); if (b._s !== s) { b._s = s; b.querySelector('.v').style.strokeDashoffset = s } };
 export function hud() {
   const h = g.h; if (!h) return; const f = Math.max(0, h.hp / g.S.hp), k = Math.round(h.hp) + '/' + g.S.hp; if (k !== lastHp) { lastHp = k; const b = document.querySelector('#me .bar'); b.classList.toggle('lo', f < .3); b.children[0].style.transform = b.children[1].style.transform = `scaleX(${f})`; b.children[2].textContent = Math.ceil(h.hp) + ' / ' + g.S.hp }
   ring($('bD'), 1 - h.dg / (2.1 * g.S.dcd)); ring($('bU'), h.ult); { const b = $('bS'), t = h.scd > 0 ? Math.ceil(h.scd) : ''; ring(b, 1 - h.scd / (h.def.x2[2] * g.S.scd)); b.classList.toggle('rdy', !t && !h.down); if (b._t !== t) { b._t = t; b.lastChild.textContent = t } } $('bU').classList.toggle('rdy', h.ult >= 1 && !h.down); if (bossE) { const u = Math.max(0, bossE.hp / bossE.max), b = $('boss').querySelector('.bar'); $('boss').classList.toggle('rg', !!bossE.rage); b.children[0].style.transform = b.children[1].style.transform = `scaleX(${u})` } for (const m of g.mates.values()) if (m.bar) m.bar.style.transform = `scaleX(${m.max ? Math.min(1, m.hp / m.max) : 0})`;
+  if (!$('way').hidden) $('wtime').textContent = `${Math.ceil(g.tl ?? 15)} s`;
   if (!$('pick').hidden) { $('ptime').textContent = g.net ? `${Math.ceil(g.tl ?? 25)} s` : ''; if (!cards && g.ph !== 'pick') $('pick').hidden = true } }
 export function bars(cam) { return c => { if (!g.h || !g.arena) return; const bar = (x, y, w, f, col) => { c.fillStyle = 'rgba(8,6,14,.8)'; c.fillRect(x - w / 2 - 1.5, y - 1.5, w + 3, 7); c.fillStyle = col; c.fillRect(x - w / 2, y, w * Math.max(0, f), 4) };
   for (const e of g.foes) if (!e.d.boss && e.hp < e.max && e.born > .5) { const [x, y] = FX.proj(cam, e.x, 1.55 * e.sc + (e.d.fly ? 1.1 : .35), e.z); bar(x, y, e.elite ? 46 : 28, e.hp / e.max, e.elite ? '#ffb43a' : '#ff5a48') }

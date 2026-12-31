@@ -1,5 +1,25 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '4.3', t: 'Wähle deinen Weg', l: [
+    ['Neu', 'Wegwahl: Vor manchen Ebenen stehen drei Türen. Links der geplante Raum, in der Mitte Händler oder ruhiger Raum, rechts ein Secret Room. Im Koop entscheidet der Gastgeber'],
+    ['Neu', 'Merchant: Vor jedem Boss kannst du beim Händler rasten. Er verkauft Heiltrank, seltene Rune und Würfel gegen Splitter'],
+    ['Neu', 'Parade: Wer erst im letzten Moment ausweicht, wirft den Angriff zurück, trifft alle Gegner ringsum und lädt die Ultimate'],
+    ['Neu', 'Dein Lager im Menü wächst mit: Das Portal bekommt für jeden bezwungenen Turm eine Rune, die Schmiede wird mit jedem Ausbau größer'],
+    ['Neu', 'Orc Brute und Cursed Gnome: Zwei Gegner haben endlich ihre eigene Gestalt, mit Kriegsaxt, Stoßzähnen und leuchtenden Runen in der Haut'],
+    ['Neu', 'Jeder Turm klingt jetzt nach sich selbst: Tropfen in der Gruft, Glut im Vulkan, Böen im Eis, Regen und Donner bei Sturm'],
+    ['Neu', 'Treffer sind spürbar: Gegner zucken in Schlagrichtung zurück, kippen beim Tod um und lösen sich auf'],
+    ['Neu', 'Jede Kreatur bewegt sich nach ihrer Art: Goblins ducken sich, Wölfe galoppieren, Affen laufen auf allen Vieren, Mumien schlurfen, Orks stapfen, Roboter rucken'],
+    ['Neu', 'Schläge haben Gewicht: Figuren lehnen sich beim Ausholen zurück und machen beim Treffer einen Ausfallschritt'],
+    ['Grafik', 'Die Mumie ist neu gewickelt, mit Gesicht, losen Bandagen und Skarabäus-Amulett'],
+    ['Besser', 'Beim Händler siehst du jetzt, wie viele Splitter du hast. Hinweise verdecken keine Überschrift mehr'],
+    ['Grafik', 'Alle Heldenbilder im Shop, Profil und Spiel zeigen jetzt die fein modellierten Figuren'],
+    ['Grafik', 'Greif, Phönix, Harpyie und Geier haben echte Flügel mit gefächerten Federn'],
+    ['Grafik', 'Fast alle normalen Gegner neu modelliert (die letzten folgen gleich), mit glatter Kleidung, passenden Gürteln und lesbaren Gesichtern'],
+    ['Grafik', '39 von 42 Bossen sind neu modelliert (die letzten folgen gleich), mit eigenen Materialien wie Fell, Schuppen, Leder und Metall'],
+    ['Grafik', 'Skelettkrieger, Wolf und alle Vierbeiner neu gebaut: Muskeln, Gelenke, Pfoten und Hufe'],
+    ['Grafik', 'Spiegelungen auf nassem Boden sind jetzt glatt statt körnig'],
+    ['Verbessert', 'Figuren, die lange nicht zu sehen waren, geben ihren Speicher frei. Das schont das Handy'],
+  ]},
   {v: '4.2', t: 'Modellierte Helden', l: [
     ['Neu', 'Neuer Held: Cleave, der Viking Berserker. Zweihandaxt mit Runen, Skull Leap und Blood Frenzy. Je weniger Leben er hat, desto härter schlägt er zu'],
     ['Grafik', 'Alle 16 Helden sind neu modelliert: durchgehende Körper statt einzelner Teile, mit echtem Fell, Schuppen, Leder, Holz, Stoff und gehämmertem Metall'],

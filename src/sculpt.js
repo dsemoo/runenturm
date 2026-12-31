@@ -10,12 +10,18 @@ export function parse(buf) {
   g.setIndex(new T.BufferAttribute(new Uint16Array(buf, o, h.i), 1)); return g;
 }
 const tex = (url, srgb) => new T.TextureLoader().loadAsync(url).then(t => { t.flipY = false; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; return t });
-export async function load(base, id) {
-  const [b, c, n, o] = await Promise.all([fetch(base + id + '.bin').then(r => { if (!r.ok) throw Error(id); return r.arrayBuffer() }), tex(base + id + '_c.webp', 1), tex(base + id + '_n.webp'), tex(base + id + '_o.webp')]);
+export async function load(base, name) { const [id, sk = ''] = name.split('~'); // Skins teilen sich Netz und Relief, nur Farbe und Metall sind eigene Karten
+  const [b, c, n, o] = await Promise.all([fetch(base + id + '.bin').then(r => { if (!r.ok) throw Error(id); return r.arrayBuffer() }), tex(`${base}${id}_${sk}c.webp`, 1), tex(base + id + '_n.webp'), tex(`${base}${id}_${sk}o.webp`)]);
   return {geo: parse(b), maps: {c, n, o}};
 }
 // Figuren mit Dateien in fig/. Geladen wird erst, was wirklich zu sehen ist; bis dahin (oder ohne Netz) steht die gebaute Fassung da
-export const FIG = new Set('kaz bjorn king wyrm mayor bull gnome shield mage knight archer brokk nia tilda oskar rurik yuki grimm freya zara'.split(' '));
-export function preload(r) { if (r.sc !== undefined || !FIG.has(r.id) || globalThis.location?.protocol === 'file:') return; // als lose Datei geöffnet gibt es nichts nachzuladen
-  r.sc = 0; load('fig/', r.id).then(a => { r.sc = {geo: a.geo, mats: looks(a.maps)} }, () => {}) }
-export function look(m, k) { const r = m.rig; preload(r); if (r.sc) { m.mesh.geometry = r.sc.geo; m.mesh.material = r.sc.mats[k] } else m.mesh.material = MAT[k] }
+export const FIG = new Set('kaz bjorn king wyrm mayor bull gnome shield mage knight archer brokk nia tilda oskar rurik yuki grimm freya zara frost weaver golem ooze widow yeti chimera puffer manta kraken cupcake ginger ram stamper spiderbot clock boar saw treant sockbeast pin bear croc ape cerberus ratking gargoyle scorpion cobra pharao mirror devourer heart bones bowman gob draugr cult mush wolf whelp spid crab jelly fishman urchin gummy ginger1 cane macaron cherub ramling cloudy bot drone springer coil beaver lumber woodling wasp sock button plush needle monkey snake rhino rat guard thief bomber scarab jackal priest shade eye voidling goldi mimic orc hexer'.split(' '));
+// Speicherschutz fürs Handy: über MAX geladene Figuren fliegt raus, wer 30 Sekunden nicht zu sehen war
+export const MAX = 14, idle = (list, now) => list.length < MAX ? [] : list.filter(r => now - r.seen > 3e4).sort((a, b) => a.seen - b.seen).slice(0, list.length - MAX + 1);
+const live = [];
+function drop(r) { live.splice(live.indexOf(r), 1); r.sc.geo.dispose(); for (const m of Object.values(r.sc.mats)) m.dispose(); for (const t of Object.values(r.sc.maps)) t.dispose(); r.sc = undefined }
+export function preload(r) {
+  r.seen = performance.now(); if (r.sc !== undefined || !FIG.has(r.id.split('~')[0]) || globalThis.location?.protocol === 'file:') return; // als lose Datei geöffnet gibt es nichts nachzuladen
+  r.sc = 0; load('fig/', r.id).then(a => { idle(live, performance.now()).forEach(drop); r.sc = {geo: a.geo, maps: a.maps, mats: looks(a.maps)}; live.push(r) }, () => {});
+}
+export function look(m, k) { const r = m.rig; preload(r); m.mesh.geometry = r.sc ? r.sc.geo : r.geo; m.mesh.material = r.sc ? r.sc.mats[k] : MAT[k] }

@@ -1,18 +1,19 @@
 // Start, Bildschleife, Eingabe, Menü- und Koop-Ablauf
-import {look} from './sculpt.js';
+import {look, load} from './sculpt.js';
 import {TRACKS, pick} from './tracks.js';
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {MAT} from './geo.js';
+import {MAT, looks} from './geo.js';
 import {rig, animate} from './models.js';
 import {FX, uLin} from './fx.js';
 import {makePost, Q} from './post.js';
 import {tune} from './tune.js';
 import * as FR from './friends.js';
+import {camp, campLvl} from './camp.js';
 import {buildSky, buildArena, buildAir} from './world.js';
 import {buzz} from './haptic.js';
 import {HEROES, FOES, BIOMES, metaCost} from './data.js';
-import {g, start, end, step, dodge, ult, skill, skinned, str} from './game.js';
+import {hurt, g, start, end, step, dodge, ult, skill, skinned, str} from './game.js';
 import * as UI from './ui.js';
 import {$, show, toast} from './ui.js';
 import * as U2 from './ui2.js';
@@ -20,7 +21,7 @@ import {towerModel} from './tower.js';
 import {PAGES} from './codex.js';
 import {track, grant, openChest, CHEST} from './rewards.js';
 import * as RW from './rewards.js';
-import {unlock, setMute, setVol, music, sfx, suspend} from './audio.js';
+import {unlock, setMute, setVol, music, sfx, suspend, ambience} from './audio.js';
 import {S, save, onChange} from './save.js';
 import {Net, cleanName} from './net.js';
 
@@ -38,16 +39,17 @@ function setQ(q) { Q.on = q; Q.lo = lvl = 0; dprMax = ratio = dprOf(); size(); c
 function theme(th) { scene.fog = new T.Fog(th.fog, 24, 62); scene.background = new T.Color(th.sky); dome.set(th); sun.color.set(th.sun); sun.intensity = th.sunI * (Q.on ? 2.1 : 1); hemi.color.set(th.hemi[0]); hemi.groundColor.set(th.hemi[1]); hemi.intensity = th.hemiI * (Q.on ? .34 : 1); scene.environmentIntensity = Q.on ? .28 : .38; uLin.value = Q.on ? 2.2 : 1; post.theme(th); own.color.set(th.torch).lerp(new T.Color(0xffe0b0), .5); air.set(th) }
 
 // Porträts einmalig aus den echten Figuren
-function portraits() { const s = new T.Scene(); s.environment = scene.environment; s.environmentIntensity = .5; const l = new T.DirectionalLight(0xfff0d8, 3); l.position.set(-3, 4, 5); s.add(l, new T.HemisphereLight(0xbcd0ff, 0x503a5a, 1.4)); const c = new T.PerspectiveCamera(22, 1, .1, 30), cv = document.createElement('canvas'); cv.width = cv.height = 384; R.setPixelRatio(1); R.setSize(384, 384, false); R.setClearColor(0, 0);
-  for (const h of HEROES) { const m = rig(h.rig).make(MAT.norm); m.ph = 0; animate(m, {t: 1, spd: 0, atk: -1, kind: h.kind}, 0); if (h.kind !== 'aim' && !m.mv) { m.B.armR.rotation.z -= .3; m.g.updateMatrixWorld(true); // Waffe steht schräg nach außen, nicht vor dem Gesicht
+function portraits(fig = {}) { const s = new T.Scene(); s.environment = scene.environment; s.environmentIntensity = .5; const l = new T.DirectionalLight(0xfff0d8, 3); l.position.set(-3, 4, 5); s.add(l, new T.HemisphereLight(0xbcd0ff, 0x503a5a, 1.4)); const c = new T.PerspectiveCamera(22, 1, .1, 30), cv = document.createElement('canvas'); cv.width = cv.height = 384; R.setPixelRatio(1); R.setSize(384, 384, false); R.setClearColor(0, 0);
+  for (const [i, h] of HEROES.entries()) { const r = rig(h.rig), a = fig[h.rig], m = (a ? Object.assign(Object.create(r), {geo: a.geo}) : r).make(a ? looks(a.maps).norm : MAT.norm); m.ph = 0; animate(m, {t: 1, spd: 0, atk: -1, kind: h.kind}, 0); if (h.kind !== 'aim' && !m.mv) { m.B.armR.rotation.z -= .3; m.g.updateMatrixWorld(true); // Waffe steht schräg nach außen, nicht vor dem Gesicht
       const z = new T.Vector3(-.1, 1, .05).normalize(), x = new T.Vector3(1, .1, 0).normalize(), y = z.clone().cross(x); x.crossVectors(y, z); m.B.wep.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, y, z)).premultiply(m.B.wep.parent.getWorldQuaternion(new T.Quaternion()).invert()) }
-    s.add(m.g); m.g.rotation.y = .4; m.g.updateMatrixWorld(true); const p = m.B.head.getWorldPosition(new T.Vector3()); c.position.set(-.06, p.y + .35, 3.75); c.lookAt(-.06, p.y + .06, 0); R.render(s, c); const x = cv.getContext('2d'); x.clearRect(0, 0, 384, 384); x.drawImage(R.domElement, 0, 0); UI.PORT.push(cv.toDataURL()); s.remove(m.g); m.dispose() } size() }
+    s.add(m.g); m.g.rotation.y = .4; m.g.updateMatrixWorld(true); const p = m.B.head.getWorldPosition(new T.Vector3()); c.position.set(-.06, p.y + .35, 3.75); c.lookAt(-.06, p.y + .06, 0); R.render(s, c); const x = cv.getContext('2d'); x.clearRect(0, 0, 384, 384); x.drawImage(R.domElement, 0, 0); UI.PORT[i] = cv.toDataURL(); s.remove(m.g); m.dispose() } size() }
 
 // ---------- Menüszene ----------
-let mTw = -1, mArena = null, mHero = null, mSel = -1, mRing = null;
+let mTw = -1, mCamp = '', mArena = null, mHero = null, mSel = -1, mRing = null;
 function menuScene(on) { if (on) stageOff(); if (!on) { if (mArena) { mArena.dispose(); mArena = null } if (mHero) { scene.remove(mHero.g); mHero.dispose(); mHero = null; mSel = -1 } if (mRing) { FX.drop(mRing); mRing = null } return }
   if (mArena && mTw !== S.tw) { mArena.dispose(); mArena = null; mSel = -1; if (mHero) { scene.remove(mHero.g); mHero.dispose(); mHero = null } }
-  if (!mArena) { FX.clear(); mTw = S.tw; mArena = buildArena(scene, 1, 77, true, S.tw); theme(mArena.th); air.weather(mArena.wx); music(TRACKS.menu) }
+  if (!mArena) { FX.clear(); mTw = S.tw; mArena = buildArena(scene, 1, 77, true, S.tw); mCamp = ''; theme(mArena.th); air.weather(mArena.wx); music(TRACKS.menu) }
+  const cl = campLvl(S), ck = JSON.stringify(cl); if (mCamp !== ck) { mCamp = ck; if (mArena.camp) { mArena.g.remove(mArena.camp); mArena.camp.traverse(o => o.geometry?.dispose()) } mArena.g.add(mArena.camp = camp(cl)) }
   if (mSel !== S.sel) { mSel = S.sel; if (mHero) { scene.remove(mHero.g); mHero.dispose() } const h = HEROES[S.sel]; mHero = rig(skinned(h, S.sk[h.id])).make(MAT.norm); mHero.k = h.kind; mHero.t = 0; scene.add(mHero.g); if (mRing) FX.drop(mRing); mRing = FX.decal({m: 5, x: 0, z: 0, r: 1.7, c: h.col, life: 1e9, add: 1}); FX.burst(0, .3, 0, h.col, 26, 3, .5, .8, {g: -4}) } }
 // Bühne: Turmmodell (Auswahl, Sieg) oder Truhe statt Held
 let mShow = null, halo = null;
@@ -160,6 +162,7 @@ function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (cover) return; const rdt = Math.min(.05, Math.max(0, raw || .016)), dt = FX.stopT > 0 ? rdt * .06 : rdt;
   // Zu langsam: in drei kleinen Stufen sparsamer rechnen, der Shader bleibt immer an. Bringt das nichts (Stromsparmodus begrenzt auf 30 Bilder), zurück auf volle Güte.
   if (g.arena !== thm) { acc = cnt = 0; wait = 2 } else if (wait > 0) wait -= raw; else if (raw < .1 && !document.hidden && lvl < 4) { acc += raw; if (++cnt === 120) { const n = tune(acc / cnt, lvl, base); base = n.base; cnt = acc = 0; if (n.lvl !== lvl) { lvl = n.lvl; const m = Math.min(dprMax, [9, 1.5, 1.5, 1.25, 9][lvl]); Q.lo = lvl === 2 || lvl === 3 ? 1 : 0; if (m !== ratio) { ratio = m; size() } wait = .5 } } }
+  { const A = g.arena || mArena; if (A) ambience(A.th.id, A.wx) }
   if (!window.RT.manual) step(dt); if (g.arena && thm !== g.arena) { thm = g.arena; theme(thm.th); sky = air.weather(thm.wx); if (sky[9]) { scene.fog.near = 15; scene.fog.far = 40 } if (g.h && sky[1]) UI.toast(sky[0] + ' zieht auf', 1800) }
   if (g.arena && sky?.[10]) { if (bolt <= 0 && Math.random() < rdt / 5) { bolt = .28; sfx('boom') } bolt -= rdt; hemi.intensity = g.arena.th.hemiI * (Q.on ? .34 : 1) + (bolt > 0 && (bolt * 14 | 0) % 2 ? 3.5 : 0) } if (!g.arena) thm = null; if (!g.paused) FX.tick(dt, rdt);
   if (g.h && g.arena) { const f = g.h.down ? [...g.mates.values()].find(m => !m.down && !m.stale) || g.h : g.h, D = (portrait ? 23 : 15.8) * [.86, 1, 1.18][S.cd] + (g.arena.boss ? 2.6 : 0), k = 1 - Math.exp(-rdt * 7); B = g.arena.boss && g.foes.find(e => e.d.boss && !e.gone), cl = (v, a, b) => Math.max(a, Math.min(b, v)), bx = B ? cl((B.x - f.x) * .4, -3, 3) : 0, bz = B ? cl((B.z - f.z) * .45 - 1.2, -4, 1.2) : 0; g.cam.x += (f.x * .92 + bx - g.cam.x) * k * (B ? .5 : 1); g.cam.z += (f.z * .92 + bz - g.cam.z) * k * (B ? .5 : 1); const s = FX.shakeV * FX.shakeV * .9, q = now / 1000; ct.set(g.cam.x + Math.sin(q * 61) * s, .6, g.cam.z - .3 + Math.sin(q * 73) * s); cp.set(g.cam.x + Math.sin(q * 53) * s, D * .81, g.cam.z + D * .6); if (g.bi > 0) { g.bi -= rdt; if (B && !B.gone) { const w = cl(Math.min((1.7 - g.bi) / .3, g.bi / .35), 0, 1), u = w * w * (3 - 2 * w), z = Math.max(1, B.r) * (portrait ? 1.7 : 1); ct.lerp(bi.set(B.x, 1.1 * z + (B.d.fly ? .8 : 0), B.z), u); cp.lerp(bi.set(B.x + 1.6 - g.bi * 1.2, 1.7 * z, B.z + 5.6 * z), u) } } cam.position.copy(cp); own.position.set(g.h.x, 2.6, g.h.z + .6); UI.hud() }
@@ -175,7 +178,10 @@ function splashReady() {
   $('sgo').onclick = () => { if (!cover) return; unlock(); cover = false; e.classList.add('off'); setTimeout(() => e.remove(), 500); sfx('legend', .5) };
   $('gs').onclick = () => { unlock(); act('set'); e.classList.add('set') };
 }
-window.RT = {g, str, S, FX, R, Q, step, act, get net() { return net }, size: r => { ratio = dprMax = r; size() }};
-applySet(); portraits(); toMenu(); $('bfr').hidden = !FR.on;
+window.RT = {port: async () => { const f = {}; for (const h of HEROES) f[h.rig] = await load('fig/', h.rig); portraits(f); return UI.PORT }, g, str, S, FX, R, Q, step, act, hurt, get net() { return net }, size: r => { ratio = dprMax = r; size() }};
+applySet(); portraits(); toMenu();
+// Fertige Porträts der modellierten Helden (tools/portraits.sh) ersetzen die gebauten, sobald sie da sind
+if (location.protocol !== 'file:') HEROES.forEach((h, i) => { const n = new Image(), alt = UI.PORT[i]; n.onload = () => { UI.PORT[i] = n.src; for (const e of document.images) if (e.src === alt) e.src = n.src }; n.src = `fig/${h.rig}_p.webp` });
+ $('bfr').hidden = !FR.on;
 FR.init({status: () => ({s: g.on ? 2 : net ? 1 : 0, fl: g.on ? Math.min(15, g.fl) : 0, tw: g.on ? g.tw : 0}), busy: () => !!g.on, group: () => !!net, invite: friendInvite, day: () => { if (!$('day').hidden) U2.day(S.fr, Date.now()) }, versus: id => { show('vs'); FR.versus(id) }, join: c => { act('coop'); $('code').value = c; open(false) }}); invited(); addEventListener('hashchange', () => { if (!g.on && !net) invited() }); R.compile(scene, cam); onChange(() => { applySet(); if (!g.on) { if (!$('shop').hidden) U2.shop(); if (!$('menu').hidden) { menuScene(true); UI.menu(S, act) } if (!$('forge').hidden) UI.forge(S, buy) } }); requestAnimationFrame(frame); requestAnimationFrame(() => setTimeout(splashReady));
 { let i = 0; const l = [...FOES.map(f => f.m || f.id), 'chest', 'turret'], f = () => { if (i < l.length) { rig(l[i++]); setTimeout(f, 40) } }; setTimeout(f, 600) } // Figuren vorab bauen, damit im Kampf nichts ruckelt

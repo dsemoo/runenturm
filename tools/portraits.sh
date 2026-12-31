@@ -1,0 +1,7 @@
+#!/bin/sh
+# Porträts aus den modellierten Helden: src/fig/<rig>_p.webp. Nach jedem Neubacken eines Helden laufen lassen (vorher build.sh)
+cd "$(dirname "$0")/.." && node -e "
+const http=require('http'),fs=require('fs');const sv=http.createServer((q,r)=>{const u=q.url.split(/[?#]/)[0];fs.readFile(u.startsWith('/fig/')?'src'+u:'.'+u,(e,b)=>{r.writeHead(e?404:200,{'content-type':/html/.test(u)?'text/html':/webp/.test(u)?'image/webp':'application/octet-stream'});r.end(b)})}).listen(0,async()=>{
+const b=await require('playwright').chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:844,height:390}});p.on('pageerror',e=>{console.log(e.message);process.exitCode=1});await p.goto('http://127.0.0.1:'+sv.address().port+'/index.html');await p.waitForTimeout(3000);
+const ids=[...fs.readFileSync('src/data.js','utf8').matchAll(/rig: '([a-z]+)', name:/g)].map(m=>m[1]),u=await p.evaluate(async()=>{const l=await RT.port();return Promise.all(l.map(s=>new Promise(ok=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=384;c.getContext('2d').drawImage(i,0,0);ok(c.toDataURL('image/webp',.9))};i.src=s})))});
+if(u.length!==ids.length)throw Error('Anzahl');ids.forEach((id,i)=>fs.writeFileSync('src/fig/'+id+'_p.webp',Buffer.from(u[i].split(',')[1],'base64')));console.log(ids.length,'Porträts');await b.close();sv.close()})"
