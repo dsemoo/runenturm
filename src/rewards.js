@@ -1,5 +1,5 @@
 // Belohnungen: Shop, Tagesgeschenk, Aufgaben, Erfolge, Ruhmesweg, Truhen. Reine Logik ohne Oberfläche (rewards_test.mjs).
-import {HEROES, META, metaCost, level, xpAt, rngOf} from './data.js';
+import {HEROES, PERKS, META, metaCost, level, xpAt, rngOf} from './data.js';
 import {ROLES} from './roles.js';
 export const SLOT = 12e5; // Heldenangebote wechseln alle 20 Minuten
 export const dayOf = t => { const d = new Date(t); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate() };
@@ -82,9 +82,15 @@ export function claimRoad(S) { if (!roadReady(S)) return null; let {w} = ROAD[S.
 export const todo = (S, t) => { const q = quests(S, t); return {shop: (S.shop.t !== Math.floor(t / SLOT) || S.ds.d !== dayOf(t) || !S.ds.o[0].b) ? 1 : 0, quest: q.filter(q => qDone(q) && !q.c).length + ACH.filter(a => achReady(S, a)).length + (dayReady(S, t) ? 1 : 0), chest: S.ch.reduce((a, b) => a + b, 0), road: ROAD.filter((r, i) => i >= S.rw && (S.st.fame || 0) >= r.at).length} };
 
 // Spielstand prüfen: alles Unbekannte fliegt raus
+// ---------- Tagesturm: am selben Tag für alle gleich, Held geliehen, ohne Schmiede ----------
+export const DAILY = {lvl: 10, pay: [[5, 10], [10, 20], [15, 40]]}; // geschaffte Ebenen → Ruhm, je einmal am Tag
+export function daily(t) { const d = dayOf(t), r = rngOf(d * 31 + 7); r(); const hero = r() * HEROES.length | 0, tw = r() * 15 | 0, l = shuffle(PERKS.filter(p => p.r === 1 || p.r === 2), r); return {d, hero, tw, runes: l.slice(0, 3).map(p => p.id)} }
+export const dayBest = (S, t) => S.dy.d === dayOf(t) ? S.dy : {d: dayOf(t), p: 0, fl: 0, n: 0};
+export function dayScore(S, d, cleared, kills) { if (S.dy.d !== d) S.dy = {d, p: 0, fl: 0, n: 0}; let fame = 0; for (const [fl, f] of DAILY.pay) if (cleared >= fl && S.dy.fl < fl) fame += f; S.dy.fl = Math.max(S.dy.fl, cleared); S.dy.p = Math.max(S.dy.p, cleared * 100 + kills); S.st.fame += fame; return fame }
+
 export function cleanRewards(o, s, n) {
   const offer = q => q && 'lurg'.includes(q.k) && (q.k === 'g' || (q.k === 'r' ? META.some(m => m.id === q.id) : HI[q.id] !== undefined)) ? [{k: q.k, id: q.id || '', n: q.k === 'g' ? n(q.n, 500) : Math.max(1, n(q.n, 3) | 0), p: n(q.p, 1e6), w: n(q.w, 1e6), b: q.b ? 1 : 0}] : [], list = l => Array.isArray(l) ? l : [];
   const quest = q => q && Q[q.k] ? [{k: q.k, n: n(q.n, 1e5) || 1, v: n(q.v, 1e5), c: q.c ? 1 : 0, i: Math.min(3, n(q.i) | 0)}] : [];
   s.shop = {t: n(o.shop?.t), o: list(o.shop?.o).flatMap(offer).slice(0, 4)}; s.ds = {d: n(o.ds?.d), o: list(o.ds?.o).flatMap(offer).slice(0, 4)}; if (s.ds.o[0]?.k !== 'g') s.ds = {d: 0, o: []};
   s.day = {d: n(o.day?.d), i: n(o.day?.i) | 0}; s.q = {d: n(o.q?.d), l: list(o.q?.l).flatMap(quest).slice(0, 3), all: o.q?.all ? 1 : 0}; if (s.q.l.length < 3) s.q.d = 0; s.wk = {d: n(o.wk?.d), l: list(o.wk?.l).flatMap(quest).slice(0, 1)}; if (!s.wk.l.length) s.wk.d = 0;
-  s.st = {}; for (const k of [...Object.keys(Q), 'win', 'coop', 'fame', 'time', 'dmg', 'gem', 'roll', ...HEROES.map(h => 't_' + h.id)]) s.st[k] = n(o.st?.[k]); s.rec = {hit: n(o.rec?.hit), combo: n(o.rec?.combo)}; s.ac = {}; for (const a of ACH) s.ac[a[0]] = Math.min(4, n(o.ac?.[a[0]]) | 0); s.rw = Math.min(ROAD.length, n(o.rw) | 0); s.ch = CHEST.map((_, i) => n(o.ch?.[i], 999) | 0) }
+  s.st = {}; for (const k of [...Object.keys(Q), 'win', 'coop', 'fame', 'time', 'dmg', 'gem', 'roll', ...HEROES.map(h => 't_' + h.id)]) s.st[k] = n(o.st?.[k]); s.dy = {d: n(o.dy?.d, 1e9) | 0, p: n(o.dy?.p, 1e6) | 0, fl: n(o.dy?.fl, 15) | 0, n: n(o.dy?.n, 1e6) | 0}; s.rec = {hit: n(o.rec?.hit), combo: n(o.rec?.combo)}; s.ac = {}; for (const a of ACH) s.ac[a[0]] = Math.min(4, n(o.ac?.[a[0]]) | 0); s.rw = Math.min(ROAD.length, n(o.rw) | 0); s.ch = CHEST.map((_, i) => n(o.ch?.[i], 999) | 0) }

@@ -1,5 +1,14 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '3.5', t: 'Tagesturm', l: [
+    ['Neu', 'Tagesturm: Jeden Tag wartet eine neue Herausforderung mit vorgegebenem Helden, Turm und drei Startrunen, für alle gleich'],
+    ['Neu', 'Du spielst dabei auch Helden, die dir noch nicht gehören. So kannst du sie ausprobieren'],
+    ['Neu', 'Rangliste des Tages: Wer von euch holt mehr Punkte?'],
+  ]},
+  {v: '3.4', t: 'Vergleich mit Freunden', l: [
+    ['Neu', 'Tippe in der Freundesliste auf „Profil“ und vergleiche dich mit deinem Freund. Der bessere Wert leuchtet golden'],
+    ['Neu', 'Das geht auch, wenn er offline ist: Du siehst dann seinen letzten Stand'],
+  ]},
   {v: '3.3', t: 'Profil und Zeichen', l: [
     ['Neu', 'Dein Profil: Rang, Lieblingsheld und alles, was du schon gegrindet hast. Tippe oben auf den Pokal'],
     ['Neu', 'Gezählt werden Spielzeit, Gesamtschaden, Gegner, Bosse, Rekorde, Läufe, Splitter und vieles mehr. Spielzeit, Schaden, Splitter, Ausweichrollen und Kampf-Rekorde zählen ab diesem Update'],

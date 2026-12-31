@@ -17,6 +17,9 @@ export const okEv = e => Array.isArray(e) && e.length === 11 && e.every(Number.i
 const LIM = [[-20, 20], [-20, 20], [-100, 100], [0, 1e7], [1, 1e7], [0, 1], [0, 1e9], [0, 1e9], [0, 1e9], [0, 1e9], [0, 1e9]];
 export const okHero = p => Array.isArray(p) && p.length === 11 && p.every((v, i) => Number.isFinite(v) && v >= LIM[i][0] && v <= LIM[i][1]);
 export const okId = v => typeof v === 'string' && /^[A-HJ-NP-Z2-9]{8}$/.test(v); // Freundes-Code
+// Profilwerte eines Freundes: 12 Zahlen (Reihenfolge wie stats() in ui2.js), sonst nichts
+export const cleanStats = l => Array.isArray(l) && l.length === 12 && l.every(v => Number.isFinite(v) && v >= 0) ? l.map(v => Math.min(1e12, Math.round(v))) : null;
+export const cleanDay = o => o && [o.d, o.p, o.fl].every(v => Number.isInteger(v) && v >= 0) && o.d < 1e9 && o.p < 1e6 && o.fl < 16 ? {d: o.d, p: o.p, fl: o.fl} : null; // Tagesturm eines Freundes
 export const cleanName = n => (typeof n === 'string' ? n.replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 12) : '') || 'Gefährte';
 export const cleanHero = h => HEROES[h] && Number.isInteger(h) ? h : 0;
 const num = (v, a, b, d = a) => Number.isFinite(v) ? cl(v, a, b) : d;

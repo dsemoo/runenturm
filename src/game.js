@@ -30,9 +30,9 @@ function giveModel(m) { m.g.removeFromParent(); (pool[m.name] ||= []).push(m) }
 
 // ---------- Lauf starten / beenden ----------
 export function start(o) { // {scene, hero, lvl, up, seed, net, host, name}
-  end(); const def = HEROES[o.hero]; Object.assign(g, {on: true, over: false, paused: false, T: 0, net: o.net || null, host: o.host !== false, seed: o.seed, tw: o.tw | 0, fl: 0, wv: 0, ws: 1, gw: 0, ph: 'travel', pt: 0, ft: 0, evId: 0, evSeen: 0, foeId: 0, kills: 0, coins: 0, banked: 0, dealt: 0, combo: 0, comboT: 0, bossKills: 0, st: {}, mkN: 0, mkT: -9, rerolls: o.up.roll || 0, up: o.up, scene: o.scene, picks: 0, picked: 0, lost: 0});
+  end(); const def = HEROES[o.hero]; Object.assign(g, {on: true, over: false, paused: false, T: 0, net: o.net || null, host: o.host !== false, seed: o.seed, tw: o.tw | 0, dt: o.dt ?? (o.tw | 0), daily: o.daily || 0, fl: 0, wv: 0, ws: 1, gw: 0, ph: 'travel', pt: 0, ft: 0, evId: 0, evSeen: 0, foeId: 0, kills: 0, coins: 0, banked: 0, dealt: 0, combo: 0, comboT: 0, bossKills: 0, st: {}, mkN: 0, mkT: -9, rerolls: o.up.roll || 0, up: o.up, scene: o.scene, picks: 0, picked: 0, lost: 0});
   g.h = {def, i: o.hero, lvl: o.lvl, x: 0, z: 3, rot: Math.PI, vx: 0, vz: 0, perks: {}, m: takeModel(skinned(def, o.skin), g.scene), sk: o.skin || 0, xc: 0, xt: 3, sc: 0, scd: 0, dsT: 0, ward: 0, cd: 0, at: -1, atl: .4, n: 0, dg: 0, dgT: 0, inv: 0, ult: .25, spin: 0, blk: 0, down: false, rev: 0, revived: 0, ac: 0, uc: 0, dc: 0, orb: 0, met: 3, nov: 4, rav: 0, buffShot: 0, eq: o.up.start || 0};
-  recalc(); g.h.hp = g.S.hp; for (let i = 0; i < (o.up.start || 0); i++) { const p = offer(1)[0]; if (p) addPerk(p.id, true) } if (g.host) nextFloor();
+  recalc(); g.h.hp = g.S.hp; for (let i = 0; i < (o.up.start || 0); i++) { const p = offer(1)[0]; if (p) addPerk(p.id, true) } for (const id of o.runes || []) addPerk(id, true); if (g.host) nextFloor();
 }
 export function end() { if (!g.on && !g.h) return; g.on = false; for (const l of [g.foes, g.dying]) { for (const e of l) giveModel(e.m); l.length = 0 } for (const m of g.mates.values()) dropMate(m); g.mates.clear(); if (g.h) giveModel(g.h.m); g.h = null; for (const t of g.turrets) giveModel(t.m); if (g.chest) giveModel(g.chest.m); g.chest = null; for (const k of ['shots', 'esh', 'zones', 'pools', 'loot', 'falls', 'turrets', 'late', 'ev']) g[k].length = 0; g.dmgOut.clear(); FX.clear(); if (g.arena) { g.arena.dispose(); g.arena = null } }
 const dropMate = m => { giveModel(m.m); FX.drop(m.ring) };
@@ -50,7 +50,7 @@ export function addPerk(id, quiet) { const h = g.h, p = PERK[id]; h.perks[id] = 
 export const alive = () => [...(g.h.down ? [] : [g.h]), ...[...g.mates.values()].filter(m => !m.down && !m.stale)];
 const nPl = () => 1 + [...g.mates.values()].filter(m => !m.stale).length;
 export const str = () => [hpS(), dmS()];
-const hpS = () => 1.4 ** Math.min(g.tw, 4) * 1.13 ** Math.max(0, g.tw - 4) * 1.17 ** (g.fl - 1) * (1 + .06 * (g.fl - 1)) * (1 + .7 * (nPl() - 1)), dmS = () => (1.25 + .15 * (g.fl - 1) + .007 * (g.fl - 1) ** 2) * (1 + .2 * Math.min(g.tw, 4) + .09 * Math.max(0, g.tw - 4));
+const hpS = () => 1.4 ** Math.min(g.dt, 4) * 1.13 ** Math.max(0, g.dt - 4) * 1.17 ** (g.fl - 1) * (1 + .06 * (g.fl - 1)) * (1 + .7 * (nPl() - 1)), dmS = () => (1.25 + .15 * (g.fl - 1) + .007 * (g.fl - 1) ** 2) * (1 + .2 * Math.min(g.dt, 4) + .09 * Math.max(0, g.dt - 4));
 function setPh(p) { g.ph = p; g.pt = 0; g.ui?.phase(p) }
 function nextFloor() { g.fl++; g.wv = 0; g.ws = g.fl % 5 === 0 ? 1 : g.fl < 3 ? 2 : 3; enterFloor(); nextWave() }
 export function enterFloor() {
@@ -130,7 +130,7 @@ function doUlt(h, vis) {
 function meteor(x, z, d, r) { FX.decal({m: 0, x, z, r, c: 0xffa040, life: .55, a: .5}); g.falls.push({x, z, t: .55, l: .55, n: 'orb', c: 0xff7a1c, s: 1.1, f() { boomHit(x, z, r, d, 0xff7a1c, {burn: 1}); FX.debris(x, .3, z, 0x4a2a20, 7, 6) }}) }
 
 // Treffer am Gegner durch den eigenen Helden
-export const rageAt = () => g.fl === 15 || g.tw > 2 ? .8 : .5; // ab diesem Lebensanteil wird ein Boss wütend
+export const rageAt = () => g.fl === 15 || g.dt > 2 ? .8 : .5; // ab diesem Lebensanteil wird ein Boss wütend
 export function hit(e, d, o = {}) { if (e.d.boss) d *= g.h.def.bk;
   if (e.hp <= 0 || e.gone || d <= 0) return; const h = g.h, S = g.S, pk = h.perks, soft = o.soft; let cr = !soft && R() < S.crit; if (cr) d *= 2; if (e.slowT > 0 || e.iceT > 0) d *= (pk.ice ? 1.7 : 1) * (h.def.id === 'oskar' ? 1.35 : 1); if (cr && h.def.id === 'grimm') heal(S.hp * .01); if (pk.exec && e.hp < e.max * .35) d *= 1 + .4 * pk.exec; if (pk.bers) d *= 1 + 1.2 * (1 - h.hp / S.hp); d *= .92 + R() * .16; if (!Number.isFinite(d)) return;
   if (e.d.block && !o.vis && Math.abs(angD(e.rot, Math.atan2((o.x ?? h.x) - e.x, (o.z ?? h.z) - e.z))) < 1 && !(e.iceT > 0) && e.st !== 'w') { d *= .4; if (!soft && R() < .35) { FX.num(e.x, 2.2, e.z, 'Schild', '#c8d4e4', 14); sfx('block', .3) } }

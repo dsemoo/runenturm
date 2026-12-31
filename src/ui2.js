@@ -20,7 +20,7 @@ export function got(list, title, done) {
 export function confetti(n) { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const b = $('conf'), f = document.createDocumentFragment(); for (let i = 0; i < n; i++) { const e = el('i'); e.style.cssText = `left:${50 + (Math.random() - .5) * 30}%;--x:${(Math.random() - .5) * 110}vw;--y:${-20 - Math.random() * 45}vh;--r:${Math.random() * 1400 - 700}deg;background:${pick(['#ffc23a', '#3fe0ff', '#ff5f8f', '#7dff8a', '#b88aff', '#fff'])};animation-delay:${Math.random() * .25}s;width:${6 + Math.random() * 7}px`; f.append(e) } b.append(f); setTimeout(() => { while (b.childElementCount > 0 && n-- > 0) b.firstChild.remove() }, 2800) }
 
 // ---------- Menüknöpfe mit rotem Punkt ----------
-export function badges() { const t = RW.todo(S, now()); for (const [k, id] of [['shop', 'bdS'], ['quest', 'bdQ'], ['chest', 'bdC'], ['road', 'bdR']]) { const e = $(id); e.hidden = !t[k]; e.textContent = k === 'shop' ? '!' : t[k] } const bk = open(S); $('bdB').hidden = !bk; $('bdB').textContent = bk; $('fame').innerHTML = `${ico('road')}<div><b>${RW.rank(S.st.fame)}</b><small>${nr(S.st.fame)} Ruhm</small></div>` }
+export function badges() { dayBtn(); const t = RW.todo(S, now()); for (const [k, id] of [['shop', 'bdS'], ['quest', 'bdQ'], ['chest', 'bdC'], ['road', 'bdR']]) { const e = $(id); e.hidden = !t[k]; e.textContent = k === 'shop' ? '!' : t[k] } const bk = open(S); $('bdB').hidden = !bk; $('bdB').textContent = bk; $('fame').innerHTML = `${ico('road')}<div><b>${RW.rank(S.st.fame)}</b><small>${nr(S.st.fame)} Ruhm</small></div>` }
 
 // ---------- Shop ----------
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = s / 3600 | 0; return h ? `${h} Std. ${(s % 3600 / 60 | 0)} Min.` : `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}` };
@@ -83,8 +83,11 @@ export function towers(act, inLobby, i = S.tw) { ts = i; const th = BIOMES[i], o
 // ---------- Profil ----------
 export const dur = s => { const m = s / 60 | 0, h = m / 60 | 0; return h ? `${h} Std. ${m % 60} Min.` : `${m} Min.` };
 export const big = v => v >= 1e6 ? (v / 1e6).toLocaleString('de', {maximumFractionDigits: v < 1e7 ? 2 : 1}) + ' Mio.' : nr(v);
+const time = h => S.st['t_' + h.id], favs = () => HEROES.filter(h => S.own.includes(h.id)).sort((a, b) => time(b) - time(a) || S.xp[b.id] - S.xp[a.id]);
+// was Freunde von dir sehen: Zeit, Schaden, Gegner, Bosse, Treffer, Serie, Läufe, Siege, Türme, Helden, Ruhm, Lieblingsheld
+export const stats = () => [S.st.time, S.st.dmg, S.st.kill, S.st.boss, S.rec.hit, S.rec.combo, S.runs, S.st.win, S.tc, S.own.length, S.st.fame, HX[favs()[0].id]].map(Math.round);
 export function prof() {
-  const t = S.st, time = h => t['t_' + h.id], fav = HEROES.filter(h => S.own.includes(h.id)).sort((a, b) => time(b) - time(a) || S.xp[b.id] - S.xp[a.id])[0], f = t.fame, i = RW.RANKS.findLastIndex ? RW.RANKS.findLastIndex(r => r[0] <= f) : RW.RANKS.filter(r => r[0] <= f).length - 1, r = RW.RANKS[i], nx = RW.RANKS[i + 1], c = $('pfl2');
+  const t = S.st, fav = favs()[0], f = t.fame, i = RW.RANKS.findLastIndex ? RW.RANKS.findLastIndex(r => r[0] <= f) : RW.RANKS.filter(r => r[0] <= f).length - 1, r = RW.RANKS[i], nx = RW.RANKS[i + 1], c = $('pfl2');
   $('pfn').value = S.name; c.style.setProperty('--c', fav.col); c.innerHTML = `<div class="pfp">${port(fav.id)}</div><b class="pfr"></b><div class="pfb"><i></i><span></span></div><small></small><div class="row"><button class="bt m p" data-a="road">Ruhmesweg</button><button class="bt m" data-a="friends">Freunde</button></div>`;
   c.children[1].textContent = r[1]; c.querySelector('.pfb i').style.width = (nx ? (f - r[0]) / (nx[0] - r[0]) * 100 : 100) + '%'; c.querySelector('.pfb span').textContent = nx ? `${nr(f)} / ${nr(nx[0])} Ruhm` : `${nr(f)} Ruhm`; c.children[3].textContent = `Lieblingsheld: ${fav.name}`; if (window.claude) c.querySelector('[data-a=friends]').remove();
   const tile = ([v, n, k]) => { const e = el('div', 'pft pnl' + (k ? ' hi' : '')); if (k) e.innerHTML = ico(k); e.append(el('b', '', v), el('small', '', n)); return e }, grp = (n, l, k = '') => { const g = el('div', 'pfg ' + k); g.append(...l.map(tile)); return [...(n ? [el('h3', '', n)] : []), g] };
@@ -95,3 +98,15 @@ export function prof() {
     ...grp('Kampf', [[nr(t.ult), 'Ultimates'], [nr(t.skill), 'Zweite Attacken'], [nr(t.roll), 'Ausgewichen'], [nr(t.rune), 'Runen gewählt'], [nr(t.multi), 'Mehrfach-Siege'], [`${S.own.length} / ${HEROES.length}`, 'Helden']]),
     ...(ht.length ? [el('h3', '', 'Meistgespielte Helden'), ...ht.map(h => { const e = el('div', 'pfh pnl'); e.style.setProperty('--c', h.col); e.innerHTML = port(h.id); const d = el('div'), b = el('div', 'pfb'), w = el('i'); w.style.width = time(h) / time(ht[0]) * 100 + '%'; b.append(w); d.append(el('b', '', h.name), b); e.append(d, el('small', '', dur(time(h)))); return e })] : []),
     ...(top.length ? grp('Meistbesiegte Bestien', top.map(([id, v]) => [nr(v), foe(id).n])) : [])) }
+
+// ---------- Tagesturm ----------
+const left = t => { const m = Math.max(0, (RW.midnight(t) - t) / 6e4 | 0); return m > 59 ? `noch ${m / 60 | 0} Std.` : `noch ${m} Min.` };
+let dyK = ''; function dayBtn() { const t = now(), q = RW.daily(t), b = RW.dayBest(S, t), h = HEROES[q.hero], k = [q.d, b.p, left(t)].join(); if (k === dyK) return; dyK = k; const e = $('dyb'); e.style.setProperty('--c', hex(BIOMES[q.tw].torch)); e.innerHTML = port(h.id); const d = el('div'); d.append(el('b', '', 'Tagesturm'), el('small', '', b.p ? `${nr(b.p)} Punkte · ${left(t)}` : `Heute: ${h.name.split(' ')[0]} · ${left(t)}`)); e.append(d); if (!b.n) e.append(el('i', 'bd', '!')) }
+export function day(fr, t) { const q = RW.daily(t), b = RW.dayBest(S, t), h = HEROES[q.hero], th = BIOMES[q.tw], c = $('dyh'); $('dyt').textContent = `Morgen wartet ein neuer. ${left(t)[0].toUpperCase() + left(t).slice(1)}`;
+  c.style.setProperty('--c', hex(th.torch)); c.innerHTML = `<div class="pfp">${port(h.id)}</div><b class="pfr"></b><small></small><button class="bt p" data-a="dgo">Antreten</button>`; c.children[1].textContent = h.name; c.children[2].textContent = th.n;
+  const row = (k, a, x) => { const e = el('div', 'dyl pnl'); e.innerHTML = k; const d = el('div'); d.append(el('b', '', a), el('small', '', x)); e.append(d); return e };
+  const l = [{...b, n: S.name || 'Du', me: 1}, ...fr.filter(f => f.dy?.d === q.d && f.dy.p).map(f => ({...f.dy, n: f.n}))].sort((x, y) => y.p - x.p);
+  $('dyr').replaceChildren(el('p', 'dyi', `Heute spielen alle dasselbe: ${h.name} auf Stufe ${RW.DAILY.lvl}, ohne Schmiede. Auch wenn dir der Held noch nicht gehört. Jede Ebene zählt 100 Punkte, jeder Gegner 1.`),
+    el('h3', '', 'Deine Startrunen'), ...[(() => { const g = el('div', 'dyg'); g.append(...q.runes.map(id => { const e = row(svg(PERK[id].ic), PERK[id].n, PERK[id].d(1)); e.classList.add('ru'); return e })); return g })()],
+    el('h3', '', 'Belohnung heute'), (() => { const g = el('div', 'dyg'); g.append(...RW.DAILY.pay.map(([f, p]) => { const e = row(ico(b.fl >= f ? 'check' : 'road'), `+${p} Ruhm`, `Ebene ${f} schaffen`); if (b.fl >= f) e.classList.add('ok'); return e })); return g })(),
+    el('h3', '', 'Rangliste heute'), ...l.map((x, i) => { const e = el('div', 'dyp pnl' + (x.me ? ' me' : '')); e.append(el('em', '', i + 1), el('b', '', x.n), el('small', '', x.p ? `Ebene ${x.fl} geschafft` : 'Noch nicht angetreten'), el('strong', '', nr(x.p))); return e }), ...(l.length < 2 ? [el('p', 'hint', 'Deine Freunde erscheinen hier, sobald sie heute angetreten sind.')] : [])) }
