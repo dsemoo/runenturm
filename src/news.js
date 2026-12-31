@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.1', t: 'Flüssiger', l: [
+    ['Besser', 'Weniger Ruckler, wenn neue Gegner und Bosse auftauchen'],
+    ['Besser', 'Das Spiel zeichnet nur noch, was du auch siehst, und schont so Handy und Akku'],
+  ]},
   {v: '5.0', t: 'Bossräume', l: [
     ['Neu', 'Jeder Boss hat jetzt sein eigenes Reich: Skullkings Knochenthron, Nightwebs Riesennetz, Midnights Turmuhr, Kraken im Schiffswrack, Dawnfires Nest, Reflectors Spiegelsaal und viele mehr'],
     ['Grafik', 'Die Lampen im Bossraum leuchten in der Farbe des Bosses'],

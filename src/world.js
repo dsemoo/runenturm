@@ -31,7 +31,8 @@ const ls0 = T.LinearSRGBColorSpace, mixC = (a, b, t) => new T.Color().setHex(a, 
 export function mood(th, floor, dark) { if (dark) { const c = mixC(th.sky, 0x04040c, .7); return {...th, sky: c, fog: c, sunI: th.sunI * .22, hemiI: th.hemiI * .3} } const d = Math.max(0, 1 - (floor - 1) / 13); return {...th, sky: mixC(th.sky, th.day, .5 * d), fog: mixC(th.fog, th.day, .55 * d), sunI: th.sunI * (.94 + .22 * d), hemiI: th.hemiI * (.92 + .2 * d), floor: th.floor.map(c => mixC(c, floor > 10 ? th.sky : 0xffffff, floor > 10 ? .16 : .1 * d))} }
 
 export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
-  const r = rngOf(seed * 7919 + floor * 104729 + tw * 31), bi = tw % BIOMES.length, th = mood(BIOMES[bi], menu ? 1 : floor, !menu && roomOf(seed, floor, way) === 'dark'), boss = floor % 5 === 0 && !menu, b = new Batch(), gl = [], fl0 = menu ? 0 : floor - 1;
+  const r = rngOf(seed * 7919 + floor * 104729 + tw * 31), bi = tw % BIOMES.length, th = mood(BIOMES[bi], menu ? 1 : floor, !menu && roomOf(seed, floor, way) === 'dark'), boss = floor % 5 === 0 && !menu, gl = [], fl0 = menu ? 0 : floor - 1;
+  let b = new Batch(); b.fein = 1;
   const A = getMap(menu ? 'klein' : mapOf(seed, bi, floor)), {rx, rz, inside, height, dist} = A, bd = boss && FOES.find(f => f.id === BIOMES[bi].bosses[floor / 5 - 1]); if (bd) th.torch = bd.c; // Lampen in der Farbe des Bosses
   let bz = A.mid.z; if (bd) while (inside(A.mid.x, bz)) bz -= .2;
   const at = (x, z, ry, f, y = 0, s = 1) => { b.xf = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(s, s, s)); const g0 = gl.length; f(); b.sw = null; for (let i = g0; i < gl.length; i++) { const q = gl[i], c = C(ry), n = S(ry); [q[0], q[1], q[2]] = [x + (q[0] * c + q[2] * n) * s, y + q[1] * s, z + (q[2] * c - q[0] * n) * s]; q[4] *= s } b.xf = null };
@@ -63,7 +64,9 @@ export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
   // Bühnenbild des Bosses hinter dem hinteren Rand
   if (bd) at(A.mid.x, bz - 2.2, 0, () => { b.add('C', th.floor[0], [0, -.12, 0], [0, 0, 0], [10.4, .2, 5.6]).add('C', cliff[1], [0, -.7, 0], [0, 0, 0], [10, 1, 5.3]).add('K', cliff[2], [0, -3.6, 0], [Math.PI, 0, 0], [9, 5, 5]); lair(b, bd.id, bd.c, r, gl) }, 0, 1.12);
   // ferne Inseln mit Kulisse des Turms
+  const nah = b, fern = b = new Batch(); fern.fein = 2;
   for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + r() * .4, d = 20 + r() * 13, y = -8 - r() * 7, s = 1.5 + r() * 2.6, x = S(a) * d, z = C(a) * d; b.add('I', cliff[1], [x, y, z], [r() * .3, r() * 3, 0], [s * 1.7, s * .8, s * 1.5]).add('K', cliff[2], [x, y - s, z], [Math.PI, r(), 0], [s * 1.3, s * 2, s * 1.2]); at(x, z, r() * 3, () => PROPS[th.pr[r() * th.pr.length | 0]](b, r, th, []), y + s * .3, 1.1 + r() * 1.3); if (i % 3 === 0) b.add('I', th.torch, [x + s * .6, y + s * .7, z], [0, 0, 0], .4, {g: 2}) }
+  b = nah;
   // ---- Hindernisse und Mechaniken
   const g = new T.Group(), obs = [], hz = [], hs = [], pads = menu ? [] : A.m.pads.map(([x, z, tx, tz, k]) => ({x, z, tx, tz, kind: k}));
   const free = (x, z, q) => inside(x, z, q + .9) && height(x, z) < .01 && pads.every(p => Math.hypot(p.x - x, p.z - z) > q + 1.6 && Math.hypot(p.tx - x, p.tz - z) > q + 1.2) && Math.hypot(x - A.start.x, z - A.start.z) > q + 2.4 && Math.hypot(x - A.mid.x, z - A.mid.z) > q + (boss ? 3 : 1.6) && hs.every(o => Math.hypot(o[0] - x, o[1] - z) > o[2] + q + 1.1);
@@ -74,7 +77,7 @@ export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
   // ---- Sprungfelder
   const look = th.pads[floor % th.pads.length]; for (const p of pads) mkPad(p, look, b, gl);
   // ---- Szene
-  const mesh = new T.Mesh(b.build(), MAT.world); mesh.receiveShadow = mesh.castShadow = true; g.add(mesh);
+  const mesh = new T.Mesh(b.build(), MAT.world); mesh.receiveShadow = mesh.castShadow = true; g.add(mesh, new T.Mesh(fern.build(), MAT.world)); // die Inseln liegen außerhalb des Schattens
   // Lichtscheine (flackernd) + Bodenlicht
   const N = gl.length, pg = new T.BufferGeometry(), pp = [], pc = [], ps = [], cc = new T.Color(); for (const q of gl) { pp.push(q[0], q[1], q[2]); cc.setHex(q[3], T.LinearSRGBColorSpace); pc.push(cc.r, cc.g, cc.b); ps.push(q[4], q[5] || 0) } pg.setAttribute('position', new T.Float32BufferAttribute(pp, 3)); pg.setAttribute('col', new T.Float32BufferAttribute(pc, 3)); pg.setAttribute('s', new T.Float32BufferAttribute(ps, 2));
   const pts = new T.Points(pg, new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: {k: FX.uK, t: FX.uT, lin: uLin}, vertexShader: 'attribute vec3 col;attribute vec2 s;varying vec3 v;uniform float k,t;void main(){float f=1.+s.y*.14*(sin(t*11.+position.x*7.)+sin(t*17.3+position.z*5.));v=col*f;vec4 p=modelViewMatrix*vec4(position,1.);p.z+=.4;gl_Position=projectionMatrix*p;gl_PointSize=min(480.,s.x*k*f/-p.z);}', fragmentShader: 'uniform float lin;varying vec3 v;void main(){float d=length(gl_PointCoord-.5)*2.;float a=max(0.,1.-d);gl_FragColor=vec4(pow(max(v,0.),vec3(lin)),a*a*.62);}'})); pts.frustumCulled = false; pts.renderOrder = 5; if (N) g.add(pts);

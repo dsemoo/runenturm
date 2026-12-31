@@ -9,7 +9,9 @@ export function parse(buf) {
   g.setAttribute('position', new T.BufferAttribute(p, 3)); at('uv', Uint16Array, 2, true); at('normal', Int8Array, 4, true); at('skinIndex', Uint8Array, 4, false); at('skinWeight', Uint8Array, 4, true);
   g.setIndex(new T.BufferAttribute(new Uint16Array(buf, o, h.i), 1)); return g;
 }
-const tex = (url, srgb) => new T.TextureLoader().loadAsync(url).then(t => { t.flipY = false; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; return t });
+// Gegen Ruckler: erst entpacken, dann lädt main.js die Texturen in kleinen Häppchen auf die Grafikkarte; die Figur erscheint, wenn alle oben sind
+export const warte = [];
+const tex = (url, srgb) => new T.TextureLoader().loadAsync(url).then(async t => { await t.image.decode?.().catch(() => {}); t.flipY = false; t.anisotropy = 4; if (srgb) t.colorSpace = T.SRGBColorSpace; return new Promise(ok => warte.push([t, ok])) });
 export async function load(base, name) { const [id, sk = ''] = name.split('~'); // Skins teilen sich Netz und Relief, nur Farbe und Metall sind eigene Karten
   const [b, c, n, o] = await Promise.all([fetch(base + id + '.bin').then(r => { if (!r.ok) throw Error(id); return r.arrayBuffer() }), tex(`${base}${id}_${sk}c.webp`, 1), tex(base + id + '_n.webp'), tex(`${base}${id}_${sk}o.webp`)]);
   return {geo: parse(b), maps: {c, n, o}};

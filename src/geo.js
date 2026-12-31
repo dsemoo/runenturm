@@ -36,12 +36,15 @@ export const G = {
 };
 for (const k of ['o', 'K', 'q', 'p', 'P', 'i', 'I', 'd']) { if (G[k].index) G[k] = G[k].toNonIndexed(); G[k].computeVertexNormals() }
 
+// Gröbere Formen für die Welt: Kleines und Fernes braucht weniger Dreiecke. fein: 1 = Arena, 2 = ferne Inseln
+const KL = new T.SphereGeometry(.5, 8, 6), MI = new T.SphereGeometry(.5, 14, 10), RK = new T.TorusGeometry(.5, .07, 6, 18), RD = new T.TorusGeometry(.5, .035, 4, 16);
+const grob = (g, s, f) => { const d = Math.max(...s) / f; return g === 'S' || g === 's' ? d < .4 ? KL : g === 's' || d < 1 ? f > 1 ? KL : G.s : MI : g === 'u' && d < 1.6 ? RK : g === 'R' && d < 1.2 ? RD : g === 'b' && (f > 1 || d < .16) ? G.B : g === 'C' && d < 1.2 ? G.c : G[g] };
 const m = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3(), q = new T.Quaternion(), eu = new T.Euler(), c = new T.Color(), pv = new T.Vector3(), sv = new T.Vector3();
 export class Batch {
   constructor() { this.P = []; this.N = []; this.C = []; this.X = []; this.S = []; this.W = []; this.I = []; this.xf = null; this.sw = null }
   // g: Form, col: Farbe, opt: {g: Leuchten, m: Metall, gr: Verlauf}; sw: [Höhe, Stärke] weht im Wind, steht als negatives Metall im Puffer
   add(g, col, pos = [0, 0, 0], rot = [0, 0, 0], scl = 1, opt = {}, bone = 0, off) {
-    const geo = typeof g === 'string' ? G[g] : g, s = typeof scl === 'number' ? [scl, scl, scl] : scl;
+    const s = typeof scl === 'number' ? [scl, scl, scl] : scl, geo = typeof g !== 'string' ? g : this.fein ? grob(g, s, this.fein) : G[g];
     m.compose(pv.set(...pos), rot.isQuaternion ? rot : q.setFromEuler(eu.set(...rot)), sv.set(...s)); if (this.xf) m.premultiply(this.xf);
     nm.getNormalMatrix(m); c.set(col); if (Batch.tint) opt = Batch.tint(c, opt); const base = this.P.length / 3, P = geo.attributes.position, N = geo.attributes.normal, gr = opt.gr ?? .3;
     const j = 1 + (Math.random() - .5) * .06, flip = m.determinant() < 0; let lo = 1e9, hi = -1e9;

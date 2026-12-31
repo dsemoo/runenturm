@@ -26,7 +26,7 @@ const SK = [
 const SHOT = [{s: 8.5, r: .22, n: 'arrow', c: 0xffc0a0}, {s: 6, r: .3, n: 'orb', c: 0x4affb0}, {s: 7, r: .28, n: 'orb', c: 0x7fe0ff}, {s: 6.5, r: .3, n: 'orb', c: 0xb070ff}, {s: 6.2, r: .32, n: 'orb', c: 0xff7a1c}, {s: 5.2, r: .32, n: 'orb', c: 0xffc83a}, , , ...[0xff8ac8, 0x4ad0ff, 0x9aff4a, 0xffd04a, 0xe06aff, 0x6af4ff, 0xffa0d0, 0xe8f4ff].map(c => ({s: 6.2, r: .3, n: 'orb', c}))];
 
 const pool = {};
-function takeModel(name, parent) { const m = pool[name]?.pop() || rig(name).make(MAT.norm); m.name = name; m.g.visible = true; m.g.rotation.set(0, 0, 0); m.g.scale.setScalar(1); look(m, 'norm'); parent.add(m.g); return m }
+function takeModel(name, parent) { const m = pool[name]?.pop() || rig(name).make(MAT.norm); m.name = name; m.g.visible = m.mesh.visible = true; m.g.rotation.set(0, 0, 0); m.g.scale.setScalar(1); look(m, 'norm'); parent.add(m.g); return m }
 function giveModel(m) { m.g.removeFromParent(); (pool[m.name] ||= []).push(m) }
 
 // ---------- Lauf starten / beenden ----------
