@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '5.8', t: 'Skins im Bild', l: [
+    ['Neu', 'Im Pfad jedes Helden siehst du alle drei Skins als echtes Bild, auch die, die du noch nicht hast'],
+    ['Menü', 'Die Silver Chest für alle drei Tagesaufgaben zeigt jetzt deinen Fortschritt'],
+    ['Menü', 'Die Updates-Liste ist breiter und leichter zu lesen'],
+  ]},
   {v: '5.7', t: 'Tag, Abend, Nacht', l: [
     ['Neu', 'Je höher du kletterst, desto später wird es: Ebene 1 bis 5 ist Tag, 6 bis 10 Abendrot, 11 bis 15 Nacht mit leuchtenden Lampen'],
     ['Grafik', 'Bosse haben ein eigenes Licht und bleiben auch nachts gut zu erkennen'],

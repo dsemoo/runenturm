@@ -2,7 +2,7 @@
 import {readFileSync, existsSync} from 'fs'; import assert from 'assert'; import {buildSync} from 'esbuild';
 buildSync({stdin: {contents: "export {FIG, parse, idle, MAX} from './src/sculpt.js'; export {rig} from './src/models.js'; export {HEROES} from './src/data.js'", resolveDir: '.'}, bundle: true, format: 'esm', outfile: '.build/fig.mjs', logLevel: 'error'});
 const {FIG, parse, idle, MAX, rig, HEROES} = await import('./.build/fig.mjs'); let kb = 0;
-for (const h of HEROES) { assert(FIG.has(h.rig), h.rig + ' ist nicht modelliert'); assert(existsSync(`src/fig/${h.rig}_p.webp`), h.rig + ' Porträt'); const sk = ['1c', '1o', '2c', '2o'].filter(k => existsSync(`src/fig/${h.rig}_${k}.webp`)); assert(sk.length === 4, h.rig + ' Skins unvollständig: ' + sk) }
+for (const h of HEROES) { assert(FIG.has(h.rig), h.rig + ' ist nicht modelliert'); for (const k of ['', 1, 2]) assert(existsSync(`src/fig/${h.rig}_p${k}.webp`), h.rig + ' Porträt'); const sk = ['1c', '1o', '2c', '2o'].filter(k => existsSync(`src/fig/${h.rig}_${k}.webp`)); assert(sk.length === 4, h.rig + ' Skins unvollständig: ' + sk) }
 for (const id of FIG) {
   const b = readFileSync(`src/fig/${id}.bin`), g = parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), r = rig(id), n = g.attributes.position.count, box = o => { o.computeBoundingBox(); return o.boundingBox }; kb += b.length / 1024;
   for (const k of 'cno') { assert(existsSync(`src/fig/${id}_${k}.webp`), id + '_' + k); kb += readFileSync(`src/fig/${id}_${k}.webp`).length / 1024 }

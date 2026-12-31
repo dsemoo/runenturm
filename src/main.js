@@ -183,7 +183,7 @@ function splashReady() {
   $('sgo').onclick = () => { if (!cover) return; unlock(); cover = false; e.classList.add('off'); setTimeout(() => e.remove(), 500); sfx('legend', .5) };
   $('gs').onclick = () => { unlock(); act('set'); e.classList.add('set') };
 }
-window.RT = {pose: animate, figur: id => { const h = HEROES.find(h => h.id === id); return h ? Object.assign(rig(h.rig).make(MAT.norm), {d: h}) : FOES.some(f => f.id === id) ? foeRig(id, MAT.norm) : null }, port: async () => { const f = {}; for (const h of HEROES) f[h.rig] = await load('fig/', h.rig); portraits(f); return UI.PORT }, g, str, S, FX, R, Q, step, act, hurt, get net() { return net }, size: r => { ratio = dprMax = r; size() }};
+window.RT = {pose: animate, figur: id => { const h = HEROES.find(h => h.id === id); return h ? Object.assign(rig(h.rig).make(MAT.norm), {d: h}) : FOES.some(f => f.id === id) ? foeRig(id, MAT.norm) : null }, port: async (sk = 0) => { const f = {}; for (const h of HEROES) f[h.rig] = await load('fig/', skinned(h, sk)); portraits(f); return UI.PORT }, g, str, S, FX, R, Q, step, act, hurt, get net() { return net }, size: r => { ratio = dprMax = r; size() }};
 applySet(); portraits(); toMenu();
 // Fertige Porträts der modellierten Helden (tools/portraits.sh) ersetzen die gebauten, sobald sie da sind
 if (location.protocol !== 'file:') HEROES.forEach((h, i) => { const n = new Image(), alt = UI.PORT[i]; n.onload = () => { UI.PORT[i] = n.src; for (const e of document.images) if (e.src === alt) e.src = n.src }; n.src = `fig/${h.rig}_p.webp` });
