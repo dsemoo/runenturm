@@ -38,15 +38,15 @@ for (const k of ['o', 'K', 'q', 'p', 'P', 'i', 'I', 'd']) { if (G[k].index) G[k]
 
 const m = new T.Matrix4(), nm = new T.Matrix3(), v = new T.Vector3(), q = new T.Quaternion(), eu = new T.Euler(), c = new T.Color(), pv = new T.Vector3(), sv = new T.Vector3();
 export class Batch {
-  constructor() { this.P = []; this.N = []; this.C = []; this.X = []; this.S = []; this.W = []; this.I = []; this.xf = null }
-  // g: Form, col: Farbe, opt: {g: Leuchten, m: Metall, gr: Verlauf}
+  constructor() { this.P = []; this.N = []; this.C = []; this.X = []; this.S = []; this.W = []; this.I = []; this.xf = null; this.sw = null }
+  // g: Form, col: Farbe, opt: {g: Leuchten, m: Metall, gr: Verlauf}; sw: [Höhe, Stärke] weht im Wind, steht als negatives Metall im Puffer
   add(g, col, pos = [0, 0, 0], rot = [0, 0, 0], scl = 1, opt = {}, bone = 0, off) {
     const geo = typeof g === 'string' ? G[g] : g, s = typeof scl === 'number' ? [scl, scl, scl] : scl;
     m.compose(pv.set(...pos), rot.isQuaternion ? rot : q.setFromEuler(eu.set(...rot)), sv.set(...s)); if (this.xf) m.premultiply(this.xf);
     nm.getNormalMatrix(m); c.set(col); if (Batch.tint) opt = Batch.tint(c, opt); const base = this.P.length / 3, P = geo.attributes.position, N = geo.attributes.normal, gr = opt.gr ?? .3;
     const j = 1 + (Math.random() - .5) * .06, flip = m.determinant() < 0; let lo = 1e9, hi = -1e9;
     for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m); this.P.push(v.x + (off ? off[0] : 0), v.y + (off ? off[1] : 0), v.z + (off ? off[2] : 0)); lo = Math.min(lo, v.y); hi = Math.max(hi, v.y);
-      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); this.N.push(v.x, v.y, v.z); this.X.push(opt.g || 0, opt.m || 0); this.S.push(bone, 0, 0, 0); this.W.push(1, 0, 0, 0) }
+      v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); this.N.push(v.x, v.y, v.z); this.X.push(opt.g || 0, this.sw ? -Math.max(0, Math.abs(this.P[this.P.length - 2] - this.sw[0]) - .1) * this.sw[1] : opt.m || 0); this.S.push(bone, 0, 0, 0); this.W.push(1, 0, 0, 0) }
     const oy = off ? off[1] : 0;
     for (let i = 0; i < P.count; i++) { const u = (this.P[(base + i) * 3 + 1] - oy - lo) / (hi - lo || 1), k = j * (1.06 - gr * (1 - u)); this.C.push(c.r * k, c.g * k, c.b * k) }
     const n = geo.index ? geo.index.count : P.count; for (let i = 0; i < n; i += 3) { const a = [0, 1, 2].map(o => base + (geo.index ? geo.index.getX(i + o) : i + o)); this.I.push(a[0], a[flip ? 2 : 1], a[flip ? 1 : 2]) }
@@ -99,13 +99,13 @@ let noise;
 function noiseTex() { if (noise) return noise; const n = 512, d = new Uint8Array(n * n * 4), h = (x, y, s) => { x = ((x % s) + s) % s; y = ((y % s) + s) % s; const a = Math.sin(x * 127.1 + y * 311.7 + s) * 43758.5; return a - Math.floor(a) };
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 0, w = .5; for (const s of [8, 16, 32, 64, 128, 256]) { const u = x / n * s, t = y / n * s, i = Math.floor(u), j = Math.floor(t), f = u - i, g = t - j, F = f * f * (3 - 2 * f), H = g * g * (3 - 2 * g); a += w * ((h(i, j, s) * (1 - F) + h(i + 1, j, s) * F) * (1 - H) + (h(i, j + 1, s) * (1 - F) + h(i + 1, j + 1, s) * F) * H); w *= .55 } d.fill(Math.min(255, a * 235), (y * n + x) * 4, (y * n + x) * 4 + 4) }
   noise = new T.DataTexture(d, n, n); noise.wrapS = noise.wrapT = T.RepeatWrapping; noise.magFilter = T.LinearFilter; noise.minFilter = T.LinearMipmapLinearFilter; noise.generateMipmaps = true; noise.anisotropy = 8; noise.needsUpdate = true; return noise }
-export const WET = {value: 0}, SNOW = {value: 0};
+export const WIND = {value: 0}, WET = {value: 0}, SNOW = {value: 0};
 export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, tintP = 0, world = false, maps} = {}) {
-  const M = new T.MeshStandardMaterial(maps ? {map: maps.c, normalMap: maps.n, normalScale: new T.Vector2(1, -1), roughnessMap: maps.o, roughness: 1} : {vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}, uWet: WET, uSnow: SNOW};
+  const M = new T.MeshStandardMaterial(maps ? {map: maps.c, normalMap: maps.n, normalScale: new T.Vector2(1, -1), roughnessMap: maps.o, roughness: 1} : {vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}, uWet: WET, uSnow: SNOW, uWind: WIND};
   M.userData.u = u; if (maps) M.defines = {...M.defines, SCULPT: 1}; if (world) M.defines = {...M.defines, WORLDN: 1};
   M.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n\n#ifndef SCULPT\nattribute vec2 fx;varying vec2 vFx;\n#endif\nvarying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifndef SCULPT\nvFx=fx;\n#endif\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n\n#ifndef SCULPT\nattribute vec2 fx;varying vec2 vFx;\n#endif\nvarying vec3 vWp;uniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifndef SCULPT\nvFx=vec2(fx.x,max(fx.y,0.));\n#endif\n#ifdef WORLDN\nif(fx.y<0.){float wa=uWind*1.7+position.x*.35+position.z*.5;transformed.xz-=fx.y*vec2(sin(wa)+.45*sin(wa*2.7),.7*cos(wa*1.3)+.35*sin(wa*3.1));}\n#endif\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef SCULPT\nvec2 vFx;\n#else\nvarying vec2 vFx;\n#endif\nvarying vec3 vWp;uniform vec3 uRim,uTint;uniform float uFlash,uTintP;uniform sampler2D uNoise;uniform float uWet,uSnow;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         #ifdef SCULPT

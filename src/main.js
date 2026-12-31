@@ -3,7 +3,7 @@ import {look, load} from './sculpt.js';
 import {TRACKS, pick} from './tracks.js';
 import * as T from 'three';
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
-import {MAT, looks} from './geo.js';
+import {MAT, looks, WIND} from './geo.js';
 import {rig, animate} from './models.js';
 import {FX, uLin} from './fx.js';
 import {makePost, Q} from './post.js';
@@ -162,7 +162,7 @@ function frame(now) {
   requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (cover) return; const rdt = Math.min(.05, Math.max(0, raw || .016)), dt = FX.stopT > 0 ? rdt * .06 : rdt;
   // Zu langsam: in drei kleinen Stufen sparsamer rechnen, der Shader bleibt immer an. Bringt das nichts (Stromsparmodus begrenzt auf 30 Bilder), zurück auf volle Güte.
   if (g.arena !== thm) { acc = cnt = 0; wait = 2 } else if (wait > 0) wait -= raw; else if (raw < .1 && !document.hidden && lvl < 4) { acc += raw; if (++cnt === 120) { const n = tune(acc / cnt, lvl, base); base = n.base; cnt = acc = 0; if (n.lvl !== lvl) { lvl = n.lvl; const m = Math.min(dprMax, [9, 1.5, 1.5, 1.25, 9][lvl]); Q.lo = lvl === 2 || lvl === 3 ? 1 : 0; if (m !== ratio) { ratio = m; size() } wait = .5 } } }
-  { const A = g.arena || mArena; if (A) ambience(A.th.id, A.wx) }
+  { const A = g.arena || mArena; if (A) { ambience(A.th.id, A.wx); if (!g.paused) { WIND.value += rdt * (sky?.[3] > 4 ? 2 : 1); A.life.tick(rdt, g.h ? [g.h, ...g.mates.values(), ...g.foes] : [{x: 0, z: 0}]) } } }
   if (!window.RT.manual) step(dt); if (g.arena && thm !== g.arena) { thm = g.arena; theme(thm.th); sky = air.weather(thm.wx); if (sky[9]) { scene.fog.near = 15; scene.fog.far = 40 } if (g.h && sky[1]) UI.toast(sky[0] + ' zieht auf', 1800) }
   if (g.arena && sky?.[10]) { if (bolt <= 0 && Math.random() < rdt / 5) { bolt = .28; sfx('boom') } bolt -= rdt; hemi.intensity = g.arena.th.hemiI * (Q.on ? .34 : 1) + (bolt > 0 && (bolt * 14 | 0) % 2 ? 3.5 : 0) } if (!g.arena) thm = null; if (!g.paused) FX.tick(dt, rdt);
   if (g.h && g.arena) { const f = g.h.down ? [...g.mates.values()].find(m => !m.down && !m.stale) || g.h : g.h, D = (portrait ? 23 : 15.8) * [.86, 1, 1.18][S.cd] + (g.arena.boss ? 2.6 : 0), k = 1 - Math.exp(-rdt * 7); B = g.arena.boss && g.foes.find(e => e.d.boss && !e.gone), cl = (v, a, b) => Math.max(a, Math.min(b, v)), bx = B ? cl((B.x - f.x) * .4, -3, 3) : 0, bz = B ? cl((B.z - f.z) * .45 - 1.2, -4, 1.2) : 0; g.cam.x += (f.x * .92 + bx - g.cam.x) * k * (B ? .5 : 1); g.cam.z += (f.z * .92 + bz - g.cam.z) * k * (B ? .5 : 1); const s = FX.shakeV * FX.shakeV * .9, q = now / 1000; ct.set(g.cam.x + Math.sin(q * 61) * s, .6, g.cam.z - .3 + Math.sin(q * 73) * s); cp.set(g.cam.x + Math.sin(q * 53) * s, D * .81, g.cam.z + D * .6); if (g.bi > 0) { g.bi -= rdt; if (B && !B.gone) { const w = cl(Math.min((1.7 - g.bi) / .3, g.bi / .35), 0, 1), u = w * w * (3 - 2 * w), z = Math.max(1, B.r) * (portrait ? 1.7 : 1); ct.lerp(bi.set(B.x, 1.1 * z + (B.d.fly ? .8 : 0), B.z), u); cp.lerp(bi.set(B.x + 1.6 - g.bi * 1.2, 1.7 * z, B.z + 6.3 * z), u) } } cam.position.copy(cp); own.position.set(g.h.x, 2.6, g.h.z + .6); UI.hud() }

@@ -14,6 +14,9 @@ const H = Math.PI / 2, M = {m: 1}, S = Math.sin, C = Math.cos;
 import {PROPS, EDGE, FLOOR} from './props.js';
 import {buildMap, MAPS, BOSSMAPS} from './maps.js';
 import {mkMech, mkPad, INFO, isLine, PADC} from './mech.js';
+import {mkLife} from './life.js';
+// Was im Wind schwankt und wie stark
+const SWAY = {palm: .045, pine: .03, acacia: .035, cloudtree: .03, coral: .05, hecke: .05, bambus: .05, koralle: .06, quaste: .05};
 
 // ---------- Karte je Ebene: 12 verschiedene pro Lauf, Lieblingskarten des Turms zuerst ----------
 const RINGS = {}, RING = (a, c) => RINGS[a] ||= new T.RingGeometry(a, c, 48).rotateX(-H), ROOF = G.p.clone().rotateY(Math.PI / 4), PLAIN = Object.keys(MAPS).filter(k => k !== 'klein' && !BOSSMAPS.includes(k));
@@ -28,7 +31,7 @@ export function mood(th, floor, dark) { if (dark) { const c = mixC(th.sky, 0x040
 export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
   const r = rngOf(seed * 7919 + floor * 104729 + tw * 31), bi = tw % BIOMES.length, th = mood(BIOMES[bi], menu ? 1 : floor, !menu && roomOf(seed, floor, way) === 'dark'), boss = floor % 5 === 0 && !menu, b = new Batch(), gl = [], fl0 = menu ? 0 : floor - 1;
   const A = getMap(menu ? 'klein' : mapOf(seed, bi, floor)), {rx, rz, inside, height, dist} = A;
-  const at = (x, z, ry, f, y = 0, s = 1) => { b.xf = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(s, s, s)); const g0 = gl.length; f(); for (let i = g0; i < gl.length; i++) { const q = gl[i], c = C(ry), n = S(ry); [q[0], q[1], q[2]] = [x + (q[0] * c + q[2] * n) * s, y + q[1] * s, z + (q[2] * c - q[0] * n) * s]; q[4] *= s } b.xf = null };
+  const at = (x, z, ry, f, y = 0, s = 1) => { b.xf = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(s, s, s)); const g0 = gl.length; f(); b.sw = null; for (let i = g0; i < gl.length; i++) { const q = gl[i], c = C(ry), n = S(ry); [q[0], q[1], q[2]] = [x + (q[0] * c + q[2] * n) * s, y + q[1] * s, z + (q[2] * c - q[0] * n) * s]; q[4] *= s } b.xf = null };
   // ---- Boden: Grundfläche aus der Randlinie, darauf die Platten des Turms
   const soft = th.fk === 'sand' || th.fk === 'wiese', V2 = l => l.map(p => new T.Vector2(p[0], -p[1])), inP = (p, l) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > p[1]) !== (l[j][1] > p[1]) && p[0] < (l[j][0] - l[i][0]) * (p[1] - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c };
   A.base.forEach((l, i) => { if (A.areas[i] > 0) return; const sh = new T.Shape(V2(l)); A.base.forEach((q, j) => { if (A.areas[j] > 0 && inP(q[0], l)) sh.holes.push(new T.Path(V2(q))) }); b.add(new T.ShapeGeometry(sh).rotateX(-H), soft ? th.floor[0] : th.fk === 'schlacke' ? 0xd83c0c : th.fk === 'leere' || th.fk === 'stern' ? th.under : new T.Color(th.floor[1]).multiplyScalar(.55), [0, -.04, 0], [0, 0, 0], 1, {g: th.fk === 'schlacke' ? .8 : th.fk === 'leere' ? .9 : 0, gr: 0}) });
@@ -42,9 +45,9 @@ export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
   // ---- Rand der Ebene: jede Ebene eine andere Art
   const kind = menu ? th.ed[0] : th.ed[fl0 % th.ed.length], edge = EDGE[kind], lamps = kind !== 'leuchte' && kind !== 'kette';
   for (const e of A.E) { if (height(e.mx - e.nx * .3, e.mz - e.nz * .3) > .01 || height(e.mx, e.mz) > .01) continue; const tx = e.nz, tz = -e.nx; let hb = e.nz < -.3 ? 2 : e.nz > .3 ? 0 : 1; if (hb === 2) for (let d = .8; d < 3.6; d += .8) if (inside(e.mx, e.mz - d)) hb = 0; if (hb === 2 && [-2, 2].some(d => inside(e.mx + d, e.mz - 2.2))) hb = 1;
-    const q = {p: (u, y, o) => [e.mx + tx * u + e.nx * o, y, e.mz + tz * u + e.nz * o], ry: Math.atan2(e.nx, e.nz), w: e.L, i: e.i, h: hb, th9: th.id}; if (A.m.solid && dist(e.mx + e.nx * .8, e.mz + e.nz * .8) < 0) continue; if (A.m.solid && e.ri && e.n < 60) continue; edge(b, q, th, r, gl);
+    const q = {p: (u, y, o) => [e.mx + tx * u + e.nx * o, y, e.mz + tz * u + e.nz * o], ry: Math.atan2(e.nx, e.nz), w: e.L, i: e.i, h: hb, th9: th.id}; if (A.m.solid && dist(e.mx + e.nx * .8, e.mz + e.nz * .8) < 0) continue; if (A.m.solid && e.ri && e.n < 60) continue; b.sw = SWAY[kind] ? [0, SWAY[kind]] : null; edge(b, q, th, r, gl); b.sw = null;
     if (hb === 2 && lamps && e.i % 9 === 4) { b.add('o', 0x3a3a44, q.p(0, 1.15, -.18), [0, 0, 0], [.16, 2.3, .16], M).add('Y', 0x3a3a44, q.p(0, 2.35, -.18), [0, 0, 0], [.62, .3, .62], M).add('I', th.torch, q.p(0, 2.62, -.18), [0, 0, 0], [.44, .55, .44], {g: 1.8}); gl.push([...q.p(0, 2.75, -.1), th.torch, 3, 1]) }
-    if (hb === 2 && (kind === 'mauer' || kind === 'zinne') && e.i % 9 === 0) { const ry = q.ry, bn = th.ban; b.add('b', bn, q.p(0, 1.3, -.08), [0, ry, 0], [.95, 1.6, .06]).add('p', bn, q.p(0, .42, -.08), new T.Quaternion().setFromEuler(new T.Euler(Math.PI, ry, 0, 'YXZ')), [.95, .4, .06]).add('c', 0xc99b3f, q.p(0, 2.15, -.12), new T.Quaternion().setFromEuler(new T.Euler(0, ry, H, 'YXZ')), [.09, 1.2, .09], M).add('R', 0xe8c05a, q.p(0, 1.4, -.13), [0, ry, 0], [.55, .55, 1.4], {g: .5}).add('d', 0xe8c05a, q.p(0, 1.4, -.13), [0, ry, 0], [.28, .4, .05], {g: .5}) } }
+    if (hb === 2 && (kind === 'mauer' || kind === 'zinne') && e.i % 9 === 0) { const ry = q.ry, bn = th.ban; b.sw = [2.1, .09]; b.add('b', bn, q.p(0, 1.3, -.08), [0, ry, 0], [.95, 1.6, .06]).add('p', bn, q.p(0, .42, -.08), new T.Quaternion().setFromEuler(new T.Euler(Math.PI, ry, 0, 'YXZ')), [.95, .4, .06]).add('c', 0xc99b3f, q.p(0, 2.15, -.12), new T.Quaternion().setFromEuler(new T.Euler(0, ry, H, 'YXZ')), [.09, 1.2, .09], M).add('R', 0xe8c05a, q.p(0, 1.4, -.13), [0, ry, 0], [.55, .55, 1.4], {g: .5}).add('d', 0xe8c05a, q.p(0, 1.4, -.13), [0, ry, 0], [.28, .4, .05], {g: .5}); b.sw = null } }
   // ---- Bogenbrücken: man läuft wirklich über den Bogen
   const holz = ['planke', 'wiese', 'tempel', 'sand'].includes(th.fk), glas = ['stern', 'leere', 'eis'].includes(th.fk);
   for (const B of A.br) { const n = Math.round(B.L * 2 / (holz ? .42 : .6)), a = Math.atan2(B.ux, B.uz), Y = t => B.h * (1 - t * t) ** 1.4; for (let i = 0; i < n; i++) { const t0 = i / n * 2 - 1, t1 = (i + 1) / n * 2 - 1, t = (t0 + t1) / 2, y = Y(t), ds = 2 * B.L / n, sl = Math.atan2(Y(t1) - Y(t0), ds), Q = new T.Quaternion().setFromEuler(new T.Euler(-sl, a, 0, 'YXZ')), u = t * B.L, X = B.x + B.ux * u, Z = B.z + B.uz * u, W = B.w, len = ds / C(sl) * (holz ? .9 : 1.01);
@@ -62,7 +65,7 @@ export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
   const place = (q, f, n = 60) => { for (let i = 0; i < n; i++) { const x = (r() - .5) * 2 * rx, z = (r() - .5) * 2 * rz; if (free(x, z, q)) { hs.push([x, z, q]); f(x, z); return true } } return false };
   const mech = (k, sc = 1) => { const I = INFO[k], q = I[0] * sc * (.9 + r() * .25), mk = (x, z) => { const h = mkMech(k, x, z, q, {th, g, b, gl, r, A, FX}); hz.push(h); if (h.ob) obs.push(h.ob); if (h.len) for (let u = -1; u <= 1; u += .5) hs.push([x + S(h.a) * h.len * u, z + C(h.a) * h.len * u, h.r]) }; I[0] ? place(q, mk) : mk(0, 0); if (k === 'portal') { place(q, mk); const l = hz.filter(z => z.k === 'portal' && !z.to); if (l.length === 2) { l[0].to = l[1]; l[1].to = l[0] } } };
   if (!menu) { const l = th.mech, k1 = l[fl0 % l.length], k2 = l[(fl0 + 1 + (fl0 / l.length | 0)) % l.length], one = k => k === 'wind' || k === 'portal' || k === 'blitz' || k === 'gear' || k === 'laser' || isLine(k); if (boss) { if (['ice', 'bounce', 'syrup', 'gear'].includes(k1)) mech(k1, .8) } else if (floor > 1) { const n = one(k1) ? k1 === 'gear' || isLine(k1) ? 2 : 1 : 2 + (floor > 7); for (let i = 0; i < n; i++) mech(k1); if (floor > 3 && k2 !== k1) mech(k2) } else mech(k1) }
-  const cnt = menu || boss ? 0 : 3 + (r() * 3 | 0); for (let i = 0; i < cnt; i++) { const k = th.pr[(fl0 + i * 2 + (r() * 2 | 0)) % th.pr.length], q = {coffin: .95, brazier: .6, anvil: .8, skull: .95, ice: .85, sphinx: 1.2, logs: 1.1, cart: 1.1, stall: 1, ribcage: 1.1, sarkophag: 1.1, fountain: 1, crate: .9, barrel: .9, lamp: .4, lamppost: .4, cactus: .5, column: .6}[k] || .7; place(q, (x, z) => { obs.push({x, z, r: q}); at(x, z, (r() - .5) * .9, () => PROPS[k](b, r, th, gl)) }) }
+  const cnt = menu || boss ? 0 : 3 + (r() * 3 | 0); for (let i = 0; i < cnt; i++) { const k = th.pr[(fl0 + i * 2 + (r() * 2 | 0)) % th.pr.length], q = {coffin: .95, brazier: .6, anvil: .8, skull: .95, ice: .85, sphinx: 1.2, logs: 1.1, cart: 1.1, stall: 1, ribcage: 1.1, sarkophag: 1.1, fountain: 1, crate: .9, barrel: .9, lamp: .4, lamppost: .4, cactus: .5, column: .6}[k] || .7; place(q, (x, z) => { obs.push({x, z, r: q}); at(x, z, (r() - .5) * .9, () => { b.sw = SWAY[k] ? [0, SWAY[k]] : null; PROPS[k](b, r, th, gl) }) }) }
   // ---- Sprungfelder
   const look = th.pads[floor % th.pads.length]; for (const p of pads) mkPad(p, look, b, gl);
   // ---- Szene
@@ -75,13 +78,13 @@ export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
   scene.add(g);
   const wx = menu ? th.wx[0] : th.wx[rngOf(seed * 31 + floor * 977 + tw * 7)() * th.wx.length | 0]; FX.setBridges(A.br);
   for (const p of pads) { p.dec = FX.decal({m: 5, x: p.x, z: p.z, r: 1.25, y: .14, c: PADC[p.kind], life: 1e9, a: .8, add: 1}); p.dec2 = FX.decal({m: 6, x: p.tx, z: p.tz, r: .9, y: .14, c: PADC[p.kind], life: 1e9, a: .5, add: 1}) }
-  const solid = A.m.solid;
-  return {gl, wx, g, th, bi, boss, obs, hz, pads, look, map: A, mid: A.mid, start: A.start, height, inside, rx, rz, edge: kind, way: A.way,
+  const solid = A.m.solid, res = {gl, wx, g, th, bi, boss, obs, hz, pads, look, map: A, mid: A.mid, start: A.start, height, inside, rx, rz, edge: kind, way: A.way,
     flow(x, z, ft) { let vx = 0, vz = 0; for (const h of hz) { const f = h.flow?.(x, z, ft); if (f) { vx += f[0]; vz += f[1] } } return [vx, vz] },
     shot: (x, z) => solid ? dist(x, z) < .5 : Math.abs(x) < rx + 1 && Math.abs(z) < rz + 1,
     clamp(o, q) { A.clamp(o, q); for (const p of obs) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz), m = p.r + q * .8; if (d < m) { const k = d > .001 ? m / d : 0; o.x = p.x + (k ? dx * k : m); o.z = p.z + dz * k } } },
     spot(q = 1) { for (let i = 0; i < 80; i++) { const x = (Math.random() - .5) * 2 * rx, z = (Math.random() - .5) * 2 * rz; if (inside(x, z, q + .4) && obs.every(o => Math.hypot(o.x - x, o.z - z) > o.r + q)) return [x, z] } return [A.mid.x, A.mid.z] },
-    dispose() { scene.remove(g); FX.setBridges([]); g.traverse(o => { o.geometry?.dispose(); if (o.isPoints || o === lm) o.material.dispose() }); for (const h of hz) h.dec && FX.drop(h.dec); for (const p of pads) { FX.drop(p.dec); FX.drop(p.dec2) } }};
+    dispose() { scene.remove(g); res.life.dispose(); FX.setBridges([]); g.traverse(o => { o.geometry?.dispose(); if (o.isPoints || o === lm) o.material.dispose() }); for (const h of hz) h.dec && FX.drop(h.dec); for (const p of pads) { FX.drop(p.dec); FX.drop(p.dec2) } }};
+  res.life = mkLife(res, th.id, boss); g.add(res.life.g); return res;
 }
 
 // Dunst in der Tiefe + schwebende Teilchen

@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '4.9', t: 'Lebendige Türme', l: [
+    ['Neu', 'In jedem Turm leben jetzt eigene kleine Tiere: Ratten, Schneehasen, Papageien, Feuersalamander, Schildkröten und Fische, Aufziehkäfer, Eichhörnchen, Küken, Tauben und Katzen, Wüstenfüchse und mehr'],
+    ['Neu', 'Kommst du näher, flitzen sie davon. Vögel fliegen auf und landen später woanders. Sie tun nichts und stehen nie im Weg'],
+    ['Grafik', 'Banner, Hecken, Palmen, Tannen, Bambus und Korallen bewegen sich im Wind, bei Sturm kräftiger'],
+  ]},
   {v: '4.8', t: 'Handschrift', l: [
     ['Helden', 'Jeder Held hinterlässt jetzt seinen eigenen Treffer: Schnitte bei Klingen, Krallenspuren bei Tieren, wuchtige Sterne bei Hammer und Faust'],
     ['Helden', 'Auch die Funken passen zum Helden, zum Beispiel Eissplitter, Giftblasen, Flammen, Federn oder Blüten'],

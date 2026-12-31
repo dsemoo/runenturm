@@ -32,3 +32,7 @@ Nach jeder Formänderung muss die Figur neu gebacken werden, sonst passen Netz u
 
 ## Effekte
 - Die Farbe bestimmt die Form (`elem` in src/fx.js): warmes Orange = Flamme, helles Eisblau = Splitter, Gelbgrün = Giftblase, alles andere Lichtpunkt. Neue Effekte nutzen diese Farben, geprüft in fx_test.mjs.
+
+## Leben
+- Kleintiere je Turm in src/life.js (`LIFE`): Zierde, klein, flüchtend, nie im Weg, unter 20000 Dreiecke je Raum. Geprüft in life_test.js.
+- Wind: `b.sw=[Höhe, Stärke]` vor `b.add`, Stärken in `SWAY` (src/world.js).
