@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '3.7', t: 'Fabelhafte Helden', l: [
+    ['Helden', 'Alle Helden außer Pim haben einen ganz neuen Körper: Schildkröte, Drache, Knochen-Minotaurus, Rabe, Troll, Spinne, Schmetterling, Eis-Yeti, Roboter, Goblin, Wolf, Kobra, Löwe und Affe'],
+    ['Helden', 'Neue, übertrieben große Waffen, zum Beispiel ein Hammer, der größer ist als der Kopf vom Troll'],
+    ['Helden', 'Schweife wedeln, Flügel schlagen, und die Spinne läuft auf acht Beinen'],
+    ['Gleich geblieben', 'Alle Werte, Angriffe und Fähigkeiten sind unverändert. Deine Stufen und Skins behältst du'],
+  ]},
   {v: '3.6', t: 'Fairere Kugeln, sichere Tasten', l: [
     ['Behoben', 'Im Hauptmenü ging ein Tippen manchmal verloren, wenn der Finger dabei leicht gewackelt hat'],
     ['Balance', 'Bosse holen vor der Kugelspirale länger aus, damit du auch aus der Nähe wegkommst'],

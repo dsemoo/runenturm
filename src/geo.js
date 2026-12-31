@@ -23,7 +23,7 @@ export const G = {
   c: new T.CylinderGeometry(.5, .5, 1, 9), C: new T.CylinderGeometry(.5, .5, 1, 16), y: new T.CylinderGeometry(.36, .5, 1, 9), Y: new T.CylinderGeometry(.5, .36, 1, 9),
   o: new T.CylinderGeometry(.5, .5, 1, 8).toNonIndexed(), k: new T.ConeGeometry(.5, 1, 9), K: new T.ConeGeometry(.5, 1, 6).toNonIndexed(),
   q: new T.CylinderGeometry(.5, .5, 1, 4, 1).toNonIndexed(), p: new T.ConeGeometry(.5, 1, 4).toNonIndexed(), P: new T.CylinderGeometry(.32, .5, 1, 4).toNonIndexed(),
-  t: new T.TorusGeometry(.5, .08, 6, 14), r: new T.TorusGeometry(.5, .16, 6, 12), R: new T.TorusGeometry(.5, .035, 5, 28),
+  t: new T.TorusGeometry(.5, .08, 6, 14), r: new T.TorusGeometry(.5, .16, 6, 12), R: new T.TorusGeometry(.5, .035, 5, 28), u: new T.TorusGeometry(.5, .07, 8, 32),
   i: new T.IcosahedronGeometry(.5, 0), I: new T.IcosahedronGeometry(.5, 1), d: new T.OctahedronGeometry(.5, 0),
   rib: new T.TorusGeometry(.5, .07, 5, 10, 4.4).rotateZ(-.63).rotateX(1.5708),
   horn: bend(new T.ConeGeometry(.5, 1, 7, 6), (x, y, z) => { const u = y + .5; return [x + u * u * .7, u * (1 - u * .15), z] }),

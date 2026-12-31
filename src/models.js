@@ -2,6 +2,7 @@
 import {Quaternion, Vector3} from 'three';
 import {Rig, Batch} from './geo.js';
 import {beasts} from './beasts.js';
+import {heroes} from './heroes.js';
 const M = {m: 1}, H = Math.PI / 2;
 
 const shade = (c, k) => ((c >> 16 & 255) * k) << 16 | ((c >> 8 & 255) * k) << 8 | (c & 255) * k;
@@ -77,162 +78,6 @@ const DEF = {
     pauldron(r, br, .24, lea);
     // Donnerbüchse mit Trichter
     r.p('wep', 'b', lea, [0, .02, -.04], undefined, [.13, .17, .32]).p('wep', 'C', 0x8fa0b4, [0, .07, .3], [H, 0, 0], [.17, .5, .17], M).p('wep', 'bell', br, [0, .07, .66], [H, 0, 0], [.42, .34, .42], M).p('wep', 'C', 0x1a1412, [0, .07, .81], [H, 0, 0], [.27, .03, .27]).p('wep', 't', br, [0, .07, .12], undefined, [.2, .2, .8], M).p('wep', 's', 0x57e6ff, [0, .17, .2], undefined, .09, {g: 1.8});
-    return r;
-  },
-  shield() {
-    const h = .26, r = human({female: 1, L: .64, T: .52, W: .26, A: .31, F: .27, head: h, skin: 0xf3bb95, cloth: 0x8a4a26, pants: 0xf3bb95, boot: 0x6a3418, arm: 0xf3bb95, glove: 0x7a3c1c, hipC: 0x5a2c16, brow: 0xb8401a, eye: 0x1fa0c8, frown: -.1}), st = 0xc4d2e4, go = 0xffc23a, red = 0xff5a1a;
-    r.pp('body', 'body', 'S', 0x7a3c1c, [.095, .33, .14], undefined, [.21, .17, .17]).p('body', 'torso', 0xf3bb95, [0, .2, .004], undefined, [.45, .2, .36], {gr: .1}).p('body', 'd', go, [0, .36, .235], undefined, [.08, .1, .05], M);
-    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + .35; r.p('hip', 'lock', i % 2 ? 0x6a3418 : 0x9a5228, [Math.sin(a) * .23, -.17, Math.cos(a) * .18], [Math.cos(a) * -.22, a, 0], [.19, .34, .07]) }
-    r.pp('armL', 'armR', 't', go, [0, -.17, 0], [H, 0, 0], [.19, .19, .6], M).pp('foreL', 'foreR', 't', st, [0, -.06, 0], [H, 0, 0], [.19, .19, .8], M);
-    pauldron(r, st, .25, go, .02);
-    // wilde rote Mähne, zwei Zöpfe, Stirnreif mit Flügeln
-    hair(r, h, red, [[.62, 1.55, .66, .35, -1.0, .5, 1.15], [.05, 1.68, .72, .42, -1.3, .48, 1.1], [-.6, 1.5, .62, .3, -.85, .5, 1.1], [.95, .85, -.1, 0, .25, .62, 1.6], [-.95, .85, -.1, 0, .25, .62, 1.6], [.55, .45, -.8, .5, .3, .8, 2.1], [-.55, .45, -.8, .5, .3, .8, 2.1], [.05, .3, -.95, .55, .1, .85, 2.3], [.4, 1.7, -.6, -.9, -.7, .6, 1.2], [-.4, 1.7, -.6, -.9, -.7, .6, 1.2]]);
-    for (const sd of [1, -1]) { for (let i = 0; i < 4; i++) r.p('head', 'S', i % 2 ? 0xe04a12 : red, [sd * h * (1.02 - i * .05), h * (.35 - i * .42), h * .35], undefined, [h * (.42 - i * .045), h * .48, h * (.42 - i * .045)]); r.p('head', 't', go, [sd * h * .86, -h * 1.12, h * .35], [H, 0, 0], [h * .36, h * .36, h], M) }
-    r.p('head', 't', go, [0, h * 1.36, -h * .08], [H - .22, 0, 0], [h * 1.98, h * 1.9, h * .9], M).p('head', 'd', 0x3fd8ff, [0, h * 1.5, h * .9], undefined, [h * .24, h * .34, h * .14], {g: 1.4});
-    for (let i = 0; i < 3; i++) r.pp('head', 'head', 'lock', 0xfff4e0, [h * (1.04 + i * .09), h * (1.6 + i * .12), -h * (.05 + i * .2)], [-.45 - i * .25, 0, -2.75 + i * .12], [h * .34, h * (1.05 - i * .2), h * .13], {gr: .2});
-    r.cape(0xd8243a, .48, .8, {y: .46, z: -.19});
-    // Rundschild
-    r.p('off', 'C', 0x8a3a1c, [.09, 0, .05], [0, 0, H], [.76, .07, .76], {gr: .15}); for (let i = 0; i < 4; i++) r.p('off', 'B', i % 2 ? 0x1f7fd0 : 0xffe8b0, [.13, 0, .05], [i * .785, 0, 0], [.012, .7, .14], {gr: .05});
-    r.p('off', 't', st, [.1, 0, .05], [0, H, 0], [.76, .76, 1.3], M).p('off', 'S', go, [.14, 0, .05], undefined, [.14, .25, .25], M); for (let i = 0; i < 8; i++) r.p('off', 's', go, [.13, Math.sin(i * .785) * .31, .05 + Math.cos(i * .785) * .31], undefined, .06, M);
-    // große Doppelaxt
-    r.p('wep', 'C', 0x7a4a26, [0, 0, .25], [H, 0, 0], [.075, 1.15, .075]).p('wep', 'axe', st, [0, .1, .72], [0, H, 0], [.52, .62, 1.1], {m: 1, gr: .1}).p('wep', 'axe', st, [0, -.1, .72], [0, H, Math.PI], [.52, .62, 1.1], {m: 1, gr: .1}).p('wep', 'C', go, [0, 0, .72], [H, 0, 0], [.16, .24, .16], M).p('wep', 'd', 0x3fd8ff, [0, 0, .9], undefined, [.11, .11, .16], {g: 1.8}).p('wep', 'S', go, [0, 0, -.34], undefined, .12, M);
-    return r;
-  },
-  mage() {
-    const h = .26, r = human({female: 1, L: .66, T: .52, W: .23, head: h, skin: 0xc98466, cloth: 0xb0142e, pants: 0x4a0d22, boot: 0x2a0a16, arm: 0x3a0d1c, glove: 0xffb62e, brow: 0x1d1015, eye: 0xffa01e, eyeG: 1.1, frown: -.12, lip: 0x8a1a30}), go = 0xffc23a, sc = 0xff4a2a, blk = 0x24101c;
-    r.p('hip', 'skirt', 0xb0142e, [0, -.24, -.01], undefined, [.68, .52, .56]).p('hip', 't', 0xff8a1f, [0, -.48, -.01], [H, 0, 0], [.68, .56, .5], {g: .9}).p('hip', 'lock', go, [0, -.22, .25], [-.2, H, 0], [.16, .52, .05]);
-    r.p('body', 'torso', blk, [0, .2, .006], undefined, [.45, .24, .37]).pp('body', 'body', 'B', go, [.09, .34, .19], [0, 0, .32], [.03, .34, .03], M).p('body', 'd', 0xff8a1f, [0, .4, .2], undefined, [.11, .15, .09], {g: 1.8});
-    for (let i = 0; i < 3; i++) r.pp('armL', 'armR', 'lock', i % 2 ? go : sc, [.08 + i * .03, .08 - i * .07, -.02 * i], [0, 0, -2 - i * .22], [.14, .32 - i * .03, .2]);
-    // Stehkragen
-    for (let i = -2; i <= 2; i++) r.p('body', 'lock', i % 2 ? go : sc, [i * .11, .66 - Math.abs(i) * .03, -.17], [-.4, i < 0 ? Math.PI : 0, -Math.abs(i) * .25 - Math.PI], [.13, .34, .06]);
-    // hochgesteckte Haare mit Glutsträhnen und Hörnern
-    hair(r, h, blk, [[.55, 1.5, .7, .3, -.95, .46, 1.05], [-.5, 1.55, .66, .35, -1.1, .42, .95], [.97, .7, .2, 0, .1, .4, 1.9], [-.97, .7, .2, 0, .1, .4, 1.9]]);
-    r.p('head', 'S', blk, [0, h * 2.1, -h * .5], undefined, [h * .95, h * .95, h * .95]).p('head', 't', go, [0, h * 1.83, -h * .42], [H - .3, 0, 0], [h * .72, h * .72, h * .9], M);
-    for (const sd of [1, -1]) r.p('head', 'lock', sc, [sd * h * .25, h * 2.55, -h * .75], [-.9, sd < 0 ? Math.PI : 0, -2.8], [h * .38, h * 1.3, h * .3], {g: .5});
-    horns(r, 'head', 0x3a1820, h * .85, h * 1.75, 0, h * 1.6, {rz: -.55, rx: -.35}); r.pp('head', 'head', 's', go, [h * 1.02, h * .42, -h * .02], undefined, h * .18, M);
-    for (const [s, n] of [[1, 'wingL'], [-1, 'wingR']]) { r.bone(n, 'body', [s * .1, .42, -.18]); r.p(n, 'lock', blk, [s * .22, .18, -.07], [0, s < 0 ? Math.PI : 0, -2.3], [.09, .62, .09]);
-      r.b.poly([[0, 0, 0], [s * .42, .4, -.12], [s * .68, .08, -.16], [s * .46, -.14, -.12], [s * .18, -.26, -.05]], [[0, 1, 2], [0, 2, 3], [0, 3, 4]], 0xff4a2a, {shade: i => i ? 1 : .5, g: .25}, r.ix[n], r.bones[r.ix[n]].w) }
-    // Stab mit Glutkristall
-    r.p('wep', 'C', 0x4a2a1a, [0, 0, .12], [H, 0, 0], [.065, 1.4, .065]).p('wep', 'bell', go, [0, 0, .82], [H, 0, 0], [.26, .24, .26], M).p('wep', 'd', 0xff6a14, [0, 0, 1.06], undefined, [.24, .24, .4], {g: 2, gr: 0}); for (let i = 0; i < 4; i++) { const a = i * 1.571; r.p('wep', 'lock', go, [Math.sin(a) * .15, Math.cos(a) * .15, 1], [H, 0, -a], [.06, .3, .06], M) }
-    return r;
-  },
-  knight() {
-    const B = 0xe2d8bd, st = 0x5d6675, go = 0xb98a3a, r = human({L: .66, T: .6, W: .31, k: 1.1, head: .22, bone: B, eye: 0x4fe0ff});
-    r.p('body', 'Y', st, [0, .4, 0], undefined, [.66, .4, .42], M).p('body', 'b', 0x49515f, [0, .42, .16], [-.12, 0, 0], [.42, .3, .12], M).p('body', 'd', 0x4fe0ff, [0, .42, .235], undefined, [.1, .2, .05], {g: 1.5}).p('body', 't', go, [0, .59, 0], [H, 0, 0], [.52, .34, 1], M);
-    r.p('hip', 'c', 0x2a1a12, [0, .08, 0], undefined, [.5, .1, .34]).p('hip', 'b', 0x23415c, [0, -.17, .16], [-.1, 0, 0], [.22, .46, .04]).p('hip', 'b', go, [0, -.13, .19], [-.1, 0, .785], [.09, .09, .03], M).pp('hip', 'hip', 'b', st, [.23, -.08, .02], [0, 0, .2], [.08, .28, .27], M);
-    pauldron(r, st, .36, go, .03); r.pp('armL', 'armR', 'p', st, [.1, .14, 0], [0, .785, -.4], [.12, .28, .12], M);
-    r.pp('foreL', 'foreR', 'Y', st, [0, -.13, 0], undefined, [.19, .23, .19], M).pp('shinL', 'shinR', 'Y', st, [0, -.13, .01], undefined, [.21, .3, .21], M).pp('shinL', 'shinR', 'd', go, [0, .02, .1], undefined, [.15, .17, .08], M);
-    // offener Helm mit Kamm
-    r.p('head', 'h', st, [0, .18, -.02], undefined, [.45, .42, .48], M).p('head', 'b', st, [0, .06, -.14], undefined, [.41, .34, .2], M).pp('head', 'head', 'b', st, [.185, .06, .02], undefined, [.05, .32, .3], M).p('head', 'b', go, [0, .235, .2], undefined, [.43, .05, .08], M);
-    for (let i = 0; i < 6; i++) r.p('head', 'b', 0x2f7fae, [0, .4 - Math.abs(i - 1.5) * .025, .13 - i * .09], [-i * .28 + .2, 0, 0], [.05, .2, .12]);
-    r.cape(0x23415c, .56, 1, {torn: 2, y: .56, z: -.2});
-    // Zweihänder
-    r.p('wep', 'c', 0x2a1a12, [0, 0, -.02], [H, 0, 0], [.055, .36, .055]).p('wep', 's', go, [0, 0, -.22], undefined, .11, M).p('wep', 'b', go, [0, 0, .17], undefined, [.07, .46, .08], M).p('wep', 'd', 0x4fe0ff, [0, 0, .18], undefined, [.12, .12, .12], {g: 1.5});
-    r.p('wep', 'q', 0xb8c4d4, [0, 0, .75], [H, 0, 0], [.06, 1.1, .24], {m: 1, gr: 0}).p('wep', 'p', 0xb8c4d4, [0, 0, 1.4], [H, 0, 0], [.06, .22, .24], {m: 1, gr: 0}); for (let i = 0; i < 4; i++) r.p('wep', 'B', 0x4fe0ff, [0, 0, .42 + i * .22], [.785 * (i % 2 ? 1 : -1), 0, 0], [.075, .035, .1], {g: 1.4});
-    return r;
-  },
-  archer() {
-    const h = .25, r = human({female: 1, L: .68, T: .5, W: .22, head: h, skin: 0xb9785a, cloth: 0x5a2fc0, pants: 0x24304a, boot: 0x2a1c4a, arm: 0xb9785a, glove: 0x3a2a6a, brow: 0xe8e0ff, eye: 0xb26bff, eyeG: .9, frown: -.12}), vi = 0x7a3fe0, dk = 0x2a1c58, sil = 0xe8ecff, teal = 0x2ee6c8;
-    r.p('body', 'torso', dk, [0, .18, .006], undefined, [.43, .24, .37]).p('body', 'B', teal, [0, .3, .19], [0, 0, .7], [.05, .52, .03], {g: .5}).p('body', 'd', sil, [.02, .39, .2], undefined, [.09, .11, .06], M).p('hip', 'skirt', vi, [0, -.12, 0], undefined, [.5, .3, .4]);
-    // silberweißes Haar, langer Pferdeschwanz, Federschmuck
-    hair(r, h, sil, [[.5, 1.55, .7, .35, -1.05, .5, 1.2], [-.62, 1.4, .6, .25, -.75, .44, 1.15], [.98, .75, .25, 0, .08, .36, 1.7], [-.98, .75, .25, 0, .08, .36, 1.7]]);
-    r.p('head', 't', teal, [0, h * 1.95, -h * .75], [.6, 0, 0], [h * .7, h * .7, h * 1.4], {g: .7}).p('head', 'lock', sil, [0, h * 1.35, -h * 1.45], [.55, H, 0], [h * .95, h * 2.6, h * .85], {gr: .4}).p('head', 'S', sil, [0, h * 2.05, -h * .75], undefined, h * .8);
-    for (let i = 0; i < 3; i++) r.p('head', 'lock', i % 2 ? teal : vi, [h * (.95 + i * .04), h * (1.75 + i * .25), -h * .35 * i], [-.5 - i * .3, 0, -2.6], [h * .34, h * (1.2 - i * .2), h * .1], {g: .25});
-    for (let i = 0; i < 8; i++) { const a = -2.3 + i * .66; r.p('body', 'lock', i % 2 ? dk : vi, [Math.sin(a) * .25, .46, Math.cos(a) * -.19], [2.8, -a, 0], [.17, .34, .07]) }
-    for (let j = 0; j < 3; j++) r.pp('armL', 'armR', 'lock', j % 2 ? vi : dk, [.08 + j * .015, .02 - j * .08, 0], [0, 0, -2.4 - j * .1], [.11, .3, .2]);
-    r.cape(dk, .46, .9, {torn: 3, y: .46, z: -.18});
-    r.p('body', 'C', 0x5a3424, [-.12, .3, -.27], [.15, 0, .45], [.19, .52, .19]).p('body', 't', sil, [-.23, .53, -.31], [H, .45, 0], [.2, .2, .9], M); for (let i = 0; i < 4; i++) r.p('body', 'lock', i % 2 ? teal : vi, [-.27 - i % 2 * .06, .68 + i * .02, -.33 + (i - 1.5) * .04], [0, 0, -2.6], [.08, .24, .05], {g: .4});
-    // großer Rabenbogen
-    r.p('wep', 'C', 0x5a3424, [0, 0, .03], undefined, [.08, .24, .08]); for (const s of [1, -1]) r.p('wep', 'C', vi, [0, s * .28, .02], [s * -.3, 0, 0], [.07, .4, .055]).p('wep', 'C', vi, [0, s * .57, -.05], [s * .15, 0, 0], [.055, .24, .045]).p('wep', 'lock', teal, [0, s * .72, -.03], [s > 0 ? .5 : Math.PI - .5, H, 0], [.1, .24, .06], {g: 1});
-    r.p('wep', 'C', 0xd9c8ff, [0, 0, -.1], undefined, [.016, 1.34, .016], {g: .9});
-    return r;
-  },
-  brokk() {
-    const h = .29, r = human({L: .4, T: .5, W: .33, A: .26, F: .23, k: 1.5, head: h, bulk: 1.25, skin: 0xf0ac84, cloth: 0x8a2a1a, pants: 0x3a2a24, boot: 0x2a1c16, arm: 0xf0ac84, glove: 0x6a3a1c, brow: 0x24140c, eye: 0x6a3a1c, frown: -.3}), ir = 0x9aa8bc, go = 0xffb627, bd = 0x2e1c12;
-    r.p('head', 'drop', bd, [0, -h * .15, h * .55], [.2, 0, 0], [h * 1.9, h * 1.7, h * .9], {gr: .3}); for (const sd of [1, -1]) { r.p('head', 'lock', bd, [sd * h * .45, h * .34, h * .92], [0, sd < 0 ? Math.PI : 0, sd * 1.9], [h * .36, h, h * .36]); r.p('head', 'lock', bd, [sd * h * .5, -h * .7, h * .6], [0, 0, sd * .15], [h * .4, h * 1.1, h * .4]); r.p('head', 't', go, [sd * h * .55, -h * 1.05, h * .62], [H, 0, 0], [h * .38, h * .38, h], M) }
-    r.p('head', 'head', ir, [0, h * 1.45, -h * .05], undefined, [h * 2.05, h * 1.1, h * 2], M).p('head', 't', go, [0, h * 1.25, -h * .05], [H, 0, 0], [h * 2.02, h * 1.96, h], M); horns(r, 'head', 0xfff0d0, h * .95, h * 1.6, 0, h * 1.3, {rz: -.9});
-    pauldron(r, ir, .34, go); r.p('body', 'b', 0x5a3418, [0, .2, .2], undefined, [.46, .44, .08]);
-    r.p('wep', 'C', 0x6a4022, [0, 0, .25], [H, 0, 0], [.09, 1, .09]).p('wep', 'b', ir, [0, 0, .82], undefined, [.34, .62, .38], M).p('wep', 'b', go, [0, .2, .82], undefined, [.37, .08, .41], M).p('wep', 'b', go, [0, -.2, .82], undefined, [.37, .08, .41], M).p('wep', 'd', 0xff8a1f, [0, 0, 1.03], undefined, [.18, .26, .08], {g: 1.8});
-    return r;
-  },
-  nia() {
-    const h = .25, r = human({female: 1, L: .66, T: .48, W: .21, head: h, skin: 0xe0a078, cloth: 0x24182e, pants: 0x32203e, boot: 0x1a1020, arm: 0xe0a078, glove: 0x24182e, brow: 0x3a1030, eye: 0x2fd070, frown: -.1}), pk = 0xff2f8f, dk = 0x24182e;
-    hair(r, h, pk, [[.6, 1.5, .66, .35, -1.15, .55, 1.3], [-.35, 1.62, .7, .4, -.9, .4, .8], [-.9, 1.2, .4, .1, -.3, .5, 1.3], [.98, .8, 0, 0, .15, .45, 1.6], [-.98, .8, 0, 0, .15, .45, 1.6], [0, .8, -.95, .4, 0, .8, 1.6]]);
-    r.p('head', 'S', dk, [0, h * .34, h * .34], undefined, [h * 1.55, h * .78, h * 1.35]).p('head', 'lock', 0xff2f8f, [-h * .75, h * .1, -h * .8], [.7, H, -.4], [h * .4, h * 1.5, h * .2]);
-    r.p('body', 'limb', pk, [0, .5, 0], [0, 0, H], [.17, .44, .34]).p('body', 'B', 0xffd24a, [0, .25, .19], [0, 0, -.7], [.05, .55, .03], M).pp('hip', 'hip', 'lock', pk, [.18, -.16, .08], [0, 0, .25], [.14, .34, .08]);
-    for (const b of ['wep', 'off']) r.p(b, 'C', 0x3a2416, [0, 0, 0], [H, 0, 0], [.07, .2, .07]).p(b, 'b', 0xffd24a, [0, 0, .12], undefined, [.19, .06, .05], M).p(b, 'lock', 0xe8f4ff, [0, 0, .42], [H, 0, 0], [.05, .56, .17], {m: 1, g: .25});
-    return r;
-  },
-  tilda() {
-    const h = .26, r = human({female: 1, L: .6, T: .48, W: .22, head: h, skin: 0x9a6448, cloth: 0x3f9a34, pants: 0x6a4a24, boot: 0x4a3018, arm: 0x9a6448, glove: 0x6a4a24, brow: 0x3a2010, eye: 0xd8a010}), lf = 0x58d03a, lf2 = 0x2f9a3a, br = 0x7a5028;
-    r.p('hip', 'skirt', lf2, [0, -.2, 0], undefined, [.6, .46, .5]); for (let i = 0; i < 10; i++) { const a = i * .628; r.p('hip', 'lock', i % 2 ? lf : lf2, [Math.sin(a) * .26, -.28, Math.cos(a) * .21], [Math.cos(a) * -.35, a, 0], [.2, .36, .06]) }
-    hair(r, h, 0x8a3a10, [[.6, 1.5, .66, .35, -1, .5, 1.1], [-.6, 1.5, .66, .35, -1, .5, 1.1]]); for (const [x, y, z] of [[.95, .9, 0], [-.95, .9, 0], [.75, .7, -.6], [-.75, .7, -.6], [0, .8, -1], [.4, 1.9, -.3], [-.4, 1.9, -.3]]) r.p('head', 'S', 0x8a3a10, [x * h, y * h, z * h], undefined, h * .95);
-    for (let i = 0; i < 7; i++) { const a = -1.5 + i * .5; r.p('head', 'lock', i % 2 ? lf : lf2, [Math.sin(a) * h, h * 1.72, Math.cos(a) * h * .8], [.3, a, -Math.sin(a) * .8], [h * .35, h * .75, h * .14]) }
-    r.p('head', 'S', 0xff5a9a, [h * .7, h * 1.75, h * .7], undefined, h * .42).p('head', 's', 0xffe04a, [h * .74, h * 1.8, h * .88], undefined, h * .2, {g: .7}); horns(r, 'head', br, h * .75, h * 1.9, -h * .2, h * 1.5, {rz: -.3});
-    for (let j = 0; j < 3; j++) r.pp('armL', 'armR', 'lock', j % 2 ? lf : lf2, [.09 + j * .01, .06 - j * .06, 0], [0, 0, -2.2 - j * .2], [.15, .3, .2]);
-    r.p('wep', 'C', br, [0, 0, .1], [H, 0, 0], [.07, 1.35, .07]).p('wep', 't', br, [0, 0, .88], [0, H, 0], [.36, .36, 1.4]).p('wep', 'd', 0x8aff5a, [0, 0, .9], undefined, [.2, .2, .28], {g: 1.8}).p('wep', 'lock', lf, [.12, .12, .68], [H, 0, -.8], [.12, .3, .05]);
-    return r;
-  },
-  oskar() {
-    const h = .27, r = human({L: .56, T: .52, W: .24, head: h, skin: 0xf2c4ac, cloth: 0x2460c8, pants: 0x18305c, boot: 0x12224a, arm: 0x2460c8, glove: 0xeaf6ff, brow: 0xf0f8ff, eye: 0x20b8ff, eyeG: .7}), wh = 0xf4faff, ic = 0x8fe8ff;
-    r.p('hip', 'skirt', 0x2460c8, [0, -.22, 0], undefined, [.64, .48, .52]).p('hip', 't', wh, [0, -.45, 0], [H, 0, 0], [.64, .52, .9]); r.p('head', 'drop', wh, [0, -h * .35, h * .55], [.2, 0, 0], [h * 1.25, h * 1.7, h * .65], {gr: .25}); for (const sd of [1, -1]) r.p('head', 'lock', wh, [sd * h * .4, h * .34, h * .9], [0, sd < 0 ? Math.PI : 0, sd * 2], [h * .26, h * .85, h * .26]);
-    for (let i = 0; i < 12; i++) { const a = i * .524; r.p('body', 'S', wh, [Math.sin(a) * .25, .54, Math.cos(a) * .17], undefined, .14) }
-    r.p('head', 'C', 0x1a3f94, [0, h * 1.48, -h * .05], [-.1, 0, 0], [h * 2.7, h * .14, h * 2.6]).p('head', 'horn', 0x2460c8, [0, h * 1.5, -h * .1], [0, H, -.1], [h * 1.8, h * 1.75, h * 1.7]).p('head', 't', wh, [0, h * 1.62, -h * .08], [H - .1, 0, 0], [h * 1.85, h * 1.8, h]).p('head', 'd', ic, [0, h * 1.9, h * .7], undefined, [h * .34, h * .5, h * .2], {g: 1.6});
-    r.p('wep', 'C', 0xdfeaff, [0, 0, .1], [H, 0, 0], [.065, 1.3, .065], M); for (const [x, y, z, s] of [[0, 0, .95, 1], [.11, .05, .8, .6], [-.11, -.05, .8, .6]]) r.p('wep', 'd', ic, [x, y, z], undefined, [.19 * s, .19 * s, .46 * s], {g: 1.4});
-    return r;
-  },
-  rurik() {
-    const h = .25, r = human({L: .7, T: .56, W: .29, head: h, bulk: 1.05, skin: 0xd8925c, cloth: 0x1c4a8a, pants: 0x24304a, boot: 0x5a3a18, arm: 0xd8925c, glove: 0x5a3a18, brow: 0xb07a08, eye: 0x1f70d0, frown: -.25}), go = 0xffc61a, bl = 0x2a66c8;
-    r.p('body', 'torso', go, [0, .34, .006], undefined, [.64, .34, .42], M).p('body', 'd', 0x6ff0ff, [0, .4, .23], undefined, [.12, .17, .08], {g: 1.8}); pauldron(r, go, .3, bl);
-    hair(r, h, 0xffd21f, [[.3, 1.7, .72, -.2, -.5, .55, 1.2], [-.35, 1.7, .7, -.1, .3, .55, 1.1], [.98, .9, 0, 0, .1, .4, 1.2], [-.98, .9, 0, 0, .1, .4, 1.2]]); for (let i = 0; i < 5; i++) r.p('head', 'lock', 0xffd21f, [(i - 2) * h * .32, h * (2.1 - Math.abs(i - 2) * .12), h * (.2 - i % 2 * .4)], [-.3, 0, Math.PI + (i - 2) * -.35], [h * .5, h * 1.1, h * .4]);
-    r.p('head', 't', bl, [0, h * 1.32, -h * .06], [H - .15, 0, 0], [h * 1.98, h * 1.9, h * 1.3]);
-    r.cape(bl, .52, .85, {y: .5, z: -.2});
-    r.p('wep', 'C', 0x6a4a2a, [0, 0, .35], [H, 0, 0], [.065, 1.7, .065]).p('wep', 'lock', 0xf0fbff, [0, 0, 1.45], [H, 0, 0], [.08, .6, .26], {m: 1, g: .4}).pp('wep', 'wep', 'lock', go, [.12, 0, 1.17], [H, 0, -.7], [.05, .34, .1], M).p('wep', 'S', go, [0, 0, 1.14], undefined, .14, M);
-    return r;
-  },
-  kaz() {
-    const h = .28, r = human({L: .48, T: .52, W: .32, A: .27, F: .24, k: 1.35, head: h, bulk: 1.2, skin: 0xb87450, cloth: 0xd8501a, pants: 0x3a3a48, boot: 0x2a1c18, arm: 0xb87450, glove: 0x3a2a20, brow: 0x140c08, eye: 0x3a2010, frown: .1}), lea = 0x6a3c1c, go = 0xffb627, bk = 0x24242e;
-    for (const sd of [1, -1]) r.p('head', 'lock', 0x140c08, [sd * h * .45, h * .34, h * .92], [0, sd < 0 ? Math.PI : 0, sd * 2.2], [h * .4, h, h * .4]);
-    r.p('head', 'head', 0xe0342c, [0, h * 1.5, -h * .06], [-.1, 0, 0], [h * 2.02, h * .9, h * 1.96]).pp('head', 'head', 'lock', 0xe0342c, [h * .25, h * 1.2, -h * 1.05], [.7, 0, .5], [h * .35, h * .9, h * .2]); r.pp('head', 'head', 'r', go, [h * .38, h * 1.45, h * .86], [-.3, .25, 0], [h * .52, h * .52, h * .7], M).pp('head', 'head', 's', 0xffa02a, [h * .38, h * 1.45, h * .86], [-.3, .25, 0], [h * .4, h * .4, h * .12], {g: 1});
-    r.p('body', 'b', lea, [0, .2, .22], undefined, [.44, .46, .08]).p('body', 'C', lea, [0, .3, -.34], [0, 0, H], [.46, .56, .46]).pp('body', 'body', 't', go, [.18, .3, -.34], [0, H, 0], [.47, .47, .8], M);
-    for (let i = -1; i <= 1; i++) r.p('body', 'S', bk, [i * .15, .07, .22], undefined, .14);
-    r.p('wep', 'C', lea, [0, 0, .1], [H, 0, 0], [.12, .5, .12]).p('wep', 'S', bk, [0, .04, .52], undefined, .46, M).p('wep', 'C', go, [0, .29, .52], undefined, [.14, .09, .14], M).p('wep', 'lock', 0xfff0c0, [.03, .42, .52], [0, 0, -.5], [.05, .2, .05]).p('wep', 'd', 0xff8a1f, [.09, .53, .52], undefined, .12, {g: 2.2});
-    return r;
-  },
-  yuki() {
-    const h = .25, r = human({female: 1, L: .68, T: .48, W: .21, head: h, skin: 0xf6cfae, cloth: 0xf4f0ff, pants: 0x1a5a6a, boot: 0x123a48, arm: 0xf4f0ff, glove: 0x1a5a6a, brow: 0x102830, eye: 0x10a890, frown: -.15}), tl = 0x12c8b0, red = 0xff3a5a, dk = 0x14283c;
-    r.p('hip', 'skirt', 0x1a5a6a, [0, -.24, 0], undefined, [.58, .52, .46]).p('body', 'C', red, [0, .09, 0], undefined, [.4, .15, .33]).pp('body', 'body', 'B', tl, [.08, .32, .19], [0, 0, .42], [.06, .4, .03]);
-    hair(r, h, dk, [[.5, 1.55, .72, .3, -1.05, .48, 1.15], [-.6, 1.45, .66, .3, -.8, .46, 1.15], [.97, .65, .25, 0, .06, .34, 2], [-.97, .65, .25, 0, .06, .34, 2]]);
-    r.p('head', 'S', dk, [0, h * 1.95, -h * .7], undefined, h * .85).p('head', 'lock', dk, [0, h * 1.1, -h * 1.5], [.7, H, 0], [h * .9, h * 2.4, h * .7]).p('head', 'C', red, [h * .1, h * 2.2, -h * .75], [.4, 0, -1.1], [h * .12, h * 1.6, h * .12]).p('head', 's', tl, [h * .85, h * 2.55, -h * .6], undefined, h * .28, {g: 1});
-    r.pp('foreL', 'foreR', 'cuff', 0xf4f0ff, [0, -.1, 0], [Math.PI, 0, 0], [.27, .24, .27]);
-    r.p('wep', 'C', dk, [0, 0, -.02], [H, 0, 0], [.065, .34, .065]).p('wep', 'C', 0xffc542, [0, 0, .16], [H, 0, 0], [.19, .04, .19], M).p('wep', 'lock', 0xe4fffa, [0, .02, .82], [H, 0, 0], [.05, 1.35, .14], {m: 1, g: .5});
-    return r;
-  },
-  grimm() {
-    const h = .26, r = human({L: .64, T: .56, W: .22, head: h, skin: 0xb8c8b0, cloth: 0x24202e, pants: 0x14121c, boot: 0x100e16, arm: 0x24202e, glove: 0x8aa080, brow: 0x14121c, eye: 0x8aff3a, eyeG: 1.6, frown: -.3, lip: 0x5a6a50}), gr = 0x8aff4a, rb = 0x2c2840;
-    r.p('hip', 'skirt', rb, [0, -.28, 0], undefined, [.66, .62, .54]); for (let i = 0; i < 9; i++) { const a = i * .7; r.p('hip', 'lock', rb, [Math.sin(a) * .28, -.56, Math.cos(a) * .23], [0, a, 0], [.18, .3, .06]) }
-    r.p('head', 'head', rb, [0, h * 1.12, -h * .28], [-.15, 0, 0], [h * 2.35, h * 2.1, h * 2]).p('head', 'lock', rb, [0, h * 2.1, -h * 1.1], [-2.2, H, 0], [h * .9, h * 1.4, h * .7]).p('head', 'lock', 0xe8ecf0, [h * .5, h * 1.5, h * .75], [.3, 0, -1], [h * .36, h * .9, h * .3]);
-    for (let i = -2; i <= 2; i++) r.p('body', 's', 0xe8e0c8, [i * .09, .5 - Math.abs(i) * -.02, .2], undefined, [.08, .09, .06]); r.pp('armL', 'armR', 'S', 0xe8e0c8, [.04, .02, 0], undefined, [.24, .2, .24]).pp('armL', 'armR', 'lock', 0xe8e0c8, [.13, .12, 0], [0, 0, -2.3], [.07, .26, .07]);
-    r.cape(rb, .54, 1, {torn: 3, y: .5, z: -.18});
-    r.p('wep', 'C', 0x4a3a2a, [0, 0, .15], [H, 0, 0], [.06, 1.4, .06]).p('wep', 't', 0x8a90a0, [0, -.04, .9], [0, H, 0], [.26, .26, 1], M).p('wep', 'b', 0x3a4050, [0, -.22, .9], undefined, [.22, .06, .22], M).p('wep', 'S', gr, [0, -.36, .9], undefined, .2, {g: 2.2, gr: 0}).p('wep', 'b', 0x3a4050, [0, -.5, .9], undefined, [.2, .05, .2], M);
-    return r;
-  },
-  freya() {
-    const h = .255, r = human({female: 1, L: .68, T: .54, W: .27, head: h, bulk: 1.05, skin: 0xe8ac84, cloth: 0xf4f0e4, pants: 0xd8b040, boot: 0xd89a18, arm: 0xf4f0e4, glove: 0xffc023, brow: 0xc88a10, eye: 0x2a80e0, frown: -.1}), go = 0xffc023, wh = 0xfff8ea, bl = 0x2a6ae0;
-    r.p('body', 'torso', go, [0, .32, .006], undefined, [.54, .34, .4], M).p('body', 'd', bl, [0, .36, .22], undefined, [.11, .15, .07], {g: 1}).p('hip', 'skirt', wh, [0, -.2, 0], undefined, [.6, .42, .48]).p('hip', 'b', bl, [0, -.2, .23], [-.14, 0, 0], [.16, .44, .04]); pauldron(r, go, .34, wh, .02);
-    hair(r, h, 0xffe070, [[.55, 1.55, .7, .35, -1, .55, 1.2], [-.55, 1.55, .7, .35, -1, .55, 1.2], [.98, .5, 0, 0, .12, .55, 2.3], [-.98, .5, 0, 0, .12, .55, 2.3], [0, .3, -.95, .35, 0, 1.3, 2.6]]);
-    r.p('head', 't', 0xfff2a0, [0, h * 2.55, -h * .4], [H - .25, 0, 0], [h * 1.6, h * 1.6, h * .9], {g: 1.8}).p('head', 't', go, [0, h * 1.4, -h * .06], [H - .2, 0, 0], [h * 1.98, h * 1.9, h], M);
-    r.cape(bl, .54, .95, {y: .5, z: -.2});
-    r.p('wep', 'C', wh, [0, 0, .25], [H, 0, 0], [.07, 1, .07]).p('wep', 'S', go, [0, 0, .82], undefined, .3, M); for (let i = 0; i < 6; i++) { const a = i * 1.047; r.p('wep', 'lock', 0xfff0b0, [Math.sin(a) * .21, Math.cos(a) * .21, .82], [0, 0, Math.PI - a], [.11, .28, .11], {g: 1}) }
-    r.p('off', 'C', bl, [.09, -.08, .05], [0, 0, H], [.62, .08, .62]).p('off', 't', go, [.11, -.08, .05], [0, H, 0], [.62, .62, 1.5], M).p('off', 'S', 0xffe880, [.14, -.08, .05], undefined, [.12, .24, .24], {g: 1});
-    return r;
-  },
-  zara() {
-    const h = .25, r = human({female: 1, L: .66, T: .5, W: .24, head: h, bulk: 1.12, skin: 0x8a5438, cloth: 0x7a24c8, pants: 0x2a1440, boot: 0x1c0e2c, arm: 0x8a5438, glove: 0xffb627, hand: 0xffb627, brow: 0x14080c, eye: 0xffa01e, frown: -.3}), pu = 0xb04aff, go = 0xffc023, wh = 0xf6f0ff;
-    r.p('body', 'torso', 0x8a5438, [0, .19, .004], undefined, [.45, .18, .38]).p('hip', 'C', go, [0, .08, 0], undefined, [.45, .13, .36], M).p('hip', 'lock', pu, [.05, -.22, .19], [-.12, H, 0], [.17, .48, .06]);
-    for (let i = 0; i < 14; i++) { const a = i * .449; r.p('head', 'S', i % 3 ? wh : pu, [Math.sin(a) * h * .72, h * (1.72 + .2 * Math.cos(i * 2)), Math.cos(a) * h * .65 - h * .25], undefined, h * .9) } r.p('head', 'S', wh, [0, h * 2.15, -h * .2], undefined, h * 1.25);
-    r.p('head', 't', go, [0, h * 1.38, -h * .08], [H - .15, 0, 0], [h * 1.98, h * 1.9, h * 1.2], M).pp('head', 'head', 't', go, [h * 1.02, h * .35, 0], [0, H, 0], [h * .45, h * .45, h], M);
-    for (const b of ['wep', 'off']) r.p(b, 'S', go, [0, 0, .03], undefined, [.27, .29, .31], M).p(b, 't', pu, [0, 0, -.06], undefined, [.27, .29, 1.6], {g: .8}).p(b, 'd', 0xc87aff, [0, 0, .2], undefined, [.13, .13, .06], {g: 2});
     return r;
   },
   // ---------- Gegner ----------
@@ -377,7 +222,7 @@ function dragon({c, d, b, s, eye, mem, small}) {
   return r;
 }
 
-Object.assign(DEF, beasts({human, quad, spider, dragon, blade, horns, pauldron}));
+Object.assign(DEF, heroes, beasts({human, quad, spider, dragon, blade, horns, pauldron}));
 const cache = {};
 // Skins färben Kleidung und Rüstung um; Haut, Weiß (Augen) und Leuchtteile bleiben erkennbar
 const hsl = {}, tone = (c, o) => { c.getHSL(hsl, 'srgb'); return {...hsl, skin: hsl.h > .025 && hsl.h < .11 && hsl.l > .42 && hsl.l < .86 && !o.m} };
@@ -406,8 +251,11 @@ export function animate(m, a, dt) {
       else if (k === 'slam') { const q = at < .62 ? ease(at / .62) : 1 - (at - .62) / .1, z = at < .62 ? 0 : Math.min(1, (at - .62) / .1); aR = [lerp(-.5, -2.9, Math.max(0, q)), 0, 0]; if (z) aR[0] = lerp(-2.9, -.9, z); fR = -.25; aL = [aR[0], -.35, .3]; fL = -.4; wp = z ? 1.1 : -.2; bx = z ? .5 * z : -.28 * q }
       else { const sgn = a.alt ? -1 : 1; let q = at < (a.wind || .25) ? -ease(at / (a.wind || .25)) : lerp(-1, 1, ease(Math.min(1, (at - (a.wind || .25)) / .3))); by = -q * 1.25 * sgn; aR = [-1.45, q * .5 * -sgn, 0]; fR = -.12; wp = 1.5; if (k === 'heavy') { aL = [-1.4, -.5, 0]; fL = -.4 } if (at > .75) { const u = (at - .75) / .25; by *= 1 - u; aR[0] = lerp(aR[0], -.5, u); wp = lerp(wp, -.3, u) } }
     }
-    rx('body', bx, by, 0); rx('armR', ...aR); rx('foreR', fR); rx('wep', wp); rx('armL', ...aL); rx('foreL', fL); rx('head', -bx * .6, -by * .6, 0);
+    rx('body', bx, by, 0); rx('armR', ...aR); rx('foreR', fR); rx('wep', wp, a.kind === 'aim' ? 0 : -.42 * (at < 0 || at > 1 ? 1 : Math.max(0, 1 - at / .12, (at - .8) / .2))); rx('armL', ...aL); rx('foreL', fL); rx('head', -bx * .6, -by * .6, 0);
     if (B.cape) { rx('cape', .12 + sp * .75 + S(t * 3 + w) * .07, 0, S(t * 2.1) * .05); rx('cape2', .06 + sp * .35 + S(t * 3.3 + w * 1.2 - 1) * .14) }
+    // Schweif, Ohren und Spinnenbeine der Helden
+    const sw = S(w) * .2 * sp; rx('tl', S(t * 1.7) * .05, S(t * 1.9) * .16 + sw); rx('tl2', S(t * 1.9 - .7) * .07, S(t * 1.9 - .8) * .22 + sw); rx('tl3', S(t * 2.1 - 1.4) * .1, S(t * 1.9 - 1.6) * .28 + sw);
+    if (B.sp0L) for (let i = 0; i < 4; i++) for (const sd of [1, -1]) { const p = w * 1.5 + i * 1.7 + (sd > 0 ? 0 : 3.14); rx('sp' + i + (sd > 0 ? 'L' : 'R'), 0, C(p) * .3 * sp, sd * (Math.max(0, S(p)) * .3 * sp + S(t * 2 + i) * .02)) }
     if (B.wingL) { const f = a.fly ? S(t * 12) * .8 : S(t * 2.4) * .16 - .1 - sp * .25; rx('wingL', 0, .25, f); rx('wingR', 0, -.25, -f) }
   } else if (m.kind === 'mush') {
     const h = Math.abs(S(w * .9)) * sp; B.hip.position.y = .2 + h * .3; rx('body', sp * .15, 0, S(w * .9) * .2 * sp); rx('legL', S(w * .9) * .9 * sp); rx('legR', -S(w * .9) * .9 * sp); rx('armL', -h * 2, 0, .3 + h); rx('armR', -h * 2, 0, -.3 - h); const p = at >= 0 ? 1 + S(at * 40) * .12 * at + at * .35 : 1 + S(t * 3) * .025; B.head.scale.set(p, 1 / p + (at > 0 ? at * .4 : 0), p);
