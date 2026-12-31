@@ -5,7 +5,19 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 const bend = (g, f) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const v = f(p.getX(i), p.getY(i), p.getZ(i)); p.setXYZ(i, ...v) } g.computeVertexNormals(); return g };
 const ext = (pts, d = .12, bevel = .05) => { const s = new T.Shape(); pts.forEach((p, i) => p.length === 2 ? (i ? s.lineTo(...p) : s.moveTo(...p)) : s.quadraticCurveTo(...p));
   const g = new T.ExtrudeGeometry(s, {depth: d, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 5}); g.translate(0, 0, -d / 2); return g };
+const lathe = (pts, n = 20) => new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), n);
+const LOCK = [[0, -.5], [.2, -.4], [.42, -.15], [.5, .12], [.42, .36], [.22, .47], [0, .5]];
 export const G = {
+  // Körperteile mit weichem Profil (Höhe 1, Radius .5)
+  torso: lathe([[0, -.5], [.34, -.48], [.36, -.3], [.34, -.1], [.43, .12], [.5, .28], [.45, .42], [.22, .5], [0, .5]]),
+  limb: lathe([[0, -.5], [.22, -.48], [.31, -.38], [.33, -.15], [.43, .1], [.5, .3], [.42, .45], [0, .5]], 14),
+  cuff: lathe([[0, -.5], [.28, -.46], [.34, -.25], [.46, .15], [.5, .36], [.4, .47], [0, .5]], 14),
+  head: lathe([[0, -.5], [.22, -.47], [.38, -.34], [.47, -.14], [.5, .08], [.46, .28], [.34, .42], [.17, .49], [0, .5]], 26),
+  skirt: lathe([[0, -.45], [.5, -.5], [.45, -.18], [.33, .3], [.3, .5], [0, .5]]),
+  bell: lathe([[0, -.5], [.24, -.5], [.27, .15], [.36, .35], [.5, .5], [.4, .5], [0, .42]]),
+  lock: bend(lathe(LOCK, 10), (x, y, z) => { const u = .5 - y; return [x * (1 - u * u * .5) + u * u * .42, y, z * (1 - u * u * .5)] }),
+  drop: lathe(LOCK, 14),
+  smile: new T.TorusGeometry(.5, .11, 6, 14, 2.4).rotateZ(Math.PI + .37),
   b: new RoundedBoxGeometry(1, 1, 1, 1, .14), B: new T.BoxGeometry(1, 1, 1),
   s: new T.SphereGeometry(.5, 12, 9), S: new T.SphereGeometry(.5, 20, 14), h: new T.SphereGeometry(.5, 12, 6, 0, 6.2832, 0, 1.5708),
   c: new T.CylinderGeometry(.5, .5, 1, 9), C: new T.CylinderGeometry(.5, .5, 1, 16), y: new T.CylinderGeometry(.36, .5, 1, 9), Y: new T.CylinderGeometry(.5, .36, 1, 9),

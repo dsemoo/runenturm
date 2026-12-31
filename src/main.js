@@ -67,7 +67,7 @@ function act(a, k) {
   if (a === 'towers' && net?.host) towers(); if (a === 'tplay' && k <= S.tc) { S.tw = k; save(); if (net) { show('lobby'); menuScene(true) } else run({}) }
   if (a === 'forge') { show('forge'); UI.forge(S, buy) } if (a === 'back') { if (net) show('lobby'); else { show('menu'); UI.menu(S, act) } }
   if (a === 'coop') { $('nm').value = S.name; $('cerr').textContent = ''; show('coop') } if (a === 'host') open(true); if (a === 'join') open(false); if (a === 'leave') toMenu(); if (a === 'lgo') hostGo();
-  if (a === 'hprev' || a === 'hnext') { let i = S.sel; do i = (i + (a === 'hnext' ? 1 : 4)) % 5; while (!S.own.includes(HEROES[i].id)); S.sel = i; save(); menuScene(true); lobbyTick() }
+  if (a === 'hprev' || a === 'hnext') { let i = S.sel; do i = (i + (a === 'hnext' ? 1 : HEROES.length - 1)) % HEROES.length; while (!S.own.includes(HEROES[i].id)); S.sel = i; save(); menuScene(true); lobbyTick() }
   if (a === 'full') full();
   if (a === 'vib') { S.vib = !S.vib; save(); vibIcon(); if (S.vib) buzz(60); UI.toast(S.vib ? 'Vibration an' : 'Vibration aus', 1400) }
   if (a === 'mute') { S.mute = !S.mute; setMute(S.mute); UI.setMuteIcon(S.mute); save() }
@@ -91,7 +91,7 @@ $('gl').addEventListener('pointerdown', e => { if (!g.on || stick !== null || e.
 addEventListener('pointermove', e => { if (e.pointerId !== stick) return; let dx = e.clientX - ox, dy = e.clientY - oy; const l = Math.hypot(dx, dy); if (l > 50) { dx *= 50 / l; dy *= 50 / l } kn.style.transform = `translate(${dx}px,${dy}px)`; const v = l < 7 ? 0 : 1 / Math.max(30, Math.min(50, l)); g.input.x = dx * v; g.input.z = dy * v });
 const up = e => { if (e.pointerId !== stick) return; stick = null; g.input.x = g.input.z = 0; kn.style.transform = st.style.cssText = ''; setIn() }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
 $('bD').addEventListener('pointerdown', e => { e.preventDefault(); dodge() }); $('bU').addEventListener('pointerdown', e => { e.preventDefault(); if (g.h?.ult < 1) sfx('nope'); ult() });
-for (const n of ['pointerdown', 'touchend', 'click']) addEventListener(n, unlock, {passive: true}); for (const n of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (!e.target.closest('#ups,#plist')) e.preventDefault() }, {passive: false});
+for (const n of ['pointerdown', 'touchend', 'click']) addEventListener(n, unlock, {passive: true}); for (const n of ['gesturestart', 'contextmenu', 'dblclick']) document.addEventListener(n, e => e.preventDefault()); document.addEventListener('touchmove', e => { if (!e.target.closest('#ups,#plist,#hs,#tl,#path')) e.preventDefault() }, {passive: false});
 document.addEventListener('visibilitychange', () => { if (document.hidden) { stick = null; for (const k in keys) keys[k] = 0; g.input.x = g.input.z = 0; kn.style.transform = st.style.cssText = ''; suspend(); if (g.on && !net && g.ph !== 'over' && !g.paused) act('pause'); save(true) } else unlock() }); addEventListener('pagehide', () => { if (g.on && g.h) bank(); save(true) });
 
 // ---------- Bildschleife ----------
