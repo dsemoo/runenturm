@@ -1,5 +1,12 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.6', t: 'Besser lesbar im Team', l: [
+    ['Besser', 'Braucht ein Mitspieler Hilfe, pulsiert sein Schild jetzt gut lesbar in Rot'],
+    ['Besser', 'Namen und Bilder deiner Mitspieler sind im Kampf deutlicher'],
+    ['Besser', 'Cinderback und Avalanche treffen etwas weniger hart, damit sie zu ihrer Ebene passen'],
+    ['Behoben', 'Im Hochformat verdeckte die Serien-Anzeige die Lebensleiste vom Boss'],
+    ['Behoben', 'Viele Runen schoben sich im Kampf unter den Bossnamen. Jetzt siehst du die sechs seltensten, alle stehen in der Pause'],
+  ]},
   {v: '9.5', t: 'Fünf neue Bosse', l: [
     ['Neu', 'Avalanche: ein Schneemammut mit riesigen Stoßzähnen wartet auf Ebene 10 im Frost Spire'],
     ['Neu', 'Snapvine: eine gefräßige Fangpflanze auf lebenden Wurzeln, Ebene 5 im Jungle Temple'],

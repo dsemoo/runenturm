@@ -122,3 +122,7 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 - Neu: `mammoth` Avalanche, `plant` Snapvine, `tortoise` Cinderback, `djinn` Tempest, `owl` Noctis. Modelle in `tools/sculpt/form/` unter dem Namen des Bosses.
 - Eigene Gelenke in `animate()`: Rüssel `tr`, `tr2`, `tr3` (Vierbeiner), Wirbelsturm `wirb`, `wirb2` (dreht statt Beinen), Kiefer `jaw` bei Schwebern (Fangpflanze klappt auf und schnappt zu).
 - Ansehen: `node tools/bosse.js <von> <bis> [Ebenen]` fotografiert Bosse im echten Kampf.
+- Nach jedem neuen Boss `node tools/duell.js`: eingesteckter Schaden soll im Rahmen der anderen Bosse derselben Ebene liegen (9.6: Ebene 5 zwischen 155 und 320 %, Ebene 10 zwischen 140 und 500 %).
+
+## Kampfanzeige (9.6)
+- Höchstens sieben Runensymbole, danach die sechs seltensten und `+N`. Geprüft auf 320×568, 568×320, 390×844 und 844×390, jeweils mit zwei Mitspielern.
