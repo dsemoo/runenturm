@@ -330,3 +330,13 @@ body:has(#pause:not([hidden])) :is(#pick,#way){visibility:hidden}
 /* Kleine Handys: Kopfzeile bleibt einzeilig, das Feld „Name“ erklärt sich selbst */
 @media(orientation:portrait) and (max-width:360px){.pan>header{gap:10px}.pan>header:not(:has(>.hint)){flex-wrap:nowrap}.pan>header .ib{flex:none}.pan>header h2{font-size:23px}.pan>header>.hint{font-size:13px;margin-top:-8px}.pan>header label{font-size:0}:is(#coop,#prof,#friends) header input{width:130px}.qe b{font-size:14px}.qe .bt{font-size:13px;padding-inline:8px}}
 @media(orientation:portrait) and (max-width:360px){#forge header h2,#quest header h2{font-size:19px}}
+/* Heldenjubel: Stufenaufstieg und neuer Held */
+#got{background:radial-gradient(70% 60% at 50% 48%,color-mix(in srgb,var(--c,#4b46a8) 55%,#17163cf7),#100f26fa)}
+.jub{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.jub>img{height:min(42vh,86vw);max-width:94vw;object-fit:contain;filter:drop-shadow(0 12px 10px #0009);animation:jub .6s cubic-bezier(.2,1.6,.4,1) both}
+.jub>div{display:flex;flex-direction:column;align-items:center;gap:8px}.jub>div>b{font:400 30px/1 Lilita,sans-serif;color:#fff;text-shadow:var(--ol)}#got .jub p{animation:none;margin:0;font-size:17px;max-width:min(80vw,400px);color:#fff;text-shadow:0 1px 3px #000a}.jub .xun{animation-delay:.45s}
+@keyframes jub{0%{opacity:0;transform:scale(.3) rotate(-10deg)}}
+@media(orientation:landscape){.jub{flex-direction:row;gap:26px}.jub>img{height:56vh;max-width:50vw}}
+@media(prefers-reduced-motion:reduce){.jub>img{animation:none}}
+#hart{-webkit-mask:none;mask:none;filter:drop-shadow(0 8px 7px #0009)}
+@media(orientation:landscape){#menu>#act{top:calc(var(--t) + 44px)}}
+@media(orientation:portrait){#menu>#hs{left:0;padding-inline:var(--l)}}

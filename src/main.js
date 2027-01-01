@@ -119,7 +119,7 @@ function act(a, k) {
   if (a === 'kampf') return act('play');
   if (a === 'friends') { show(a); FR.open() } if (a === 'fshare') share(); if (a === 'fadd') { const e = FR.add(k || $('fin').value); if (k) UI.toast(e || 'Anfrage verschickt'); else { $('ferr').textContent = e || 'Anfrage verschickt.'; if (!e) $('fin').value = '' } }
   if (HUBS[a]) { show(a); HUBS[a]() } if (a === 'tview') towers(k);
-  if (a === 'play') { if (!S.own.includes(h.id)) { if (S.coins >= h.price) { S.coins -= h.price; S.own.push(h.id); save(); sfx('legend'); FX.burst(0, 1, 0, h.col, 60, 7, .7, 1); UI.menu(S, act) } } else towers() }
+  if (a === 'play') { if (!S.own.includes(h.id)) { if (S.coins >= h.price) { S.coins -= h.price; S.own.push(h.id); save(); sfx('legend'); FX.burst(0, 1, 0, h.col, 60, 7, .7, 1); UI.menu(S, act); U2.jubel(h, 'Neuer Held!', h.cls) } } else towers() }
   if (a === 'towers' && net?.host) towers(); if (a === 'tplay' && k <= S.tc) { S.tw = k; save(); if (net) { show('lobby'); menuScene(true) } else run({}) }
   if (a === 'path') { show('path'); UI.path(S, act) }
   if (a === 'skin') { S.sk[h.id] = k; save(); mSel = -1; menuScene(true); UI.path(S, act) }
@@ -139,7 +139,9 @@ function full() { const d = document, e = d.documentElement, no = () => UI.toast
   if (d.fullscreenElement || d.webkitFullscreenElement) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
   const q = e.requestFullscreen || e.webkitRequestFullscreen; if (!q) return no(); try { q.call(e)?.catch(no) } catch { no() } }
 function buy(m) { const l = S.up[m.id] || 0, c = metaCost(m, l); if (l >= m.max || S.coins < c) { sfx('nope'); return } S.coins -= c; S.up[m.id] = l + 1; save(); sfx('buy'); UI.forge(S, buy) }
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b && !e.target.closest('#more')) $('more').hidden = true; if (b && !b.disabled) act(...b.dataset.a.split(':')) }); $('code').addEventListener('keydown', e => { if (e.key === 'Enter') act('join') }); for (const i of ['fnm', 'pfn']) $(i).addEventListener('change', e => { S.name = e.target.value.trim() ? cleanName(e.target.value) : ''; save() });
+// Tippen neben das offene Menüfenster schließt es nur, der Knopf darunter bleibt still
+document.addEventListener('click', e => { if ($('more').hidden || e.target.closest('#more')) return; e.stopPropagation(); $('more').hidden = true; document.querySelector('[data-a=more]').setAttribute('aria-expanded', false) }, true);
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) act(...b.dataset.a.split(':')) }); $('code').addEventListener('keydown', e => { if (e.key === 'Enter') act('join') }); for (const i of ['fnm', 'pfn']) $(i).addEventListener('change', e => { S.name = e.target.value.trim() ? cleanName(e.target.value) : ''; save() });
 
 // ---------- Eingabe ----------
 const keys = {}; let stick = null, ox = 0, oy = 0; const st = $('stick'), kn = st.firstElementChild;

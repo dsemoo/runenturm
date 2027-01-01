@@ -1,5 +1,14 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.4', t: 'Stufenaufstieg und neue Helden feiern', l: [
+    ['Neu', 'Steigt dein Held auf, siehst du ihn groß im Strahlenkranz, mit allem, was er freischaltet'],
+    ['Neu', 'Neue Helden bekommen beim Freischalten ihren eigenen Auftritt'],
+    ['Besser', 'Die passive Fähigkeit hat bei jedem Helden ein passendes Symbol'],
+    ['Besser', 'Zehn Action-Bilder neu gerendert: Füße und Schwänze sind jetzt ganz zu sehen'],
+    ['Besser', 'Die Heldenleiste springt beim Öffnen zum gewählten Helden'],
+    ['Besser', 'Rune Heart ist weniger rosa, der Devourer ist klar zu erkennen'],
+    ['Behoben', 'Tippen neben das offene Menüfenster schließt es nur und löst nichts anderes mehr aus'],
+  ]},
   {v: '9.3', t: 'Alle Menüs aus einem Guss', l: [
     ['Neu', 'Koop, Freunde, Profil, Tagesturm und Pause zeigen die Helden jetzt groß in ihrer Action-Pose'],
     ['Besser', 'Shop, Truhen und Ruhmesweg leuchten in der Farbe des Helden oder der Seltenheit'],

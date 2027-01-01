@@ -99,3 +99,7 @@ Porträtlicht (in `LICHT`): eine neutrale Aufhellung aus Blickrichtung, nur auf 
 - Helden groß: immer `aktion(i)` aus `src/ui.js` (Action-Figur, ohne Netz das Porträt), ohne weiche Kante. Brustbilder nur in kleinen Kacheln.
 - Karten mit Held oder Seltenheit setzen `--c`, der Verlauf kommt aus der Regel für `.of.pnl,.ce.pnl`.
 - Liegt ein Bildschirm über dem Lauf, geht `#hud` auf 30 %.
+
+## Heldenjubel (9.4)
+- `jubel(held, titel, text, kacheln, skin)` in `src/ui2.js` zeigt einen Helden auf dem ganzen Bildschirm: Stufenaufstieg (Laufende, Shop) und neuer Held. Farbe kommt aus `h.col`.
+- `aktion.py` rahmt die ganze Figur ein. Kein Action-Bild darf den Rand berühren.
