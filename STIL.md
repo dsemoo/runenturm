@@ -4,7 +4,7 @@ Verbindlich für jede Figur. Maßstab ist seit 6.2 **Thump** (`tools/sculpt/form
 
 ## Ton-Stufe (seit 6.2)
 - Figuren werden als Abstandsfelder geformt (`form.py`: verschmelzen, einschneiden, Rillen, Platten mit Dicke), nicht aus Grundkörpern gesteckt. Ablauf: `alles.sh <modell> <id>`, danach `bilder.sh <id>` (Action-Bild und Porträt).
-- Große Figuren mit Flügeln rechnet `Ton.bloecke` in Würfeln, nur dort, wo Formen sind (von selbst ab 20 Mio. Gitterpunkten). Federn: `tube` flach mit Kielrille, an der Flügelkante ein Saum kurzer Federn, damit der Arm nie nackt wirkt. Maschinen: `zyl` und `zahnrad`.
+- Große Figuren mit Flügeln rechnet `Ton.bloecke` in Würfeln, nur dort, wo Formen sind (von selbst ab 20 Mio. Gitterpunkten). Federn: `tube` flach mit Kielrille, an der Flügelkante ein Saum kurzer Federn, damit der Arm nie nackt wirkt. Maschinen: `zyl` und `zahnrad`. Fell, Moos, Risse und Knöpfe setzt `Ton.auf(punkt)` genau auf die Oberfläche; nie von Hand schätzen, sonst schweben oder versinken sie.
 - Große ruhige Flächen, Farbe in Verläufen. Struktur nur dort, wo das Material sie braucht. Keine Knet-Oberfläche.
 - Gesicht: Brauenwulst, Lider mit Dicke, Tränensack, Nase mit Flügeln, offener Mund mit Zähnen. Hände haben einzelne Finger und einen abgesetzten Daumen.
 - Metall sind Platten mit abgeschrägten Kanten, Gold nur als Zierreif.

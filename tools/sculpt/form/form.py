@@ -106,6 +106,11 @@ class Ton:
             r=d[3:][::-1]; d=np.concatenate([r,d[3:]],0); lo=lo.copy(); lo[0]=.5*vox-(len(r))*vox
         d=np.pad(d,1,constant_values=.05); v,f,_,_=marching_cubes(d,0.); v=(v-1)*vox+lo
         return v.astype(F),f
+    def auf(s,q,hoch=0.):
+        """Punkt auf die Oberfläche ziehen (für Fell, Moos, Stiche); gibt Punkt und Normale"""
+        q=V(*q); D=lambda P:s.field(np.array(P,F)[:,None,None,:])[:,0,0]; e=np.eye(3,dtype=F)*.008
+        for _ in range(7): a=D(np.r_[[q],q+e,q-e]); g=a[1:4]-a[4:7]; g=g/(ln(g)+1e-9); q=q-g*float(a[0])
+        return q+g*hoch,g
     def bloecke(s,lo,n,vox,B=64):
         """Große Figuren (Flügel) in Würfeln rechnen: nur wo Formen sind. Randpunkte benachbarter Würfel sind gleich und werden verschweißt"""
         A=[(c-R-k-.05-lo,c+R+k+.05-lo) for t,(f,c,R),k,b in s.o if t=='+']; A0=np.array([a for a,_ in A])/vox; A1=np.array([b for _,b in A])/vox; VS=[]; FS=[]; m=0

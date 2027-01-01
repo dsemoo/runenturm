@@ -1,5 +1,16 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '8.6', t: 'Sägewerk, Kissenburg und Gehege: neun neue Bosse', l: [
+    ['Neu', 'Tusker neu geformt: zotteliges Urwildschwein mit Borstenkamm, Goldzahn und steckengebliebener Axt'],
+    ['Neu', 'Sawmaster neu geformt: wütender Biber im Holzfällerhemd mit zwei Kreissägen und Goldzahn'],
+    ['Neu', 'Rootbeard neu geformt: uralte Eiche mit Laubkrone, Moosschultern und einer Eule in der Brust'],
+    ['Neu', 'Socks neu geformt: gestrickte Sockenschlange mit Knopfaugen und Reißverschlusszähnen'],
+    ['Neu', 'Pincushion neu geformt: Igel als Nadelkissen mit Fingerhut als Helm'],
+    ['Neu', 'Stuffing neu geformt: geflickter Teddykönig mit Pappkrone, und in seinem Bauch wohnt etwas'],
+    ['Neu', 'Swampjaw neu geformt: Sumpfkrokodil mit Seerose auf dem Kopf und einem frechen Vogel auf dem Rücken'],
+    ['Neu', 'Silverback neu geformt: Gorillakönig mit Federkrone, Silberrücken und gesprengten Ketten'],
+    ['Neu', 'Hellmaw neu geformt: dreiköpfiger Höllenhund: jeder Kopf hat seine eigene Laune'],
+  ]},
   {v: '8.5', t: 'Himmel und Uhrwerk: sechs neue Bosse', l: [
     ['Neu', 'Thunderhorn neu geformt: Gewitterwidder aus Wolkenwolle mit Schneckenhörnern, Sturmglocke und Blitzableiter im Rücken'],
     ['Neu', 'Dawnfire neu geformt: Sonnenvogel mit Flammenkrone, goldenem Federpanzer und glühendem Sonnenherz'],
