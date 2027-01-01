@@ -1,5 +1,13 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '11.0', t: 'Das Dorf am Hang', l: [
+    ['Neu', 'Die erste richtige Welt: ein Dorf mit drei Höhen, Treppen, Fachwerkhäusern, Brunnen, Marktständen und Laternen. Du läufst wirklich bergauf, und die Kamera geht mit'],
+    ['Neu', 'Der Aufstieg in Moss Crypt beginnt jetzt in diesem Dorf am Fuß des Turms. In Gable Town kommt es dreimal vor: bei Tag, in der Abendsonne und nachts'],
+    ['Neu', 'Steht ein Haus vor dir, öffnet sich dort ein Blick auf deinen Helden'],
+    ['Neu', 'Aus den Schornsteinen steigt Rauch, und Katzen und Tauben laufen durch die Gassen'],
+    ['Besser', 'Zeichen am Boden, Effekte, Geschosse und Lebensbalken folgen jetzt auch Treppen und Absätzen'],
+    ['Besser', 'Im Truhen-Fenster ist im Querformat oben nichts mehr abgeschnitten'],
+  ]},
   {v: '10.4', t: 'Der Dorfplatz', l: [
     ['Neu', 'Hinter deinem Helden liegt jetzt ein ganzer Dorfplatz mit Fachwerkhäusern, Brunnen, Marktstand und dem großen Turm, tagsüber bei Abendsonne und nachts mit Laternen und Sternen'],
     ['Neu', 'Petal flattert über den Dächern, und im Querformat bewacht Rivet den Marktstand'],

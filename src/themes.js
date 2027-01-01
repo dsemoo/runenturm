@@ -37,6 +37,9 @@ export const TI = Object.fromEntries(BIOMES.map((t, i) => [t.id, i]));
 // Farbprofil je Turm für die Nachbearbeitung (post.js): [Sättigung, Kontrast, Randabdunklung, Weißabgleich r g b, Schattenfarbe r g b]
 // Gelbe Türme bekommen kühle Schatten und einen kühleren Weißabgleich, damit Figuren nicht im Boden untergehen
 export const GRAD = {
+  dorf0:  [1.22, .40, .34, [1.26, 1.26, 1.26], [.95, .97, 1.10]],
+  dorf1:  [1.08, .36, .46, [.94, 1, 1.12], [.92, .92, 1.18]],
+  dorf2:  [1.18, .34, .46, [1.1, 1.1, 1.12], [.90, .95, 1.2]],
   crypt:  [1.22, .35, .62, [1, 1, 1], [.94, 1, 1.08]],
   frost:  [1.24, .38, .55, [.90, .90, .92], [.90, .97, 1.12]],
   wood:   [1.18, .38, .62, [1, .97, 1.06], [.90, 1, 1.10]],

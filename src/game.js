@@ -8,7 +8,7 @@ import {MAT} from './geo.js';
 import {rig, animate} from './models.js';
 import {look, preload} from './sculpt.js';
 import {FX} from './fx.js';
-import {buildArena} from './world.js';
+import {buildArena, vorWelt} from './world.js';
 import {PADC, PADT, PADH} from './mech.js';
 import {buzz} from './haptic.js';
 import {GI} from './gear.js';
@@ -57,7 +57,7 @@ function setPh(p) { g.ph = p; g.pt = 0; g.ui?.phase(p) }
 function nextFloor() { g.fl++; g.way = g.nway | 0; g.nway = null; g.wv = 0; g.ws = g.fl % 5 === 0 ? 1 : g.fl < 3 ? 2 : 3; enterFloor(); nextWave() }
 export function enterFloor() {
   g.arena?.dispose(); for (const e of g.foes) giveModel(e.m); g.foes.length = 0; for (const e of g.dying) giveModel(e.m); g.dying.length = 0; for (const k of ['shots', 'esh', 'zones', 'pools', 'loot', 'falls', 'late']) g[k].length = 0; for (const t of g.turrets) giveModel(t.m); g.turrets.length = 0; if (g.chest) giveModel(g.chest.m); g.chest = null; FX.clear();
-  g.arena = buildArena(g.scene, g.fl, g.seed, false, g.tw, g.way); g.sold = []; g.ft = 0; g.hitF = 0; g.low = 1; { const th = g.arena.th, l = [...new Set(th.mob)]; if (g.fl % 5 === 4 || g.arena.boss) l.push(th.bosses[Math.ceil(g.fl / 5) - 1]); for (const id of l) preload(rig(FOES.find(f => f.id === id).m || id)) } g.sur = roomOf(g.seed, g.fl, g.way); g.sm = null; g.sT = g.sur === 'chill' ? 5 : 0; if (['spring', 'shrine', 'shop', 'obelisk'].includes(g.sur)) { g.sm = surMesh(g.sur, g.arena.mid.x, g.arena.mid.z); g.arena.g.add(g.sm) } const h = g.h, a = g.net ? (g.slot || 0) * 2.09 : 0; const s0 = g.arena.start; h.x = s0.x + (g.net ? Math.sin(a) * 1.1 : 0); h.z = s0.z + (g.net ? Math.cos(a) * 1.1 : 0); h.vx = h.vz = 0; h.jp = null; if (h.down) revive(.5); if ((g.fl - 1) % 5 === 0) h.revived = 0; g.cam.x = h.x; g.cam.z = h.z; for (const m of g.mates.values()) m.ring = matRing(m);
+  g.arena = buildArena(g.scene, g.fl, g.seed, false, g.tw, g.way); vorWelt(g.tw, g.fl + 1); g.sold = []; g.ft = 0; g.hitF = 0; g.low = 1; { const th = g.arena.th, l = [...new Set(th.mob)]; if (g.fl % 5 === 4 || g.arena.boss) l.push(th.bosses[Math.ceil(g.fl / 5) - 1]); for (const id of l) preload(rig(FOES.find(f => f.id === id).m || id)) } g.sur = roomOf(g.seed, g.fl, g.way); g.sm = null; g.sT = g.sur === 'chill' ? 5 : 0; if (['spring', 'shrine', 'shop', 'obelisk'].includes(g.sur)) { g.sm = surMesh(g.sur, g.arena.mid.x, g.arena.mid.z); g.arena.g.add(g.sm) } const h = g.h, a = g.net ? (g.slot || 0) * 2.09 : 0; const s0 = g.arena.start; h.x = s0.x + (g.net ? Math.sin(a) * 1.1 : 0); h.z = s0.z + (g.net ? Math.cos(a) * 1.1 : 0); h.vx = h.vz = 0; h.jp = null; if (h.down) revive(.5); if ((g.fl - 1) % 5 === 0) h.revived = 0; g.cam.x = h.x; g.cam.z = h.z; g.cam.y = g.arena.map.welt ? FX.hy(h.x, h.z) : 0; for (const m of g.mates.values()) m.ring = matRing(m);
   music(TRACKS[pick(g.arena.th.id, g.arena.wx, g.arena.boss, g.fl)]); g.ui?.floor(); FX.decal({m: 5, x: h.x, z: h.z, r: 2.4, c: HEROES[h.i].col, life: 1.4, add: 1}); FX.burst(h.x, .4, h.z, HEROES[h.i].col, 24, 4, .5, .8, {g: -5});
 }
 function nextWave() { g.wv++; g.gw++; g.spawnT = g.wv === 1 ? 1.5 : .5; g.bossAdd = 0; const b = g.arena.boss; g.bud = b ? 0 : (5 + g.fl * 1.1 + g.wv * 1.8) * (1 + .4 * (nPl() - 1)); g.bossLeft = b ? 1 : 0; if (g.sur === 'swarm') g.bud *= 1.1; g.elT = g.sur === 'elite' ? 1 : 0; g.gst = g.wv === 1 && (g.sur === 'goldi' || g.sur === 'mimic') ? 1 : 0; setPh('fight') }

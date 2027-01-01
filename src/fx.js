@@ -49,8 +49,8 @@ class Points {
 // ein Shader für alle flachen Zeichen: 0 Kreis-Warnung, 1 Kegel, 2 Linie, 3 Welle, 4 Hieb, 5 Runenkreis, 6 Schein, 7 Flüssigkeit, 8 Ring, 9 Portalwirbel, 10 Boss-Aura
 export const uLin = {value: 1}; // 1 = direkt auf den Schirm, 2.2 = ins HDR-Bild
 // Bogenbrücken: Zeichen am Boden legen sich über den Bogen (a: Mitte+Richtung, b: halbe Länge, Breite, Höhe)
-const BR = {a: {value: [0, 1, 2].map(() => new T.Vector4())}, b: {value: [0, 1, 2].map(() => new T.Vector3())}};
-const DV = 'varying vec2 v;varying vec3 w;uniform vec4 bA[3];uniform vec3 bB[3];void main(){v=position.xz;w=(modelMatrix*vec4(position,1.)).xyz;float y=0.;for(int i=0;i<3;i++){vec2 d=w.xz-bA[i].xy;float u=dot(d,bA[i].zw),s=abs(d.x*bA[i].w-d.y*bA[i].z);if(bB[i].z>0.&&abs(u)<bB[i].x&&s<bB[i].y+.3){float t=u/bB[i].x;y=max(y,bB[i].z*pow(1.-t*t,1.4));}}w.y+=y*1.02;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}';
+const BR = {a: {value: [0, 1, 2].map(() => new T.Vector4())}, b: {value: [0, 1, 2].map(() => new T.Vector3())}, h: {value: new T.DataTexture(new Uint8Array(85 * 85), 85, 85, T.RedFormat)}, hA: {value: 0}}; BR.h.value.minFilter = BR.h.value.magFilter = T.LinearFilter; // h: Höhen einer gebackenen Welt
+const DV = 'varying vec2 v;varying vec3 w;uniform vec4 bA[3];uniform vec3 bB[3];uniform sampler2D hT;uniform float hA;void main(){v=position.xz;w=(modelMatrix*vec4(position,1.)).xyz;float y=0.;for(int i=0;i<3;i++){vec2 d=w.xz-bA[i].xy;float u=dot(d,bA[i].zw),s=abs(d.x*bA[i].w-d.y*bA[i].z);if(bB[i].z>0.&&abs(u)<bB[i].x&&s<bB[i].y+.3){float t=u/bB[i].x;y=max(y,bB[i].z*pow(1.-t*t,1.4));}}w.y+=hA>0.?texture2D(hT,(w.xz*2.+42.5)/85.).r*12.75+.07:y*1.02;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}';
 const DF = `varying vec2 v;varying vec3 w;uniform float m,p,h,a,ad,t,lin,st;uniform vec3 c;
 float n2(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);vec4 s=fract(sin(vec4(0.,1.,57.,58.)+dot(i,vec2(1.,57.)))*43758.5);return mix(mix(s.x,s.y,f.x),mix(s.z,s.w,f.x),f.y);}
 void main(){float r=length(v),al=0.;vec3 k=c;float an=atan(v.x,v.y);
@@ -76,7 +76,7 @@ const plane = new T.PlaneGeometry(2, 2, 14, 14).rotateX(-Math.PI / 2); // lokale
 { const p = plane.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0) }
 
 export const FX = {
-  hy: () => 0, setBridges(l) { for (let i = 0; i < 3; i++) { const q = l[i]; q ? (BR.a.value[i].set(q.x, q.z, q.ux, q.uz), BR.b.value[i].set(q.L, q.w, q.h)) : BR.b.value[i].set(1, 1, 0) } this.hy = !l.length ? () => 0 : (x, z) => { let y = 0; for (const b of l) { const u = (x - b.x) * b.ux + (z - b.z) * b.uz, v = Math.abs((x - b.x) * b.uz - (z - b.z) * b.ux); if (Math.abs(u) < b.L && v < b.w + .3) { const t = u / b.L; y = Math.max(y, b.h * (1 - t * t) ** 1.4) } } return y } },
+  hy: () => 0, setBridges(l, H) { BR.hA.value = H ? 1 : 0; if (H) { BR.h.value.image.data.set(H.WH.map(v => v * 20)); BR.h.value.needsUpdate = true; this.hy = H.height; for (const b of BR.b.value) b.set(1, 1, 0); return } for (let i = 0; i < 3; i++) { const q = l[i]; q ? (BR.a.value[i].set(q.x, q.z, q.ux, q.uz), BR.b.value[i].set(q.L, q.w, q.h)) : BR.b.value[i].set(1, 1, 0) } this.hy = !l.length ? () => 0 : (x, z) => { let y = 0; for (const b of l) { const u = (x - b.x) * b.ux + (z - b.z) * b.uz, v = Math.abs((x - b.x) * b.uz - (z - b.z) * b.ux); if (Math.abs(u) < b.L && v < b.w + .3) { const t = u / b.L; y = Math.max(y, b.h * (1 - t * t) ** 1.4) } } return y } },
   uK: {value: 600}, uT: ZEIT, shakeV: 0, stopT: 0, nums: [], decals: [], shots: {}, time: 0,
   init(scene, ov) {
     this.scene = scene; this.ov = ov; this.cx = ov.getContext('2d'); this.glow = new Points(1100, true); this.smoke = new Points(260, false); this.bolts = new Bolts(); scene.add(this.smoke.m, this.glow.m, this.bolts.m);
@@ -105,7 +105,7 @@ export const FX = {
   stop(s) { this.stopT = Math.max(this.stopT, s) },
   // ---------- Bodenzeichen ----------
   decal(o) {
-    let d = this.free?.pop(); if (!d) { d = new T.Mesh(plane, new T.ShaderMaterial({vertexShader: DV, fragmentShader: DF, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: {bA: BR.a, bB: BR.b, m: {value: 0}, p: {value: 0}, h: {value: 1}, a: {value: 1}, ad: {value: 0}, t: this.uT, st: {value: 0}, lin: uLin, c: {value: new T.Color()}}})); d.frustumCulled = false; this.scene.add(d) }
+    let d = this.free?.pop(); if (!d) { d = new T.Mesh(plane, new T.ShaderMaterial({vertexShader: DV, fragmentShader: DF, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: {bA: BR.a, bB: BR.b, hT: BR.h, hA: BR.hA, m: {value: 0}, p: {value: 0}, h: {value: 1}, a: {value: 1}, ad: {value: 0}, t: this.uT, st: {value: 0}, lin: uLin, c: {value: new T.Color()}}})); d.frustumCulled = false; this.scene.add(d) }
     const u = d.material.uniforms; u.m.value = o.m; u.p.value = 0; u.st.value = o.st || 0; u.h.value = o.m === 3 ? Math.min(.14, .5 / o.r) : o.h ?? 1; u.a.value = (o.a ?? 1) * (o.add && (o.m === 3 || o.m === 6) ? Math.min(1, 2.4 / o.r) ** .6 : 1); /* große Lichtwellen schwächer, sonst verschwinden die Figuren darin */ u.ad.value = o.add ? (o.flip ? 4 : 6) : 0; u.c.value.copy(raw(o.c)); d.position.set(o.x, o.y ?? .05 + this.decals.length % 9 * .004, o.z); d.rotation.set(0, o.dir || 0, 0);
     if (o.m === 2) { d.scale.set(o.w, 1, o.l / 2); d.position.x += Math.sin(o.dir) * o.l / 2; d.position.z += Math.cos(o.dir) * o.l / 2 } else d.scale.set(o.r, 1, o.r);
     d.renderOrder = o.m === 7 || o.m > 8 ? 1 : o.add ? 4 : 3; d.visible = true; const e = {d, t: 0, life: o.life, m: o.m, a: u.a.value, ...(o.ex || {})}; this.decals.push(e); return e },

@@ -1,7 +1,7 @@
 # kit.py : Baukasten für Welten (Häuser, Türme, Felsen, Bäume, Wege). z = oben, Maße wie im Spiel (Held = 1,7 hoch). Alles numpy, ein Netz je Material.
 import math,numpy as np,bpy
 from mathutils import Vector
-rng=np.random.default_rng(7); pi=math.pi; LEICHT=False # True: einfache Körper fürs Handy, Rundungen macht dann nur noch das Licht (karte.py)
+rng=np.random.default_rng(7); pi=math.pi; LEICHT=False; GROB=1 # True: einfache Körper fürs Handy, Rundungen macht dann nur noch das Licht (karte.py)
 def seed(s):
     global rng; rng=np.random.default_rng(s)
 U=lambda a,b:float(rng.uniform(a,b))
@@ -44,6 +44,7 @@ class Kit:
     def dreh(s,pos,prof,mat,n=28,M=None,tint=None,wob=0): # Drehkörper: prof [(r,z)…]
         if LEICHT: n=max(6,n//2)
         P=np.array(prof,float); a=np.arange(n)*2*pi/n; V=np.stack([np.outer(P[:,0],np.cos(a)),np.outer(P[:,0],np.sin(a)),np.repeat(P[:,1:],n,1)],-1).reshape(-1,3); g=np.arange(len(P)*n).reshape(len(P),n); h=np.roll(g,-1,1); F=np.c_[g[:-1].ravel(),h[:-1].ravel(),h[1:].ravel(),g[1:].ravel()]
+        if P[-1,1]<P[0,1] or(P[-1,1]==P[0,1] and P[-1,0]>P[0,0]): F=F[:,::-1] # Deckel und fallende Umrisse zeigen sonst nach innen
         if wob: V+=np.c_[noise(V,1.3,U(0,99)),noise(V,1.3,U(0,99)),0*V[:,0]]*wob
         s.add((V@M.T if M is not None else V)+pos,F,mat,tint)
     def kugel(s,pos,rad,mat,sub=3,M=None,tint=None,wob=0,fr=1.5,cut=0,platt=0):
@@ -63,8 +64,8 @@ class Kit:
     def fels(s,pos,rad,tint=None,mat='fels',c=None): s.kugel(pos,rad,mat,4,rot(U(0,.4),U(0,.4),U(0,6)),tint,.03,2.5,int(c or 18))
     def blatt(s,P,N,g,mat='laub',tints=None): # viele kleine gewölbte Blätter an Punkten P, Richtung N
         n=len(P); g=np.broadcast_to(g,n)*rng.uniform(.7,1.3,n); N=N+rng.normal(size=(n,3))*.45; N/=np.linalg.norm(N,axis=1,keepdims=True); a=rng.normal(size=(n,3)); X=np.cross(N,a); X/=np.linalg.norm(X,axis=1,keepdims=True); Y=np.cross(N,X)
-        if LEICHT: # jedes dritte Blatt, dafür größer und nur eine Raute
-            i=np.arange(0,n,3); G=g[i,None]*1.55; V=np.stack([P[i]+(X[i]*x+Y[i]*y+N[i]*z)*G for x,y,z in((0,-.9,-.1),(.52,.05,.06),(0,1,-.2),(-.52,.05,.06))],1).reshape(-1,3); t=tints if tints is not None else rng.uniform(.75,1.25,(n,1))*np.ones(3); s.p.setdefault(mat,[]).append((V,np.arange(len(V)).reshape(-1,4),np.repeat(t[i],4,0))); return
+        if LEICHT: # wenige, dafür größere Blätter, jedes nur eine Raute; GROB für Ferne
+            e=GROB*(1.9 if g.mean()<.12 else 1); i=np.arange(0,n,max(1,round(3*e))); G=g[i,None]*1.55*math.sqrt(e); V=np.stack([P[i]+(X[i]*x+Y[i]*y+N[i]*z)*G for x,y,z in((0,-.9,-.1),(.52,.05,.06),(0,1,-.2),(-.52,.05,.06))],1).reshape(-1,3); t=tints if tints is not None else rng.uniform(.75,1.25,(n,1))*np.ones(3); s.p.setdefault(mat,[]).append((V,np.arange(len(V)).reshape(-1,4),np.repeat(t[i],4,0))); return
         L=[(0,-.9,-.1),(.5,-.1,.08),(0,0,.0),(-.5,-.1,.08),(.32,.55,-.02),(0,1,-.22),(-.32,.55,-.02)]; V=np.stack([P+(X*x+Y*y+N*z)*g[:,None] for x,y,z in L],1).reshape(-1,3); q=np.array([[0,1,2,2],[0,2,3,3],[1,4,5,2],[2,5,6,3]]); F=(np.arange(n)[:,None,None]*7+q).reshape(-1,4); t=tints if tints is not None else rng.uniform(.75,1.25,(n,1))*np.ones(3); s.p.setdefault(mat,[]).append((V,F,np.repeat(t,7,0)))
 def ico(sub,_c={}):
     if sub not in _c:
@@ -158,7 +159,7 @@ def haus(w=3.,d=2.6,et=1,c='#c8452e',putz='#f2dfb8',laden='#2f7f8a',hoch=None,sc
             zz+=.2
         k.box((x,y,zz+.02),(.78,.78,.15),'stein',None,.05,hexc('#8f889c')); k.dreh((x,y,zz+.08),[(.17,0),(.14,.3),(.19,.32),(.19,.38),(.1,.38),(.1,.1)],'ziegel',12,tint=hexc('#b0543a'))
     if schild: k.rohr([(ww*.05,-dd/2,2.25),(ww*.05,-dd/2-.8,2.3)],.035,'eisen',6,hexc('#2c2a38')); k.box((ww*.05,-dd/2-.5,1.95),(.07,.62,.46),'holz',None,.03,hexc('#8a5a30')); k.kugel((ww*.05,-dd/2-.5,1.95),(.07,.17,.17),'gold',3)
-    sx,sy=U(-schief,schief),U(-schief,schief); b=U(0,9); o=Kit(); o.nimm(k,fn=lambda v:np.c_[v[:,0]*(1+.02*np.sin(v[:,2]*1.1+b))+sx*v[:,2]+.03*np.sin(v[:,2]*1.5+b),v[:,1]+sy*v[:,2],v[:,2]+.03*np.sin(v[:,0]*1.3+b)]); return o
+    sx,sy=U(-schief,schief),U(-schief,schief); b=U(0,9); o=Kit(); o.nimm(k,fn=lambda v:np.c_[v[:,0]*(1+.02*np.sin(v[:,2]*1.1+b))+sx*v[:,2]+.03*np.sin(v[:,2]*1.5+b),v[:,1]+sy*v[:,2],v[:,2]+.03*np.sin(v[:,0]*1.3+b)]); o.rauch=(x+sx*zz,y+sy*zz,zz+.5) if kamin else None; return o
 def rundturm(R=1.6,H=5,c='#4a4fb8',dachh=3.2,tint='#a39cb0',fen=2,licht=5,ring=0): # kleiner Steinturm mit Kegeldach
     k=Kit(); z=0; i=0
     while z<H:

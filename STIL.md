@@ -158,3 +158,12 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 - `#lob` liegt hinter allen Menüs, `stapel(el, 'platz')` aus `index.html` baut ihn genauso wie das Startbild. Lagen aller Stapel stehen in `src/fig/lage.json`.
 - Szenen `platz_a` (Abend) und `platz_b` (Nacht) in `tools/welt/orte.py`. Dorfbewohner rückt `style.css` je Format zurecht; wer gerade gewählt ist, steht nicht noch einmal im Bild.
 - Solange `#lob` zu sehen ist, wird kein 3D-Bild gerechnet. Turmauswahl, Truhen und Bestien nutzen weiter die 3D-Bühne.
+
+## Gebackene Welten (11.0)
+- Werkzeug `tools/welt/karte.py <Karte> <Proben> <Anteil> <0 Tag|1 Abend|2 Nacht>` in Blender. Eine Karte ist eine Funktion (`dorf1`), die Höhe, Wege, Treppen und Körper aus dem Baukasten `kit.py` zurückgibt. Ergebnis liegt in `src/fig/<karte>/`.
+- Cycles rechnet Licht, Schatten und Stoff fertig in die Texturen. Der Boden wird aus Blickrichtung der Spielkamera fotografiert, alle Körper teilen sich eine Textur, Laub trägt Farbe je Ecke und weht im Wind.
+- Flächen, die die Spielkamera nie sieht, fallen weg. Fernes bekommt weniger Bildpunkte. Runde Körper werden nach sechs Richtungen zerlegt, sonst entstehen schwarze Löcher.
+- `plan.json` enthält Abstand zum Rand und Höhe im Halbmeterraster; `src/maps.js` liest daraus Wege, Klemmen und `height`. Zeichen am Boden biegen sich über dieselbe Höhenkarte (`FX.setBridges`).
+- `src/welt.js` lädt und zeichnet in Kacheln von 7 m. Im Spiel kommen nur die Schatten der Figuren dazu. Was zwischen Kamera und Held steht, wird ausgestanzt. Ohne Netz bleibt ein einfacher Boden stehen.
+- Sonne beim Backen und im Spiel müssen gleich stehen (`SONNE` in karte.py, `sun.position` in main.js). Himmel und Figurenlicht: `STIMMUNG` in welt.js, Farbprofil `dorf0` bis `dorf2` in themes.js.
+- Welche Ebene welche Welt hat: `WELTEN` in world.js. Mechaniken stehen bisher nur auf dem untersten Platz.

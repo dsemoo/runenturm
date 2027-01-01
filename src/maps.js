@@ -7,6 +7,8 @@ const one = q => { const [k, a, b, c, d, e = 0, f = .6] = q;
   if (k === 'b') { const s = S(e), t = C(e); return (x, z) => { const u = x - a, v = z - b, p = Math.abs(u * t - v * s) - c + f, w = Math.abs(u * s + v * t) - d + f; return hyp(Math.max(p, 0), Math.max(w, 0)) + Math.min(Math.max(p, w), 0) - f } }
   if (k === 'f') { const n = e, o = q[6] || 0; return (x, z) => (hyp(x - a, z - b) - c * (1 + d * C(Math.atan2(x - a, z - b) * n + o))) * .82 }
   if (k === 'g') { const L = hyp(c - a, d - b), ux = (c - a) / L, uz = (d - b) / L, mx = (a + c) / 2, mz = (b + d) / 2; return (x, z) => { const u = Math.abs((x - mx) * ux + (z - mz) * uz) - L / 2, v = Math.abs((x - mx) * uz - (z - mz) * ux) - e; return hyp(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0) } } };
+import DORF1 from './fig/dorf1/plan.json' with {type: 'json'};
+const PLAN = {dorf1: DORF1}; // gebackene Welten: Abstand zum Rand und Höhe als Raster (tools/welt/karte.py)
 // Jede Karte: n Name, add/cut Formen, pads [x,z,zx,zz,Art] (Art 0 kurz, 1 mittel, 2 weit), mid = Mitte belegt (kein Hindernis dorthin)
 export const MAPS = {
   ring: {n: 'Rundgang', add: [['c', 0, 0, 12.5]], cut: [['c', 0, -1.6, 4.3]], pads: [[0, 4.4, 0, -7.6, 1]]},
@@ -32,6 +34,7 @@ export const MAPS = {
   auge: {n: 'Auge', add: [['c', 0, 1.4, 12.6]], cut: [['c', 0, -24.5, 15], ['c', -4.8, -3.4, 1.9], ['c', 4.8, -3.4, 1.9]], pads: []},
   kette: {n: 'Perlenkette', add: [['c', -9.6, 4.6, 4.6], ['c', 0, 6.4, 5], ['c', 9.6, 4.6, 4.6], ['c', 7.8, -5.6, 4.8], ['c', -7.8, -5.6, 4.8], ['b', -5, 5.6, 2.4, 1.9], ['b', 5, 5.6, 2.4, 1.9], ['g', -8.9, .8, -8.4, -1.8, 1.7, .7], ['g', 8.9, .8, 8.4, -1.8, 1.7, .7], ['g', -3.8, -6, 3.8, -6, 1.7, 1.3]], pads: [[0, 2.6, -5, -3.6, 1], [5, -3.6, 0, 2.6, 1]]},
   arena: {n: 'Runde Arena', add: [['c', 0, 0, 12]], pads: []}, okt: {n: 'Achteck', add: [['f', 0, 0, 12, .035, 8, 0]], pads: []}, kelch: {n: 'Kelch', add: [['f', 0, 0, 11.8, .1, 4, .785]], pads: []}, krone: {n: 'Krone', add: [['f', 0, 0, 11.6, .08, 12, 0]], pads: []}, platz: {n: 'Platz', add: [['b', 0, 0, 12.5, 10.5, 0, 3]], pads: []}, dreieck: {n: 'Dreipass', add: [['f', 0, -.6, 11.4, .13, 3, 3.14]], pads: []}, klein: {n: 'Hof', add: [['f', 0, 0, 7, .04, 8, 0]], pads: []},
+  dorf1: {n: 'Dorf am Hang', welt: 1, solid: 1, add: [], cut: [], pads: []},
 };
 export const BOSSMAPS = ['arena', 'okt', 'kelch', 'krone', 'platz', 'dreieck'];
 
@@ -48,25 +51,26 @@ function contour(f) {
   // gleichmäßig neu abtasten (alle rund .75 m)
   return loops.map(l => { const L = [0]; for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length]; L.push(L[i] + hyp(b[0] - a[0], b[1] - a[1])) } const tot = L[l.length], c = Math.max(8, Math.round(tot / .75)), o = []; let i = 0; for (let k = 0; k < c; k++) { const u = k / c * tot; while (L[i + 1] < u) i++; const a = l[i], b = l[(i + 1) % l.length], t = (u - L[i]) / (L[i + 1] - L[i] || 1); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) } return o });
 }
+const gitter = s => Float32Array.from(atob(s), c => (c.charCodeAt(0) << 24 >> 24) / 20), lies = (D, x, z) => { const u = cl((x + W) / G, 0, N - 1.001), w = cl((z + W) / G, 0, N - 1.001), i = u | 0, j = w | 0, a = u - i, b = w - j, k = j * N + i; return (D[k] * (1 - a) + D[k + 1] * a) * (1 - b) + (D[k + N] * (1 - a) + D[k + N + 1] * a) * b };
 export function buildMap(id) {
-  const m = MAPS[id], A = m.add.map(one), K = (m.cut || []).map(one), f = (x, z) => { let d = 99; for (const a of A) d = Math.min(d, a(x, z)); for (const k of K) d = Math.max(d, -k(x, z)); return d };
+  const m = MAPS[id], welt = m.welt && PLAN[id], WD = welt && gitter(welt.d), WH = welt && gitter(welt.h), A = m.add.map(one), K = (m.cut || []).map(one), f = welt ? (x, z) => lies(WD, x, z) : (x, z) => { let d = 99; for (const a of A) d = Math.min(d, a(x, z)); for (const k of K) d = Math.max(d, -k(x, z)); return d };
   const f0 = (x, z) => { let d = 99; A.forEach((a, i) => { if (m.add[i][0] !== 'g') d = Math.min(d, a(x, z)) }); for (const k of K) d = Math.max(d, -k(x, z)); return d };
-  const rings = contour(f), base = m.add.some(a => a[0] === 'g') ? contour(f0) : rings; // base: ohne Brücken, dort ist Luft unter dem Bogen
+  const rings = contour(f), base = welt ? [] : m.add.some(a => a[0] === 'g') ? contour(f0) : rings; // base: ohne Brücken, dort ist Luft unter dem Bogen
   const E = []; rings.forEach((r, ri) => r.forEach((p, i) => { const b = r[(i + 1) % r.length], dx = b[0] - p[0], dz = b[1] - p[1], L = hyp(dx, dz); let nx = dz / L, nz = -dx / L; const mx = (p[0] + b[0]) / 2, mz = (p[1] + b[1]) / 2; if (f(mx + nx * .2, mz + nz * .2) < f(mx - nx * .2, mz - nz * .2)) { nx = -nx; nz = -nz } E.push({p, q: b, L, nx, nz, mx, mz, ri, i, n: r.length}) }));
   // Abstandsfeld
-  const D = new Float32Array(N * N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i * G - W, z = j * G - W; let d = 1e9; for (const e of E) { const u = cl(((x - e.p[0]) * (e.q[0] - e.p[0]) + (z - e.p[1]) * (e.q[1] - e.p[1])) / (e.L * e.L), 0, 1), w = (x - e.p[0] - (e.q[0] - e.p[0]) * u) ** 2 + (z - e.p[1] - (e.q[1] - e.p[1]) * u) ** 2; if (w < d) d = w } D[j * N + i] = Math.sqrt(d) * (f(x, z) < 0 ? -1 : 1) }
-  const dist = (x, z) => { const u = cl((x + W) / G, 0, N - 1.001), w = cl((z + W) / G, 0, N - 1.001), i = u | 0, j = w | 0, a = u - i, b = w - j, k = j * N + i; return (D[k] * (1 - a) + D[k + 1] * a) * (1 - b) + (D[k + N] * (1 - a) + D[k + N + 1] * a) * b };
+  const D = WD || new Float32Array(N * N); if (!welt) for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = i * G - W, z = j * G - W; let d = 1e9; for (const e of E) { const u = cl(((x - e.p[0]) * (e.q[0] - e.p[0]) + (z - e.p[1]) * (e.q[1] - e.p[1])) / (e.L * e.L), 0, 1), w = (x - e.p[0] - (e.q[0] - e.p[0]) * u) ** 2 + (z - e.p[1] - (e.q[1] - e.p[1]) * u) ** 2; if (w < d) d = w } D[j * N + i] = Math.sqrt(d) * (f(x, z) < 0 ? -1 : 1) }
+  const dist = (x, z) => lies(D, x, z);
   const br = m.add.filter(p => p[0] === 'g').map(([, x1, z1, x2, z2, w, h]) => { const L = hyp(x2 - x1, z2 - z1); return {x: (x1 + x2) / 2, z: (z1 + z2) / 2, ux: (x2 - x1) / L, uz: (z2 - z1) / L, L: L / 2 + .9, w: w + .25, h} });
-  const height = (x, z) => { let y = 0; for (const b of br) { const u = (x - b.x) * b.ux + (z - b.z) * b.uz, v = Math.abs((x - b.x) * b.uz - (z - b.z) * b.ux); if (Math.abs(u) < b.L && v < b.w + .3) { const t = u / b.L; y = Math.max(y, b.h * (1 - t * t) ** 1.4) } } return y };
+  const height = welt ? (x, z) => lies(WH, x, z) : (x, z) => { let y = 0; for (const b of br) { const u = (x - b.x) * b.ux + (z - b.z) * b.uz, v = Math.abs((x - b.x) * b.uz - (z - b.z) * b.ux); if (Math.abs(u) < b.L && v < b.w + .3) { const t = u / b.L; y = Math.max(y, b.h * (1 - t * t) ** 1.4) } } return y };
   // Wege: Abstand zum Ziel auf 1-m-Kästchen, je Zielkästchen gemerkt
   const Q = 41, ok = new Uint8Array(Q * Q); for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) ok[j * Q + i] = dist(i - 20, j - 20) < -.55 ? 1 : 0; const NB = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]], flow = new Map();
   const cell = (x, z) => { let i = cl(Math.round(x) + 20, 1, Q - 2), j = cl(Math.round(z) + 20, 1, Q - 2); if (ok[j * Q + i]) return j * Q + i; let b = -1, bd = 9; for (let a = -2; a < 3; a++) for (let c = -2; c < 3; c++) { const k = (j + a) * Q + i + c; if (ok[k]) { const d = hyp(i + c - 20 - x, j + a - 20 - z); if (d < bd) { bd = d; b = k } } } return b };
   const field = t => { let F = flow.get(t); if (F) return F; if (flow.size > 40) flow.clear(); F = new Float32Array(Q * Q).fill(1e9); F[t] = 0; let cur = [t]; while (cur.length) { const nx = []; for (const k of cur) for (const [a, b, c] of NB) { const o = k + a + b * Q; if (ok[o] && (c === 1 || (ok[k + a] && ok[k + b * Q])) && F[o] > F[k] + c + .01) { F[o] = F[k] + c; nx.push(o) } } cur = nx } flow.set(t, F); return F };
   const clear = (a, b) => { const d = hyp(b.x - a.x, b.z - a.z), n = Math.ceil(d / .6); for (let i = 1; i < n; i++) if (dist(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n) > -.4) return false; return true };
   const rx = Math.max(...E.map(e => Math.abs(e.mx))), rz = Math.max(...E.map(e => Math.abs(e.mz)));
-  const M = {id, m, rings, base, areas: base.map(area), E, dist, height, br, rx, rz, inside: (x, z, q = 0) => dist(x, z) < -q, ok, cell, field,
+  const M = {id, m, welt, WH, rings, base, areas: base.map(area), E, dist, height, br, rx, rz, inside: (x, z, q = 0) => dist(x, z) < -q, ok, cell, field,
     // schiebt o auf den nächsten Punkt mit Abstand q zum Rand
     clamp(o, q) { if (dist(o.x, o.z) <= -q) return; o.x = cl(o.x, -20, 20); o.z = cl(o.z, -20, 20); for (let k = 0; k < 4; k++) { const d = dist(o.x, o.z) + q; if (d <= .001) return; let gx = dist(o.x + .3, o.z) - dist(o.x - .3, o.z), gz = dist(o.x, o.z + .3) - dist(o.x, o.z - .3); const l = hyp(gx, gz); if (l < 1e-4) { gx = o.x; gz = o.z } const s = d / (l < 1e-4 ? hyp(gx, gz) || 1 : l); o.x -= gx * s; o.z -= gz * s } if (dist(o.x, o.z) > -q + .15) { let b = 1e9, bk = 0; for (let k = 0; k < Q * Q; k++) if (ok[k]) { const d = (k % Q - 20 - o.x) ** 2 + ((k / Q | 0) - 20 - o.z) ** 2; if (d < b) { b = d; bk = k } } o.x = bk % Q - 20; o.z = (bk / Q | 0) - 20 } },
     way(a, b) { if (clear(a, b)) return null; const t = cell(b.x, b.z); let k = cell(a.x, a.z); if (t < 0 || k < 0) return null; const F = field(t); if (F[k] > 1e8) return null; for (let s = 0; s < 2; s++) { let b0 = k; for (const [x, z, c] of NB) { const o = k + x + z * Q; if (F[o] < F[b0] && (c === 1 || (ok[k + x] && ok[k + z * Q]))) b0 = o } k = b0 } return [k % Q - 20, (k / Q | 0) - 20] }};
-  M.start = {x: 0, z: 4.2}; M.clamp(M.start, 1.5); M.mid = {x: 0, z: 0}; M.clamp(M.mid, 1.5); return M;
+  M.start = welt ? {x: welt.start[0], z: welt.start[1]} : {x: 0, z: 4.2}; M.clamp(M.start, 1.5); M.mid = welt ? {x: welt.mid[0], z: welt.mid[1]} : {x: 0, z: 0}; M.clamp(M.mid, 1.5); return M;
 }
