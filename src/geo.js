@@ -137,7 +137,7 @@ export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, ti
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.89,1.),flo*uSnow*smoothstep(.42,.62,texture2D(uNoise,vWp.xz*.29).r)*.75);
         #endif
         diffuseColor.rgb=mix(diffuseColor.rgb,uTint*(.65+1.3*dot(diffuseColor.rgb,vec3(.3,.55,.15))),uTintP);diffuseColor.rgb*=1.-min(vFx.x*.6,.85);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifdef SCULPT\nroughnessFactor=clamp(roughnessFactor*uF.x+vB.w,.08,1.);\n#else\nroughnessFactor=mix(roughnessFactor,.34,vFx.y);\n#endif\n#ifdef WORLDN\nroughnessFactor=mix(roughnessFactor,.12,uWet*(1.-smoothstep(.12,.3,vWp.y))*smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r));\n#endif')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifdef SCULPT\nroughnessFactor=clamp(roughnessFactor*uF.x+vB.w,.22,1.);\n#else\nroughnessFactor=mix(roughnessFactor,.34,vFx.y);\n#endif\n#ifdef WORLDN\nroughnessFactor=mix(roughnessFactor,.12,uWet*(1.-smoothstep(.12,.3,vWp.y))*smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r));\n#endif')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vFx.y*.8;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         #ifdef SCULPT
@@ -147,7 +147,7 @@ export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, ti
         vec3 gc=vColor.rgb;
         #define RIMK 1.
         #endif
-        float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=gc*min(vFx.x*.62,1.05)+uRim*rm*RIMK+uFlash*vec3(1.,.93,.85);`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#ifdef SCULPT\n' + LICHT + '#endif');
+        float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=gc*min(vFx.x*.62,1.05)+uRim*rm*RIMK+uFlash*vec3(1.,.93,.85);`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#ifdef SCULPT\n' + LICHT + '#endif').replace('#include <opaque_fragment>', 'outgoingLight=clamp(outgoingLight,0.,12.);\n#include <opaque_fragment>');
   };
   return M;
 }

@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '8.2', t: 'Triplemaw und Nightweb', l: [
+    ['Neu', 'Triplemaw neu geformt: Löwe mit Flammenmähne, Ziegenkopf mit Glocke, Schlangenschwanz und zerrissener Drachenflügel'],
+    ['Neu', 'Nightweb neu geformt: Spinnenkönigin mit Knochenkrone, Giftklauen, leuchtendem Netz und eingesponnenen Opfern'],
+    ['Fehler', 'Weiße Streifen auf nassem Boden und kurze falsche Farbflecken an Figuren sind weg'],
+  ]},
   {v: '8.1', t: 'Echte Materialien', l: [
     ['Grafik', 'Haut, Haar, Fell, Leder, Stoff, Eisen, Gold, Horn, Schuppen und Augen reagieren jetzt jeweils eigen auf Licht'],
     ['Grafik', 'Haut schimmert an der Schattengrenze, Haar glänzt in seiner eigenen Farbe, Schuppen und Metall blitzen auf'],
