@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '10.2', t: 'Neues Startbild', l: [
+    ['Neu', 'Komplett neues Startbild mit deinen Helden vor dem großen Turm, tagsüber bei Abendsonne und nachts bei Vollmond'],
+    ['Neu', 'Alles bewegt sich: Helden atmen, Ember schwebt, Wolken ziehen, und das Bild folgt leicht deinem Finger'],
+    ['Besser', 'Hochkant und quer haben jeweils ein eigenes, gestochen scharfes Bild'],
+    ['Besser', 'Das Spiel selbst ist um ein Drittel kleiner geworden'],
+  ]},
   {v: '10.1', t: 'Besserer Start', l: [
     ['Neu', 'Der Start-Knopf ist neu: Er lässt sich tief eindrücken und hat einen eigenen Klang'],
     ['Neu', 'Spielstand sichern: In den Einstellungen kopierst du einen Code und lädst ihn auf jedem Gerät wieder'],

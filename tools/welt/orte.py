@@ -1,6 +1,9 @@
 # orte.py : die Orte für die Vergleichsbilder. Jede Funktion baut alles und gibt die Werte für Himmel und Farbe zurück
 import math,numpy as np
-ORTE={}
+ORTE={}; REIHE=[]
+def marke(n,f): # alles, was f baut, gehört zur Ebene n
+    import bpy; v=set(bpy.data.objects); f(); n in REIHE or REIHE.append(n)
+    for o in set(bpy.data.objects)-v: o['eb']=n
 def ort(f): ORTE[f.__name__]=f; return f
 sm=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 def boden(gr1,gr2,weg,mask,fels='#7a7084',H=None):
@@ -15,35 +18,36 @@ def start(g,art,hoch):
     weg=lambda x,y:np.abs(x-1.6*np.sin(y*.16)*sm(y,0,8))<1.7+.25*np.sin(y*1.3)
     Hh=lambda x,y:.9*sm(np.abs(x),2.6,7)*(1+.4*np.sin(y*.5+x))+.055*np.maximum(y,0)+1.5*sm(np.abs(x),7,13)
     gelaende(k,Hh,boden('#4f8a30','#7fb83e','#9a7f58',weg),-26,26,-5,40,.2); pflaster(k,Hh,weg,-4.5,4.5,-4,30,.62,'#b8a890',.12); gras(k,Hh,lambda x,y:~weg(x,y),-14,14,-4,16,60000,.2)
-    weltenturm(k,(0,50,1.5),.94)
+    f=Kit(); weltenturm(f,(0,50,1.5),.94); marke('fern',lambda:bauen(f,bpy.context.scene))
     for x,y,c,l,a in((-6.6,9.5,'#c8452e',2,.55),(6.9,10.5,'#3f7fb0',2,-.5),(-8.6,16,'#7a4ab0',2,.5),(8.8,17.5,'#c8452e',1,-.4)): k.nimm(haus(3,2.6,l,c,licht=9),rot(0,0,a),(x,y,Hh(np.array([x]),np.array([y]))[0]-.1),1.1)
     for x,y in((-10.5,10),(10.6,12),(-12,18),(12.5,20),(-4.6,20),(5,21)): k.nimm(baum(U(3.2,4.4),1.7,dicht=650),None,(x,y,Hh(np.array([x]),np.array([y]))[0]))
     for x,y in((-3.1,2.4),(3.2,3.2),(-2.9,8),(3.4,9)):
         z=Hh(np.array([x]),np.array([y]))[0]; k.box((x,y,z+1.1),(.17,.17,2.4),'holz',rot(U(-.05,.05),U(-.05,.05),0),.05,hexc('#6a4226')); s=-1 if x>0 else 1; k.rohr([(x,y,z+2.2),(x+s*.3,y,z+2.35),(x+s*.5,y,z+2.2)],.045,'eisen',7,hexc('#2c2a38')); laterne(k,(x+s*.5,y,z+1.88),12,g=1.3)
     for _ in range(26):
         x=U(3,8)*(1 if U(0,1)>.5 else -1); y=U(-1,9); z=Hh(np.array([x]),np.array([y]))[0]; (k.fels((x,y,z),(U(.25,.6),)*3,hexc('#8a8098')*U(.8,1.2)) if U(0,1)<.45 else k.nimm(busch(U(.35,.6),bl=['#ff5a8a','#ffd23a','#b07aff',None][int(U(0,4))]),None,(x,y,z)))
-    for a,r,z,s in((-1,12,27,2.4),(1,13,19,2.8),(-1,15,13,3.2),(1,11,36,2.2),(-1,11,42,2.2),(1,17,9,3.6),(-1,24,22,3),(1,26,30,3)): wolke(k,(a*r,52,z),s)
-    bauen(k,bpy.context.scene); return Hh
+    w_=Kit()
+    for a,r,z,s in((-1,12,27,2.4),(1,13,19,2.8),(-1,15,13,3.2),(1,11,36,2.2),(-1,11,42,2.2),(1,17,9,3.6),(-1,24,22,3),(1,26,30,3)): wolke(w_,(a*r,52,z),s)
+    marke('wolken',lambda:bauen(w_,bpy.context.scene)); marke('mitte',lambda:bauen(k,bpy.context.scene)); return Hh
 STUFE=[]
 def bande(hoch,H):
     z=lambda x,y:float(H(np.array([x]),np.array([y]))[0])+.08
-    L=[('brokk',.30,-.5,.0,1.0),('shield',-1.45,1.5,.25,1.05),('archer',1.55,1.2,-.3,1.05),('mage',-.25,4.0,.12,1.15),('bjorn',1.25,3.2,-.15,1.1)] if hoch else [('brokk',0,-.5,0,1.15),('shield',-1.75,.1,.22,1.05),('archer',1.8,.1,-.25,1.05),('mage',-3.3,.75,.35,1.05),('bjorn',3.35,.7,-.35,1.05),('oskar',-.95,1.9,.1,1.0),('grimm',1.0,2.0,-.1,1.0)]
-    
-    for i,x,y,a,s in L: h={1.5:1.25,1.2:.45,4.0:2.55,3.2:1.7}[y] if hoch and y>1 else (.9 if y>1.5 else 0); held(i,(x,y,z(x,y)+h),a,s,i=='brokk'); STUFE.append((x,y,z(x,y),h))
+    # (Held, x, y, Höhe des Felsens, Drehung, Größe); hinten zuerst = Reihenfolge der Ebenen
+    L=[('mage',-.45,4.0,3.0,.12,1.15),('bjorn',1.25,3.2,1.9,-.15,1.1),('shield',-1.5,1.6,1.75,.25,1.0),('archer',1.55,1.2,.5,-.3,1.05),('brokk',.30,-.5,0,0,1.0)] if hoch else [('oskar',-.75,2.0,1.15,.1,1.0),('grimm',1.15,2.1,1.15,-.1,1.0),('mage',-3.75,1.3,.9,.3,1.05),('bjorn',3.3,1.0,.5,-.3,1.05),('shield',-2.55,.3,.25,.22,1.0),('archer',1.9,.1,0,-.25,1.05),('brokk',0,-.5,0,0,1.1)]
+    for i,x,y,h,a,s in L: marke(i,lambda:held(i,(x,y,z(x,y)+h),a,s,i=='brokk' or bool(__import__('os').environ.get('FEIN')))); STUFE.append((x,y,z(x,y),h))
     q=Kit()
     for x,y,z0,h in STUFE:
         if h: q.fels((x,y,z0+h-.62),(1.0,.9,.7),hexc('#8f86a4'),c=26); q.fels((x-.5,y-.5,z0+h-1.05),(.7,.6,.55),hexc('#857c9a')); q.fels((x+.5,y-.45,z0+h-1.1),(.7,.6,.55),hexc('#857c9a')); q.box((x,y,z0+h-.12),(1.25,1.15,.2),'stein',rot(0,0,U(0,1)),.08,hexc('#a89fba'))
-    bauen(q,bpy.context.scene)
+    marke('mitte',lambda:bauen(q,bpy.context.scene))
 def held_licht(c=(1,.9,.75),e=1.): flaeche((-3.5,-6,4.5),(0,0,1),420*e,c,2.5); flaeche((4,-5,2),(0,0,1),130*e,(.65,.72,1),3)
 @ort
 def start_a(g): # Abendsonne: Heldenbande vor dem Weltenturm
     hoch=g['H']>g['W']; H_=start(g,'a',hoch); bande(hoch,H_); sonne((-.75,.55,.50),5.2,(1,.62,.32)); sonne((.5,-.7,.6),1.1,(.75,.8,1)); held_licht(); welt((.50,.42,.62),.75)
-    kamera((0,-7.6 if hoch else -6.2,1.25),(0,10,6.4 if hoch else 3.6),60 if hoch else 46)
+    kamera((0,-7.6 if hoch else -6.6,1.25),(0,10,6.4 if hoch else 3.6),60 if hoch else 46,0 if hoch else -.17,-.075 if hoch else 0)
     return dict(himmel=['#3a3f9a','#7a5ab8','#e0709a','#ffae6a','#ffdca0'],horizont=.72,sonne=(.16,.44,1.5,'#ffc070'),wm=.05,wd='#a86aa8',wh='#ffd0a0',dunst=(26,110,.55),dunstf='#d98aa8',strahlen=.16,bloom=.75,tief='#3a1a6a',hell='#ffd890',ex=1.0)
 @ort
 def start_b(g): # Nacht: violettes Tor, Fackeln, Mond
     hoch=g['H']>g['W']; H_=start(g,'b',hoch); bande(hoch,H_); sonne((.6,.5,.65),2.6,(.55,.62,1)); held_licht((1,.72,.42),1.0); flaeche((0,6,5),(0,0,1),700,(.62,.3,1),3); welt((.16,.15,.42),.85)
-    kamera((0,-7.6 if hoch else -6.2,1.25),(0,10,6.4 if hoch else 3.6),60 if hoch else 46)
+    kamera((0,-7.6 if hoch else -6.6,1.25),(0,10,6.4 if hoch else 3.6),60 if hoch else 46,0 if hoch else -.17,-.075 if hoch else 0)
     return dict(himmel=['#0c0a3a','#1c1a6a','#3f2f9a','#7a4ac0','#b070d8'],horizont=.75,sterne=1.6,mond=(.80 if hoch else .74,.17,.07 if hoch else .10),sonne=(.5,.62,.5,'#a060ff'),wm=-.05,wa=.55,wd='#2a2470',wh='#8a78d8',dunst=(26,110,.5),dunstf='#4a35a0',dsonne=.3,bloom=1.0,tief='#1a1a7a',hell='#ffd0a0',ex=1.25,sat=1.15)
 @ort
 def start_c(g): # Heller Tag, ein Held riesig, die anderen stürmen hinterher

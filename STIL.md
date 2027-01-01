@@ -143,3 +143,8 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 ## Start (10.1)
 - Start-Knopf: glatte Fläche über dunklem Sockel, sinkt beim Drücken 8 px ein (`.zu` hält ihn unten), Töne `druck` und `start`.
 - `size()` misst nach Start und Drehen mehrmals nach, weil iPhones die neue Größe verspätet melden. Gleiche Größe ändert nichts.
+
+## Startbild (10.2)
+- Vier Stapel in `src/fig/start/<a|b>_<hoch|quer>/`: a = Abend (7 bis 18 Uhr), b = Nacht. Je Ebene eine WebP, Lage in Prozent in `lage.json` (kommt beim Bauen in `index.html`).
+- Gerechnet mit `tools/welt/ebenen.py` (Szenen in `orte.py`, feine Modelle im privaten Modell-Repo, `pc.py` für die Grafikkarte). Reihenfolge der Ebenen = Reihenfolge der `marke()`-Aufrufe, hinten zuerst.
+- `#splash0` und `#splash1` zeigen Abend und Nacht zum Testen.
