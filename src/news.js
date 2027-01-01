@@ -1,5 +1,18 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '8.4', t: 'Sechs neue Bosse und neue Endbildschirme', l: [
+    ['Neu', 'Spikebelly neu geformt: mürrischer Kugelfisch mit zweifarbigen Stacheln, Korallen und abgebrochener Harpune'],
+    ['Neu', 'Deepwing neu geformt: Riesenrochen mit leuchtenden Sternbildern auf den Schwingen und goldenem Rückenpanzer'],
+    ['Neu', 'Kraken neu geformt: Seeungeheuer mit Steuerrad als Krone, Schnabel, Saugnäpfen und Ankerkette'],
+    ['Neu', 'Creamtop neu geformt: gefräßiges Törtchen mit Sahneturban, Zuckerstangen-Hörnern und heraushängender Zunge'],
+    ['Neu', 'Crumbs neu geformt: Lebkuchenkrieger mit Gusskapuze, Marmeladenherz und Zuckerstangenkeule'],
+    ['Neu', 'Caramella neu geformt: Zuckerkönigin im Tortenrock, aus dem ein Stück fehlt, mit Riesenlolli als Zepter'],
+    ['Neu', 'Nach jedem Lauf füllt sich die Erfahrungsleiste Stufe für Stufe und zeigt, was du freigeschaltet hast'],
+    ['Neu', 'Einstellung Auflösung: Sparsam, Normal oder Scharf'],
+    ['Grafik', 'Porträtlicht: Gesichter bleiben auch abends und nachts gut zu erkennen'],
+    ['Behoben', 'Hüpfende Gegner und Creamtop wuchsen beim Brüllen ins Unendliche und wurden unsichtbar'],
+    ['Menü', 'Einstellungen in Gruppen geordnet, neue Regler, aufgeräumter Sieg- und Endbildschirm'],
+  ]},
   {v: '8.3', t: 'Drei neue Bosse und 83 Symbole', l: [
     ['Neu', 'Emberaxe neu geformt: Schmiedestier mit Glutmähne, Ofenrost auf der Brust und glühender Doppelaxt'],
     ['Neu', 'Ashwing neu geformt: Vulkandrache mit großen Schuppen, Lavarissen, zerrissenen Flügeln und Schlackekeule am Schwanz'],

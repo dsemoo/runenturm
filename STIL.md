@@ -62,7 +62,11 @@ Nach jeder Formänderung muss die Figur neu gebacken werden, sonst passen Netz u
 - Runen, Attacken, Ultimates, Rollen und Räume: modelliert in `tools/ui/runen.py` (83 Stück), gepackt von `runenbogen.py` nach `src/art/sym.webp`. Namen und Reihenfolge stehen nur in `SYM` in `src/icons.js`. Neues Symbol: Funktion in `runen.py`, Name hinten an `SYM`, rendern, packen. Aufruf im Spiel: `sym('r_hp')`. Strichzeichnungen nur noch für reine Bedienzeichen (Pfeile, Ton, Vollbild).
 - Variablen in `.bt` heißen `--ba --bb --lp`, weil `--l --r --t --b` die Ränder des Bildschirms sind.
 
+Nach jedem Lauf zeigt `xpUp()` (src/ui.js) die Erfahrung Stufe für Stufe und danach Karten mit dem Freigeschalteten; Ende und Sieg nutzen dieselbe Funktion. Einstellungen stehen in `SETS`, ein einfacher Text darin ist eine Gruppenüberschrift.
+
 ## Materialien der Figuren (src/stoffe.js)
+
+Porträtlicht (in `LICHT`): eine neutrale Aufhellung aus Blickrichtung, nur auf Figuren und vor allem im Schatten. Sie hält Gesichter abends und nachts lesbar.
 - Kein Shader für alles: dreizehn Stoffe (glatt, haut, leder, holz, eisen, gold, stoff, haar, horn, schuppen, glut, auge, stein) mit eigener Zeile in `STOFFE`. Jede Ecke einer Figur trägt ihre Klasse im vierten Byte der Normalen. Die Werte werden im Eckshader nachgeschlagen und laufen weich ineinander.
 - Bausteine: `weich` (Licht läuft um Rundungen, Hautschimmer), `flaum` (Saum von Fell und Stoff), `spitz` (Spitzlicht, bei Haar als Band), `puls` (Runen atmen), `farbe` (Sättigung und Streuung). Neue Wirkung = neuer Baustein, nicht Sonderfälle im Hauptteil.
 - Feinabstimmung je Figur in `FIGUR`: farbe, rau, metall, relief, glanz, rand, leuchten, streu. Fehlende Werte kommen aus `BASIS`.

@@ -49,6 +49,8 @@ vec3 voll=saturate(l)*S*c*(1.-metalnessFactor)*RECIPROCAL_PI;float frei=saturate
 float offen=mix(.35,1.,max(frei,1.-smoothstep(0.,.25,l)));
 reflectedLight.directDiffuse+=S*RECIPROCAL_PI*(1.-metalnessFactor)*offen*(weich(l,c)+flaum(nv,l,c));
 reflectedLight.indirectDiffuse*=mix(vec3(.66,.74,1.06),vec3(1.),saturate(l)*frei);
+/* Porträtlicht: neutral aus Blickrichtung, damit Gesichter abends und nachts lesbar bleiben */
+reflectedLight.indirectDiffuse+=c*(1.-metalnessFactor)*dot(S,vec3(RECIPROCAL_PI/3.))*.95*nv*(1.-.7*saturate(l)*frei);
 reflectedLight.directSpecular+=S*mix(vec3(1.),c*1.6+.07,max(metalnessFactor,vB.y))*spitz(geometryNormal,H,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)*vA.w*uF.z*frei*smoothstep(0.,.2,l)*.5;}
 #endif
 `;

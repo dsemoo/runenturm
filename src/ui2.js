@@ -74,7 +74,7 @@ export function multi(n) { const e = $('mul'); e.textContent = n >= 16 ? 'Vernic
 
 // ---------- Siegesfeier ----------
 const WIN = ['Stein für Stein, Ebene für Ebene: Er gehört jetzt dir.', 'Viele haben ihn versucht. Du stehst oben.', 'Merk dir diesen Blick. Den hast du dir erkämpft.', 'Von ganz unten bis zur Spitze. Was für ein Lauf!', 'Die anderen Türme haben gerade Angst bekommen.', 'Fünfzehn Ebenen, drei Bosse, ein Sieger: du.', 'Heute Nacht leuchtet dieser Turm für dich.', 'Wer das schafft, schafft auch den nächsten.'];
-export function win(o) { $('wt').textContent = `${o.n} bezwungen!`; $('ws').textContent = pick(WIN); $('wst').replaceChildren(...o.st.map(([a, b, c]) => { const e = el('div', 'pnl ' + (c || '')); e.append(el('b', '', a), el('small', '', b)); return e })); $('wx').textContent = o.xp; $('wn').textContent = o.next; confetti(80); sfx('legend') }
+export function win(o) { $('wt').textContent = `${o.n} bezwungen!`; $('ws').textContent = pick(WIN); $('wst').replaceChildren(...o.st.map(([a, b, c]) => { const e = el('div', 'pnl ' + (c || '')); e.append(el('b', '', a), el('small', '', b)); return e }));  $('wn').textContent = o.next; confetti(80); sfx('legend') }
 
 // ---------- Turmauswahl ----------
 export const THUMB = []; let ts = 0;

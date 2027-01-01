@@ -116,9 +116,9 @@ def reif(c,ax,r,t,sq=1.): # Zierreif um eine Achse, abgeflacht
     c=V(*c)
     def f(p): q=p-c; y=q@ax; l=ln(q-y[...,None]*ax); return np.sqrt((l-r)**2+(y*sq)**2)-t
     return custom(f,tuple(c),r+t)
-def lid(E,r,up,o=None,a=None): # Augenlid mit Dicke um einen Augapfel (E, Radius r); o: wie weit geöffnet, a: Neigung
+def lid(E,r,up,o=None,a=None,d=.0135): # Augenlid mit Dicke um einen Augapfel (E, Radius r); o: wie weit geöffnet, a: Neigung
     a=V(*a) if a is not None else V(-.20,1,-.05) if up else V(.12,-1,.10); a=a/ln(a); o=(.036 if up else .042) if o is None else o
-    return custom(lambda p:smax(smax(ln(p-E)-r-.014,-(ln(p-E)-r+.0045),.006),o-(p-E)@a,.012),tuple(E),r+.0135)
+    return custom(lambda p:smax(smax(ln(p-E)-r-d,-(ln(p-E)-r+d*.35),.006),o-(p-E)@a,.012),tuple(E),r+d)
 hexc=lambda c:np.array([int(c[i:i+2],16)/255 for i in (1,3,5)])
 def blob(p,c,r,sym=True):
     q=p.copy(); q[:,0]=np.abs(q[:,0]) if sym else q[:,0]; return np.exp(-((((q-np.array(c))/np.array(r))**2).sum(1)))[:,None]

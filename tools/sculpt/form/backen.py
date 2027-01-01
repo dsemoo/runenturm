@@ -11,7 +11,7 @@ def tausch(src,k):
     C=np.array(d['skins'][k]['C']).reshape(-1,3); X=np.array(d['skins'][k]['X']).reshape(-1,2); ix=[np.arange(p['p0'],p['p1']) for p in d['parts'] if p['c']==src]
     if not ix: return None
     ix=np.concatenate(ix); return srgb(np.percentile(C[ix],85,axis=0)),X[ix].mean(0)
-assert 'skins' not in d or any(tausch(getattr(t,'src',None) or t.col,'1') for t in fg.S.values()),'Skins färben nichts um: .src fehlt im Modell'
+assert not d.get('skins') or any(tausch(getattr(t,'src',None) or t.col,'1') for t in fg.S.values()),'Skins färben nichts um: .src fehlt im Modell'
 _r=np.random.default_rng(3).random((32,32,32)).astype('f4')
 def noise(p,s): # weiches Rauschen 0..1
     q=p*s; i=np.floor(q).astype(int); f=q-i; f=f*f*(3-2*f); o=0
@@ -37,7 +37,7 @@ def abwickeln(P,F,s): # UV je Dreiecksecke mit xatlas; s: gewünschte Schärfe j
     a=(uv*TS).astype(float); e,h=a[:,1]-a[:,0],a[:,2]-a[:,0]; print('Inseln',at.chart_count,'Textur genutzt %.0f %%'%(np.abs(e[:,0]*h[:,1]-e[:,1]*h[:,0]).sum()/2/TS**2*100)); assert 0<=uv.min() and uv.max()<=1; return uv.reshape(-1,2)
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; col=sc.collection
 def act(o): bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o
-HI=[];LO=[];SK=['']+[k for k in ('1','2') if 'skins' in d]; ges=sum(t.tris for t in fg.S.values()); inf={} # Bosse und Gegner haben keine Skins
+HI=[];LO=[];SK=['']+[k for k in ('1','2') if d.get('skins')]; ges=sum(t.tris for t in fg.S.values()); inf={} # Bosse und Gegner haben keine Skins
 for k,t in fg.S.items():
     v,f=t.mesh(); v=v.astype(float); v=eben(v,f); n=nrm(v,f); e=np.unique(np.sort(np.concatenate([f[:,[0,1]],f[:,[1,2]],f[:,[2,0]]]),1),axis=0); dg=np.maximum(np.bincount(e.ravel(),minlength=len(v)),1)[:,None]
     # Wölbung: + Kante, - Fuge
