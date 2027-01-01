@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '10.0', t: 'Startbildschirm aufgeräumt', l: [
+    ['Besser', 'Aufgaben und Tagesturm verdecken auf dem Startbildschirm nicht mehr deinen Helden'],
+    ['Behoben', 'Auf sehr kleinen Handys war das Wort Kämpfen abgeschnitten'],
+  ]},
   {v: '9.9', t: 'Vier neue Räume', l: [
     ['Neu', 'Overcharge: Die Luft knistert und deine Ultimate lädt von selbst'],
     ['Neu', 'Blood Moon: Jeder Kill heilt dich, dafür schlagen Gegner ein Viertel härter zu'],

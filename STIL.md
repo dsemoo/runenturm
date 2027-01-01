@@ -135,3 +135,7 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 ## Räume (9.9)
 - 16 Überraschungen in `src/surprise.js`, pro Lauf 12 davon, jede höchstens einmal. Wirkung in `surTick()` (`src/game.js`), Zeichen für neue Räume in `WSYM` (`src/ui.js`).
 - Was Gegnern schadet oder sie einfriert, rechnet nur der Gastgeber. Effekte zeigt jeder selbst. Kein Raum bringt mehr Splitter.
+
+## Startbildschirm (10.0)
+- Die runden Knöpfe Aufgaben und Tagesturm sitzen neben dem Namen, nicht neben dem Oberkörper: Dort ragen Hände und Waffen hin.
+- Prüfen mit 390×844, 375×667, 360×740 und 320×568. Unter 340 px Breite werden Kopfzeile und Kämpfen-Knopf kleiner.
