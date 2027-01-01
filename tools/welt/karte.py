@@ -60,6 +60,11 @@ def dorf1():
         if frei(x,y,.5): k.nimm(busch(U(.3,.6),bl=['#ff5a8a','#ffd23a','#b07aff',None][int(U(0,4))]),None,(x,y,z(x,y)))
     for x,y in((-2.6,3.1),(1.3,3.2),(-1.9,9.0),(2.5,9.1),(3.6,-5.2),(-4.2,-5.0)): x,y=x*g,y*g+o; k.box((x,y,z(x,y)+1.05),(.16,.16,2.2),'holz',None,.05,hexc('#6a4226')); laterne(k,(x,y,z(x,y)+2.32),8,g=1.5); H.append((x,y,.25))
     return dict(H=Hh,grund=grund,ohne=ohne,weg=weg,T=T,k=k,hind=H,rauch=R,start=(0,-7.5),mitte=(0,-4),feld=(-14,14,-13.5,22),weit=(-20,20,-17,30),boden=('#5a9a34','#8cc444','#a08a64','#7a7084'),stein='#c0ae90')
+def wimpel(k,H,a,b): # Gebetsfahnen zwischen zwei Masten
+    a,b=np.array(a),np.array(b)
+    for p in(a,b): k.box((p[0],p[1],p[2]-1.45),(.15,.15,3.1),'holz',None,.05,hexc('#6a4226')); H.append((p[0],p[1],.25))
+    P=[a+(b-a)*t-np.array([0,0,.75*4*t*(1-t)]) for t in np.linspace(0,1,15)]; k.rohr(P,.022,'holz',6,hexc('#4a3226')); M=rot(0,0,math.atan2(b[1]-a[1],b[0]-a[0]))
+    for i in range(1,14): k.box(P[i]-[0,0,.21],(.27,.025,.38),'stoff',M@rot(U(-.25,.25),0,0),.01,hexc(['#e8483a','#ffc83a','#3fa8e0','#5ab84a','#fff0d8'][i%5]))
 def berg1(): # Bergpfad: vier Felsinseln über einem See, zwei Wasserfälle, oben Schnee
     I=[(0,-8,7.7,5.7,0.),(6.3,2.7,6.7,4.5,1.9),(-5.4,9.,7.8,4.7,3.9),(4.6,15.9,6.3,4.2,5.8)]; T=[((2.6,-3.6,0),(4.2,-.1,1.9),3.3),((2.4,4.9,1.9),(-1.5,7.6,3.9),3.2),((-1.9,12.1,3.9),(1.0,14.7,5.8),3.2)]; SEE=-4.6
     ab=lambda x,y,a,b,rx,ry:np.hypot((x-a)/rx,(y-b)/ry)+.05*np.sin(np.arctan2(y-b,x-a)*5+a)
@@ -96,12 +101,7 @@ def berg1(): # Bergpfad: vier Felsinseln über einem See, zwei Wasserfälle, obe
     welt(stand('#3f8f6a','#fff0d0',2.2),-5.2,-6.6,1.2,1.2,1.05); 
     for x,y in((-5.6,-8.6),(8.6,.4),(-6.3,6.2),(-.1,17.2)): welt(fass(),x,y,.45,0,1,.03)
     for x,y,s in((5.3,-9.2,.8),(5.1,-10.1,.55),(4.9,5.6,.7),(-5.4,5.7,.55),(7.9,14.2,.7)): welt(kiste(s),x,y,s*.6,U(0,1),1,.03)
-    def wimpel(a,b): # Gebetsfahnen zwischen zwei Masten
-        a,b=np.array(a),np.array(b)
-        for p in(a,b): k.box((p[0],p[1],p[2]-1.45),(.15,.15,3.1),'holz',None,.05,hexc('#6a4226')); H.append((p[0],p[1],.25))
-        P=[a+(b-a)*t-np.array([0,0,.75*4*t*(1-t)]) for t in np.linspace(0,1,15)]; k.rohr(P,.022,'holz',6,hexc('#4a3226')); M=rot(0,0,math.atan2(b[1]-a[1],b[0]-a[0]))
-        for i in range(1,14): k.box(P[i]-[0,0,.21],(.27,.025,.38),'stoff',M@rot(U(-.25,.25),0,0),.01,hexc(['#e8483a','#ffc83a','#3fa8e0','#5ab84a','#fff0d8'][i%5]))
-    wimpel((.2,-3.7,2.9),(5.9,-4.6,2.9)); wimpel((-2.9,5.6,6.7),(.9,9.,6.7)); wimpel((-.3,15.9,8.6),(2.5,13.,8.6))
+    wimpel(k,H,(.2,-3.7,2.9),(5.9,-4.6,2.9)); wimpel(k,H,(-2.9,5.6,6.7),(.9,9.,6.7)); wimpel(k,H,(-.3,15.9,8.6),(2.5,13.,8.6))
     for p in([(-6.3,-10.6,0),(-4.6,-12.1,0),(-2.2,-13.,0)],[(11.9,2.,1.9),(11.,.6,1.9),(9.2,-.5,1.9)]): k.nimm(zaun(p))
     for x,y in((-2.2,-3.3),(6.5,-6.6),(1.1,2.4),(10.8,1.4),(-4.,5.4),(-6.8,9.6),(1.2,13.2),(8.7,13.9)): k.box((x,y,z(x,y)+1.05),(.16,.16,2.2),'holz',None,.05,hexc('#6a4226')); laterne(k,(x,y,z(x,y)+2.32),8,g=1.5); H.append((x,y,.25))
     frei=lambda x,y,d:not any(weg(np.array([x+d*math.cos(a)]),np.array([y+d*math.sin(a)]))[0] for a in np.arange(0,6.3,.5)) and all(math.hypot(x-a,y-b)>r+d*.7 for a,b,r in H) and np.ptp([z(x+a,y+b) for a,b in((.4,0),(-.4,0),(0,.4),(0,-.4))])<1.2 and z(x,y)>SEE+1 and abs(x+8.6)>2.2
@@ -116,6 +116,73 @@ def berg1(): # Bergpfad: vier Felsinseln über einem See, zwei Wasserfälle, obe
     bach=lambda l:[(-8.6+.25*math.sin(y*.9),y,h) for y,h in l]
     W=[dict(P=bach([(16.6,10.2),(15.7,10.1),(15.2,9.5),(14.95,7.5),(14.75,5.5),(14.6,3.75)]),w=1.25),dict(P=bach([(y,3.68) for y in(14.9,14,13,12,11,10,9,8,7,6,5.2)]+[(4.7,3.6),(4.3,3.1),(4.05,1.9),(3.9,0),(3.8,-2.2),(3.75,SEE-.1)]),w=1.15)]
     return dict(H=Hh,grund=grund,ohne=ohne,weg=weg,platz=platz,T=T,k=k,hind=H,rauch=R,wasser=W,see=SEE,gischt=[(-8.6,14.4,3.9),(-8.6,3.4,SEE+.2)],schnee=sch,start=(0,-10.2),mitte=(0,-7.8),feld=(-14,14,-14.5,22),weit=(-20,20,-17,30),boden=('#5a9a44','#8cc44a','#a08a64','#7a7490'),stein='#cbb79c')
+def steg(k,a,b,w=2.1,bo=0.,tief=3.,hz='#a8753f'): # Holzsteg mit Pfählen und Seilen; bo = Bogenhöhe
+    a,b=np.array(a,float),np.array(b,float); e=b-a; L=math.hypot(e[0],e[1]); n=int(L/.3); M=rot(0,0,math.atan2(e[1],e[0]))
+    for i in range(n): t=(i+.5)/n; sl=(e[2]+bo*pi*math.cos(pi*t))/L; k.box(a+e*t+[0,0,bo*math.sin(pi*t)]+M@np.array([0,U(-.07,.07),-.03]),(.28,w+U(-.1,.16),.11),'holz',M@rot(0,-math.atan(sl),U(-.02,.02)),.03,hexc(hz)*U(.72,1.2))
+    for s in(-1,1):
+        Q=[a+e*t+[0,0,bo*math.sin(pi*t)]+M@np.array([0,s*(w/2+.05),0]) for t in np.linspace(0,1,max(3,int(L/1.5)))]
+        for p in Q: k.rohr([p+[0,0,-tief],p+[0,0,.9]],.12,'holz',12,hexc('#7a5030')); k.dreh(p+[0,0,.45],[(.14,-.08),(.165,0),(.14,.08)],'stoff',12,tint=hexc('#e8d8b0'))
+        for p,q in zip(Q[:-1],Q[1:]): m=(p+q)/2; k.rohr([p+[0,0,.78],m+[0,0,.54],q+[0,0,.78]],.035,'stoff',8,hexc('#d8c090'))
+def boot(k,p,a,c,s=1.,segel='#f4e4c0'):
+    q=Kit(); n=13
+    for v in(-1,1):
+        for r in range(4): P=[(x:=(-1.7+3.4*i/(n-1)),v*(.35+.18*r)*(1-abs(x/1.75)**2.6)**.5*1.05,.05+r*.19+.16*abs(x/1.7)**3) for i in range(n)]; q.rohr(P,.11,'holz',10,hexc(c if r==3 else '#9a6634')*U(.85,1.15))
+    for x in(-.8,0,.8): q.box((x,0,.42),(.28,1.1,.08),'holz',None,.03,hexc('#b8854a'))
+    q.dreh((0,0,.12),[(0,0),(1,0)],'holz',24,np.diag([1.6,.6,1]),hexc('#6a4226')); q.rohr([(.1,0,.1),(.1,0,3.2)],.06,'holz',10,hexc('#7a5030')); V=[];m=8
+    for i in range(m+1):
+        for j in range(m+1): u,v=i/m,j/m; V.append((.1-.45*math.sin(pi*u)*math.sin(pi*v),(u-.5)*1.7*(1-.25*v),1.0+2.0*v))
+    g=np.arange((m+1)**2).reshape(m+1,m+1); f=np.c_[g[:-1,:-1].ravel(),g[1:,:-1].ravel(),g[1:,1:].ravel(),g[:-1,1:].ravel()]; V=np.array(V); q.add(V,f,'stoff',hexc(segel)); q.add(V-[.02,0,0],f[:,::-1],'stoff',hexc(segel)); k.nimm(q,rot(0,0,a),p,s)
+def leuchtturm():
+    q=Kit(); zz=0
+    for i in range(20):
+        r=1.35-.022*i; n=int(2*pi*r/.6)
+        for j in range(n): a=(j+(i%2)*.5)/n*2*pi; q.box((r*math.cos(a),r*math.sin(a),zz+.19),(.3,2*pi*r/n*.98,.365),'stein',rot(0,0,a),.06,hexc('#f0e4d4' if (i//4)%2 else '#d84a38')*U(.85,1.1))
+        zz+=.38
+    q.dreh((0,0,zz),[(1.3,0),(1.3,.16),(.75,.16),(.75,1.2),(0,1.2)],'holz',28,tint=hexc('#6a4226')); q.kugel((0,0,zz+.75),(.72,.72,.5),'flamme',3); kegel(q,zz+1.2,1.15,1.1,'#d84a38'); tuer(q,np.array([0,-1.45,0.]),np.eye(3),.75,.9); q.licht.append((np.array([0,-1.2,zz+.7]),60,(1,.7,.35),.4)); return q
+def hafen1(): # Hafenstadt: vier gemauerte Kais, Holzstege und Brücken über dem Meer
+    I=[(0,-7.,7.,5.,0.),(-7.,5.4,5.,4.3,.8),(7.,6.3,5.,4.3,1.5),(0,16.6,9.4,4.4,2.4)]; SEE=-1.5; k=Kit(); T=[]
+    B=[((-4.6,-2.5,0),(-5.8,1.6,.8),3.,.15),((4.4,-2.5,0),(5.6,2.5,1.5),3.,.15),((-2.5,5.2,.8),(2.5,5.9,1.5),2.9,.6),((-6.2,9.2,.8),(-5.,12.8,2.4),3.,.1),((5.8,10.1,1.5),(4.8,12.8,2.4),3.,.1)]
+    d4=lambda x,y,a,b,rx,ry:(np.abs((x-a)/rx)**4+np.abs((y-b)/ry)**4)**.25
+    def form_(rand):
+        def h(x,y):
+            h=-4.+0*x
+            for a,b,rx,ry,z in I: h=np.where(d4(x,y,a,b,rx-rand,ry-rand)<1,z,h)
+            return np.where(y>22.2+rand,np.maximum(h,2.4+.55*np.clip(y-22.2,0,9)),h) # Ufer im Hintergrund
+        return h
+    Hh,grund=form_(0),form_(.3); z=lambda x,y:float(Hh(np.array([x]),np.array([y]))[0]); weg=lambda x,y:np.any([d4(x,y,a,b,rx-.3,ry-.3)<1 for a,b,rx,ry,_ in I],0)
+    for a,b,rx,ry,h in I: # Kaimauer: jeder Stein folgt der Rundung, oben helle Decksteine
+        th=np.linspace(0,2*pi,3000); u=(np.abs(np.cos(th))**4+np.abs(np.sin(th))**4)**-.25; c,s_=np.cos(th)*u,np.sin(th)*u; N=np.c_[np.sign(c)*np.abs(c)**3/rx,np.sign(s_)*np.abs(s_)**3/ry]; N/=np.linalg.norm(N,axis=1)[:,None]; Q=np.c_[a+rx*c,b+ry*s_]; l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]; n=int(l[-1]/.95)
+        for r in range(int((h-SEE)/.42)+2):
+            for j in range(n):
+                g=(j+(r%2)*.5+np.array([.012,.5,.988]))/n*l[-1]%l[-1]; P,M=[np.c_[np.interp(g,l,A[:,0]),np.interp(g,l,A[:,1])] for A in(Q,N)]; d=U(-.02,.04)+(.1 if r==0 else 0); o,i_=P+M*d,P-M*.72; z1=h+(.1 if r==0 else -.02)-r*.42+U(-.015,.015); z0=z1-.4; f=[]
+                for e in(0,1): A,B_,C,D_=o[e],o[e+1],i_[e+1],i_[e]; f+=[[(*A,z1),(*B_,z1),(*C,z1),(*D_,z1)],[(*A,z0),(*B_,z0),(*B_,z1),(*A,z1)]]
+                f+=[[(*o[0],z0),(*o[0],z1),(*i_[0],z1),(*i_[0],z0)],[(*o[2],z1),(*o[2],z0),(*i_[2],z0),(*i_[2],z1)],[(*i_[0],z0),(*i_[0],z1),(*i_[2],z1),(*i_[2],z0)]]; k.add(np.array(f).reshape(-1,3),np.arange(len(f)*4).reshape(-1,4),'stein',hexc('#a8948a' if r else '#dcc8a8')*U(.8,1.16))
+    for a,b,w,bo in B: steg(k,a,b,w,bo)
+    for i in range(16): k.box((-20+2.7*i,22.4,1.9-.0*i),(2.66,.8,1.1),'stein',None,.1,hexc('#a8948a')*U(.8,1.15)); k.box((-20+2.7*i,22.5,.9),(2.66,.8,1.0),'stein',None,.1,hexc('#a8948a')*U(.7,1.05)); k.box((-20+2.7*i,22.5,-.2),(2.66,.8,1.3),'stein',None,.1,hexc('#a8948a')*U(.7,1.05))
+    H=[];R=[]
+    def welt(t,x,y,r,a=0,s=1,dz=0,h=None):
+        h=z(x,y) if h is None else h; k.nimm(t,rot(0,0,a),(x,y,h+dz),s); H.append((x,y,r))
+        if getattr(t,'rauch',None): q=rot(0,0,a)@np.array(t.rauch)*s; R.append((x+q[0],y+q[1],h+q[2]))
+    L=['#2f7f8a','#8a3a5a','#e8d8b0']
+    for i,(x,y,c,l,a,w) in enumerate(((-9.,7.5,'#c8452e',2,.45,2.8),(9.2,8.6,'#3f8f9a',2,-.45,2.9),(-6.2,18.9,'#d8862e',2,.12,3.),(-1.9,19.2,'#3f7fb0',1,0,3.))): welt(haus(w,2.3,l,c,laden=L[i%3],schild=l>1,licht=6),x,y,2.,a,1.12,.02)
+    for i,(x,y,c,l,a) in enumerate(((-14.5,-6.2,'#7a4ab0',1,1.2),(14.6,-3.6,'#c8452e',1,-1.2),(-15.5,13.5,'#3f8f6a',1,.9),(15.8,15.,'#3f7fb0',1,-.9))): # Pfahlhäuser im Wasser
+        welt(haus(2.7,2.3,l,c,laden=L[i%3],licht=6),x,y,2.,a,1.1,0,.1); M=rot(0,0,a)
+        for u in(-1.5,0,1.5):
+            for v in(-1.6,1.3): q=M@np.array([u,v,0]); k.rohr([(x+q[0],y+q[1],-4),(x+q[0],y+q[1],.05)],.15,'holz',12,hexc('#7a5030'))
+        for j in range(-6,7): k.box(np.array([x,y,.02])+M@np.array([j*.31,-.25,0]),(.29,4.2,.13),'holz',M,.03,hexc('#a8753f')*U(.75,1.2))
+    for i,x in enumerate((-17,-12.2,-7.,-1.6,3.6,8.6,13.4,18)): welt(haus(3,2.4,1+i%2,['#c8452e','#3f7fb0','#d8862e','#3f8f6a','#7a4ab0'][i%5],laden=L[i%3],licht=5),x,25.+.7*(i%2),2.2,U(-.15,.15),1.2)
+    welt(leuchtturm(),6.6,18.1,1.75,0,1.,-.1); welt(stand('#d8432e','#fff0d0',2.2,('#ff9a7a','#9ab8d8','#ffd23a')),2.6,18.7,1.2,-.05,1.1); welt(stand('#2f7fb0','#fff0d0',2.1,('#ffd23a','#9ab8d8','#8cc63e')),-4.9,-9.8,1.15,1.15,1.05)
+    for p,a,c,s,g in(((-10.8,-2.4,SEE),1.1,'#d8432e',1.15,'#ffd87a'),((11.4,-.2,SEE),2.1,'#3f7fb0',1.15,'#f4e4c0'),((-.3,9.3,SEE),1.25,'#ffc23a',1.,'#e8594a'),((-13.4,4.,SEE),1.4,'#3f8f6a',1.1,'#f4e4c0'),((13.9,7.4,SEE),1.7,'#d8862e',1.1,'#5ab0c8'),((9.8,-10.5,SEE),2.,'#7a4ab0',1.15,'#f4e4c0'),((-11.,-12.,SEE),1.2,'#3f7fb0',1.1,'#e8594a'),((.3,1.2,SEE),1.9,'#d8432e',1.,'#5ab0c8')): boot(k,p,a,c,s,g)
+    for x,y,h,c in((-9.3,15.,2.7,('#4f9a34','#9cd04a')),(9.4,15.2,2.6,('#c8622a','#ffc04a')),(-6.9,-10.6,2.6,('#4f9a34','#9cd04a')),(11.3,3.4,2.5,('#4f9a34','#9cd04a'))): k.dreh((x,y,z(x,y)),[(0,0),(.72,.0),(.8,.5),(.66,.52),(.6,.4),(0,.4)],'stein',16,tint=hexc('#c88a6a')); k.nimm(baum(h,1.15,c,dicht=700),None,(x,y,z(x,y)+.3)); H.append((x,y,.85))
+    for x,y,b in((-6.2,-9.,'#ff5a8a'),(-3.9,17.6,'#ffd23a'),(.1,17.8,'#ff5a8a'),(-11.4,6.4,'#b07aff'),(11.5,6.6,'#ff5a8a'),(4.4,17.9,'#b07aff')): k.dreh((x,y,z(x,y)),[(0,0),(.34,.0),(.42,.42),(.32,.42),(0,.36)],'stein',14,tint=hexc('#d8704a')); k.nimm(busch(.42,bl=b),None,(x,y,z(x,y)+.5)); H.append((x,y,.45))
+    wimpel(k,H,(-3.3,13.1,5.3),(3.2,13.1,5.3)); wimpel(k,H,(-6.7,-3.2,2.9),(-2.1,-3.2,2.9))
+    for x,y in((-5.7,-4.2),(5.8,-9.6),(5.4,-10.6),(3.4,3.4),(10.7,4.4),(-3.6,3.),(-8.2,15.),(8.1,14.6)): welt(fass(),x,y,.45,0,1,.03)
+    for x,y,s in((6.,-4.3,.8),(-5.8,-5.3,.6),(-11.2,3.3,.7),(-3.1,7.7,.6),(10.9,5.6,.7),(-1.6,13.7,.75),(-.8,13.3,.5)): welt(kiste(s),x,y,s*.6,U(0,1),1,.03)
+    for x,y in((2.1,-2.7),(-7.9,1.9),(7.7,2.8),(-3.9,8.8),(3.6,9.7),(6.,-6.6),(-6.1,-7.4)): k.box((x,y,z(x,y)+1.05),(.16,.16,2.2),'holz',None,.05,hexc('#6a4226')); laterne(k,(x,y,z(x,y)+2.32),8,g=1.5); H.append((x,y,.25))
+    for _ in range(40): # Felsen im Wasser
+        x,y=U(-20,20),U(-16,20)
+        if all(d4(x,y,a,b,rx+1.6,ry+1.6)>1 for a,b,rx,ry,_ in I) and all(math.hypot(x-a,y-b)>r+2 for a,b,r in H) and abs(x)>8: k.fels((x,y,SEE-.15),(U(.5,1.2),U(.5,1.2),U(.4,1.)),hexc('#9a8698')*U(.8,1.2))
+    return dict(H=Hh,grund=grund,ohne=lambda x,y:0*x>1,weg=weg,T=T,B=B,k=k,hind=H,rauch=R,wasser=[],see=SEE,kai=.1,gras=False,platz=lambda x,y:np.any([d4(x,y,a,b,rx-1.02,ry-1.02)<1 for a,b,rx,ry,_ in I],0),start=(0,-9.),mitte=(0,-6.8),blick=[(0,-9,0),(-5,-.5,.4),(0,5.5,1.5),(6,6,1.5),(2,15.4,2.4)],feld=(-14,14,-14.5,22),weit=(-20,20,-17,30),boden=('#8a7860','#9a8668','#8a7860','#8a7a78'),stein='#cfb594')
 SONNE=(-.55,-.25,.62) # wie die Sonne im Spiel, damit die Schatten der Figuren passen
 LICHT=[((1,.86,.64),5.,(.52,.62,.95),.8,.7),((1,.60,.38),4.0,(.46,.40,.72),.62,1.6),((.42,.55,1),1.25,(.16,.20,.46),.45,3.)] # Tag, Abend, Nacht: Sonne, Stärke, Himmel, Stärke, Lampen
 # ---- Laufplan: Raster mit 25 cm, daraus Abstand zum Rand und Höhe im Halbmeterraster von maps.js
@@ -123,8 +190,9 @@ def plan(D):
     W,G,f=21,.5,2; n=int(W*2/G)*f+1; a=np.linspace(-W,W,n); X,Y=np.meshgrid(a,a,indexing='ij'); H=D['H'](X,Y); e=.15; S=np.hypot(D['H'](X+e,Y)-D['H'](X-e,Y),D['H'](X,Y+e)-D['H'](X,Y-e))/2/e; frei=D['weg'](X,Y)&(S<.5); frei&=edt(S<.9)*G/f>.15
     frei&=np.abs(D['grund'](X,Y)-H)<.12
     for p,q,w in D['T']: l,v,L=lauf(p,q,X,Y); m=(np.abs(v)<w/2-.05)&(l>-.5)&(l<L+.5); H=np.where(m,p[2]+(q[2]-p[2])*np.clip(l/L,0,1),H); frei|=m
+    for p,q,w,bo in D.get('B',[]): l,v,L=lauf(p,q,X,Y); t=np.clip(l/L,0,1); m=(np.abs(v)<w/2-.2)&(l>-.7)&(l<L+.7); H=np.where(m&((l>0)&(l<L)),p[2]+(q[2]-p[2])*t+bo*np.sin(pi*t),H); frei|=m # Stege
     for x,y,r in D['hind']: frei&=np.hypot(X-x,Y-y)>r
-    en=edt(frei)*G/f>.7; l,_=label(en); i=lambda v:int(round((v+W)*f/G)); en=l==l[i(D['start'][0]),i(D['start'][1])]; frei&=edt(~en)*G/f<.95; assert frei.sum()>1000,'Startplatz nicht frei'
+    frei&=Y<19.9; en=edt(frei)*G/f>.9; l,_=label(en); i=lambda v:int(round((v+W)*f/G)); en=l==l[i(D['start'][0]),i(D['start'][1])]; frei&=edt(~en)*G/f<1.15; assert frei.sum()>1000,'Startplatz nicht frei'
     i=edt(~frei,return_distances=False,return_indices=True); H=H[i[0],i[1]] # neben dem Weg gilt die Höhe des nächsten Wegs, sonst kippt der Rand an den Klippen
     global FERN; fe=edt(~frei)*G/f; FERN=lambda x,y:fe[np.clip(np.round((x+W)*f/G).astype(int),0,n-1),np.clip(np.round((y+W)*f/G).astype(int),0,n-1)] # Meter bis zum Weg
     d=(edt(~frei)-edt(frei))*G/f; d=np.where(d>0,d-.125,d+.125); b=lambda A,s:base64.b64encode(np.clip(np.round(A[::f,::-1][:,::f].T*s),-127,127).astype('i1').tobytes()).decode() # Zeilen = z im Spiel (−y)
@@ -188,13 +256,13 @@ ecken=lambda F:F[:,[0,1,2,0,2,3]].reshape(-1,6)
 def schreib(f,teile,idx): # Kopf: Zahl der Ecken, Zahl der Indizes; dann Felder hintereinander
     open(O+f,'wb').write(np.array([len(teile[0]),idx.size],'u4').tobytes()+b''.join(t.tobytes() for t in teile)+idx.astype('u4').tobytes())
 spiel=lambda V:np.c_[V[:,0],V[:,2],-V[:,1]].astype('f4')
-bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; K.LEICHT=True; stoffe(); seed(21); D={'dorf1':dorf1,'berg1':berg1}[name](); platz=D.get('platz',D['weg']); schnee=D.get('schnee'); P=plan(D); x0,x1,y0,y1=D['feld']; k=D['k']
+bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; K.LEICHT=True; stoffe(); seed(21); D={'dorf1':dorf1,'berg1':berg1,'hafen1':hafen1}[name](); platz=D.get('platz',D['weg']); schnee=D.get('schnee'); P=plan(D); x0,x1,y0,y1=D['feld']; k=D['k']
 WEICH=('laub','gras','bluete','frucht','flamme'); hart=[m for m in k.p if m not in WEICH]; V,F,C,M,S=sammeln(k,hart); A=sammeln(k,list(k.p)); N=normalen(V,F); sag('Flächen',len(F))
 b=Kit(); FB=boden(D['boden'][0],D['boden'][1],D['boden'][2],platz,D['boden'][3],D['H']); K.LEICHT=False; FB1=FB; FB=lambda x,y,z:np.where(((D['ohne'](x,y)&(np.abs(z-D['H'](x,y))>.1))|(z<-1.2))[:,None],hexc(D['boden'][3])*.9,FB1(x,y,z)) # unter Treppen und tief unten Fels statt Wiese
 if schnee:
     FB0=FB
     def FB(x,y,z): e=.15; t=(schnee(x,y)*(z>0)*np.clip(1.3-np.hypot(D['H'](x+e,y)-D['H'](x-e,y),D['H'](x,y+e)-D['H'](x,y-e))/.3,0,1))[:,None]; return FB0(x,y,z)*(1-t)+np.array([.84,.91,1.])*t
-g_=Kit(); gelaende(g_,D['grund'],FB,D['weit'][0]-2,D['weit'][1]+2,D['weit'][2]-2,D['weit'][3]+2,.16); gv,gf,_=g_.p['boden'][0]; pf=lambda x,y:platz(x,y)&~D['ohne'](x,y)&(np.hypot(D['H'](x+.3,y)-D['H'](x-.3,y),D['H'](x,y+.3)-D['H'](x,y-.3))<.2); pflaster(g_,D['H'],pf,-13,13,-13,20,.58,D['stein'],.1); gras(g_,D['H'],lambda x,y:~platz(x,y)&(D['H'](x,y)>-3)&~D['ohne'](x,y)&((schnee(x,y)<.35) if schnee else True),*D['weit'],190000,.2)
+g_=Kit(); gelaende(g_,D['grund'],FB,D['weit'][0]-2,D['weit'][1]+2,D['weit'][2]-2,D['weit'][3]+2,.16); gv,gf,_=g_.p['boden'][0]; pf=lambda x,y:platz(x,y)&~D['ohne'](x,y)&(np.hypot(D['H'](x+.3,y)-D['H'](x-.3,y),D['H'](x,y+.3)-D['H'](x,y-.3))<.2); pflaster(g_,D['H'],pf,-13,13,-13,20,.58,D['stein'],.1); D.get('gras',True) and gras(g_,D['H'],lambda x,y:~platz(x,y)&(D['H'](x,y)>-3)&~D['ohne'](x,y)&((schnee(x,y)<.35) if schnee else True),*D['weit'],190000,.2)
 alle=(np.concatenate([A[0],gv]),np.concatenate([A[1],gf+len(A[0])])); ok=sichtbar(V,F,N,A,False); sag('sichtbar (ohne Boden: der ist im Spiel gröber)',int(ok.sum())); V2,F2,C2,M2,S2,N2=V,F[ok],C,M[ok],S[ok],N[ok]
 B=int(3584*AN); UV=packen(V2,F2,S2,N2,M2,B); ob=netz('koerper',V2,F2,C2,M2,UV)
 # der Rest bleibt für Schatten und Licht stehen, ist aber selbst nicht zu sehen
@@ -207,7 +275,7 @@ def wasser():
         t=np.gradient(P,axis=0); t=t/np.linalg.norm(t,axis=1,keepdims=True); fall=np.clip(-t[:,2],0,1); woelb=np.cross([1.,0,0],t); woelb*=np.where(woelb@BL<0,-1,1)[:,None]
         for i in range(len(P)): V.append(P[i]+np.c_[q*w['w']*(1+.15*fall[i]),0*q,0*q]+woelb[i]*((1-q*q)*.22*fall[i])[:,None]); U_.append(np.c_[q,np.full(n,l[i])]); S.append(np.full(n,fall[i]))
         g=o+np.arange(len(P)*n).reshape(-1,n); F.append(np.c_[g[1:,:-1].ravel(),g[1:,1:].ravel(),g[:-1,1:].ravel(),g[:-1,:-1].ravel()]); o+=len(P)*n
-    x0,x1,y0,y1=D['weit']; st=.5; X,Y=np.meshgrid(np.arange(x0,x1+st,st),np.arange(y0,y1+st,st),indexing='ij'); nass=D['grund'](X,Y)<D['see']; d=edt(nass)*st; n,m=X.shape; g=np.arange(n*m).reshape(n,m); k_=nass[:-1,:-1]|nass[1:,:-1]|nass[1:,1:]|nass[:-1,1:]; V.append(np.c_[X.ravel(),Y.ravel(),np.full(n*m,D['see'])]); U_.append(np.c_[X.ravel()+100,Y.ravel()]); S.append(np.exp(-d.ravel()/.8)); F.append(o+np.c_[g[:-1,:-1][k_],g[1:,:-1][k_],g[1:,1:][k_],g[:-1,1:][k_]]); V=np.concatenate(V); F=np.concatenate(F); u,iv=np.unique(F,return_inverse=True); return V[u],iv.reshape(-1,4),np.concatenate(U_)[u],np.concatenate(S)[u]
+    x0,x1,y0,y1=D['weit']; st=1/3; X,Y=np.meshgrid(np.arange(x0,x1+st,st),np.arange(y0,y1+st,st),indexing='ij'); nass=D['grund'](X,Y)<D['see']; d,zu=edt(nass)*st,edt(~nass,return_distances=False,return_indices=True); n,m=X.shape; g=np.arange(n*m).reshape(n,m); k_=nass[:-1,:-1]|nass[1:,:-1]|nass[1:,1:]|nass[:-1,1:]; V.append(np.c_[X.ravel(),Y.ravel(),np.full(n*m,D['see'])]); U_.append(np.c_[X.ravel()+100,Y.ravel()]); S.append(np.exp(-np.maximum(d.ravel()-D.get('kai',0),0)/.8)); F.append(o+np.c_[g[:-1,:-1][k_],g[1:,:-1][k_],g[1:,1:][k_],g[:-1,1:][k_]]); V=np.concatenate(V); F=np.concatenate(F); u,iv=np.unique(F,return_inverse=True); neu=np.full(len(V),-1); neu[u]=np.arange(len(u)); q=np.arange(len(V)); q[o:]=o+np.ravel_multi_index(zu,X.shape).ravel(); q=neu[q[u]]; return V[u],iv.reshape(-1,4),np.concatenate(U_)[u],np.concatenate(S)[u],np.where(q<0,np.arange(len(u)),q) # zuletzt: nächste nasse Ecke, unter dem Ufer ist es sonst schwarz
 c,e,hc,he,lf_=LICHT[ZEIT]; L=bpy.data.lights.new('s','SUN'); L.energy=e; L.color=c; L.angle=.05; q=bpy.data.objects.new('s',L); q.rotation_euler=(-Vector(SONNE)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(q); w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; n=w.node_tree.nodes['Background']; n.inputs[0].default_value=(*hc,1); n.inputs[1].default_value=he
 for q in bpy.data.lights:
     if q.type=='POINT': q.energy*=lf_
@@ -218,10 +286,10 @@ if os.environ.get('RT_GPU'):
     sc.cycles.device='GPU'
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.samples=SP; cy.max_bounces=5; cy.diffuse_bounces=3; cy.glossy_bounces=2; cy.transparent_max_bounces=8; cy.sample_clamp_indirect=4; cy.use_denoising=False
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera=cam; cam.rotation_euler=Vector(-BL).to_track_quat('-Z','Y').to_euler(); cam.data.type='ORTHO'; cam.data.clip_end=200; cam.data.sensor_fit='HORIZONTAL'
-if 'wasser' in D: wv,wf,wu,ws=wasser(); wo=netz('wasser',wv,wf,np.ones((len(wv),3))*.8,np.full(len(wf),'putz')); wo.visible_shadow=False
+if 'wasser' in D: wv,wf,wu,ws,wl=wasser(); wo=netz('wasser',wv,wf,np.ones((len(wv),3))*.8,np.full(len(wf),'putz')); wo.visible_shadow=False
 if 'schau' in sys.argv: # Vorschau aus der Spielkamera: je Stelle ein Bild
     cam.data.type='PERSP'; cam.data.sensor_fit='VERTICAL'; cam.data.angle=math.radians(40); sc.render.resolution_x=390; sc.render.resolution_y=844; cy.samples=SP; cy.use_denoising=True
-    for i,(x,y) in enumerate([D['start'],*[((a[0]+b[0])/2,(a[1]+b[1])/2) for a,b,_ in D['T']],(D['T'][-1][1][0]+2,D['T'][-1][1][1]+2)]): cam.location=Vector((x,y-.6*23,D['H'](np.array([x]),np.array([y]))[0]*(i in(0,4))+((D['T'][i-1][0][2]+D['T'][i-1][1][2])/2 if 0<i<4 else 0)+.81*23)); sc.render.filepath=O+f'schau_{i}.png'; bpy.ops.render.render(write_still=True)
+    for i,(x,y,h) in enumerate(D.get('blick') or [(*D['start'],D['H'](*np.array([D['start']]).T)[0]),*[((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2) for a,b,_ in D['T']],(D['T'][-1][1][0]+2,D['T'][-1][1][1]+2,D['T'][-1][1][2])]): cam.location=Vector((x,y-.6*23,h+.81*23)); sc.render.filepath=O+f'schau_{i}.png'; bpy.ops.render.render(write_still=True)
     sag('Vorschau'); os._exit(0)
 # ---- Boden fotografieren: Körper werfen Schatten, verdecken aber nichts
 for o in(ob,rest,laub,*([wo] if 'wasser' in D else [])): o.visible_camera=False
@@ -239,5 +307,5 @@ for mt in ob.data.materials: t=mt.node_tree.nodes.new('ShaderNodeTexImage'); t.i
 def waehl(o): [q.select_set(False) for q in bpy.data.objects]; o.select_set(True); bpy.context.view_layer.objects.active=o
 waehl(ob); bk=sc.render.bake; bk.margin=2; bk.use_clear=True; bk.view_from='ACTIVE_CAMERA'; bpy.ops.object.bake(type='COMBINED'); a=np.empty(B*B*4,'f4'); im_.pixels.foreach_get(a); bild(a.reshape(B,B,4)[::-1,:,:3],f'koerper_{ZEIT}.webp'); sag('Körper',B)
 waehl(laub); at=laub.data.color_attributes.new('B','FLOAT_COLOR','POINT'); laub.data.color_attributes.active_color=at; bpy.ops.object.bake(type='COMBINED',target='VERTEX_COLORS'); a=np.empty(len(lv)*4,'f4'); at.data.foreach_get('color',a); a=(srgb((a.reshape(-1,4)[:,:3]/SKAL).clip(0,1))*255).astype('u1'); schwank=np.isin(lm,('laub','gras')); w=np.zeros(len(lv),'u1'); w[np.unique(lf[schwank])]=255; schreib('laub.bin',[spiel(lv)],ecken(lf)); open(O+f'laub_{ZEIT}.bin','wb').write(np.c_[a,w].tobytes()); sag('Laub gebacken')
-if 'wasser' in D: wo.visible_camera=True; waehl(wo); at=wo.data.color_attributes.new('B','FLOAT_COLOR','POINT'); wo.data.color_attributes.active_color=at; bpy.ops.object.bake(type='COMBINED',target='VERTEX_COLORS'); a=np.empty(len(wv)*4,'f4'); at.data.foreach_get('color',a); schreib('wasser.bin',[spiel(wv),wu.astype('f4')],wf[:,[0,1,2,0,2,3]]); open(O+f'wasser_{ZEIT}.bin','wb').write((np.c_[srgb((a.reshape(-1,4)[:,:3]/SKAL).clip(0,1)),ws]*255).astype('u1').tobytes()); sag('Wasser',len(wv))
+if 'wasser' in D: wo.visible_camera=True; waehl(wo); at=wo.data.color_attributes.new('B','FLOAT_COLOR','POINT'); wo.data.color_attributes.active_color=at; bpy.ops.object.bake(type='COMBINED',target='VERTEX_COLORS'); a=np.empty(len(wv)*4,'f4'); at.data.foreach_get('color',a); schreib('wasser.bin',[spiel(wv),wu.astype('f4')],wf[:,[0,1,2,0,2,3]]); open(O+f'wasser_{ZEIT}.bin','wb').write((np.c_[srgb((a.reshape(-1,4)[wl,:3]/SKAL).clip(0,1)),ws]*255).astype('u1').tobytes()); sag('Wasser',len(wv))
 t=F2[:,2]==F2[:,3]; E=F2.reshape(-1); pos=V2[E]; uv=UV.reshape(-1,2); idx=np.arange(len(E)).reshape(-1,4); tr=np.r_[idx[:,[0,1,2]],idx[~t][:,[0,2,3]]]; R=np.c_[np.round(pos,3),np.round(uv,5)]; u,iv=np.unique(R,axis=0,return_inverse=True); schreib('netz.bin',[spiel(u[:,:3]),u[:,3:].astype('f4')],iv.ravel()[tr]); P['gl']=[[round(float(v),2) for v in(p[0],p[2],-p[1])] for p,*_ in k.licht]; json.dump(P,open(O+'plan.json','w')); sag('fertig, Ecken',len(u),'Dreiecke',len(tr))

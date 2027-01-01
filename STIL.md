@@ -169,4 +169,6 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 - Welche Ebene welche Welt hat: `WELTEN` in world.js. Mechaniken stehen bisher nur auf dem untersten Platz.
 - Wasser (11.1): `D['wasser']` (Linien mit Breite) und `D['see']` (Höhe). Gebacken wird nur das Licht je Ecke, `wasser()` in welt.js lässt es fließen; farbe.a ist Gefälle oder Ufernähe, uv.x über 50 heißt See. `gischt` in plan.json sprüht Nebel.
 - `karte.py <Karte> 48 1 0 schau` rendert in einer Minute fünf Vorschaubilder aus der Spielkamera. Immer zuerst ansehen, dann backen. Alle drei Tageszeiten müssen mit demselben Stand gebacken werden, weil sie sich die Netze teilen.
+- Gebackene Welten haben eigene Lichtwerte (11.2, world.js: `tf` Tiefendunst, `vol`, `ex`, `tk`, `cl`, `wet`), damit der Dunst des Turms sie nicht verschleiert.
+- Hafen (11.2): `hafen1()` setzt Inseln als Überellipsen; die Kaisteine folgen der Rundung. Wasserecken unter dem Ufer übernehmen das Licht der nächsten nassen Ecke, sonst wird der Rand schwarz.
 - Je Welt in maps.js: `nass` (hat Wasser), `life` (Kleintiere), `fog` (Dunst für Tag, Abend, Nacht).

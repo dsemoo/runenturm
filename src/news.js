@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '11.2', t: 'Die Hafenstadt', l: [
+    ['Neu', 'Dritte Welt: eine Hafenstadt auf Steininseln, verbunden durch Holzbrücken, mit Leuchtturm, Marktständen und bunten Häusern. Du findest sie dreimal in Coral Depths: bei Tag, in der Abendsonne und nachts'],
+    ['Neu', 'Segelboote liegen an den Kaimauern, darunter bewegt sich das Meer mit Schaum am Ufer'],
+    ['Besser', 'Alle drei Welten sind klarer: kein milchiger Dunst mehr über Wasser und tiefen Stellen'],
+  ]},
   {v: '11.1', t: 'Der Bergpfad', l: [
     ['Neu', 'Zweite Welt zum Hochklettern: vier Felsinseln hoch über einem See. Unten wächst Gras, oben liegt Schnee. Du findest sie dreimal in Frost Spire: bei Tag, in der Abendsonne und nachts'],
     ['Neu', 'Echtes fließendes Wasser: ein Bach, zwei Wasserfälle mit Gischt und ein See mit Schaum am Ufer'],
