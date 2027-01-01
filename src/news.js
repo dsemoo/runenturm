@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.7', t: 'Freie Sicht im Kampf', l: [
+    ['Besser', 'Triplemaw hat jetzt ein richtiges Löwenfell mit Strähnen an Schultern, Flanken und Pfoten'],
+    ['Behoben', 'Kurze Hinweise verdecken im Hochformat nicht mehr die Lebensleiste vom Boss'],
+    ['Behoben', 'Auf kleinen Handys lagen Hinweise quer über dem Angriffsknopf'],
+    ['Behoben', 'Die Zahl der weiteren Runen rutschte im Querformat unter die Krone'],
+  ]},
   {v: '9.6', t: 'Besser lesbar im Team', l: [
     ['Besser', 'Braucht ein Mitspieler Hilfe, pulsiert sein Schild jetzt gut lesbar in Rot'],
     ['Besser', 'Namen und Bilder deiner Mitspieler sind im Kampf deutlicher'],

@@ -6,10 +6,21 @@ nz=lambda a:a/ln(a); E=V(.150,1.650,1.385); ER=.080; GX=.66; GE=V(.118,2.280,.70
 def zott(q,o,b,L,w,d=.55,sw=0):
     q=V(*q); o=nz(V(*o)); b=nz(V(*b)); t=nz(np.cross(o,b)); return tube([tuple(q-o*L*.12),tuple(q+o*L*.32+b*L*.10),tuple(q+o*L*.68+b*L*.06+t*sw*L*.5),tuple(q+o*L-b*L*.10+t*sw*L)],[w*.72,w,w*.70,.006],9,(tuple(b),d),.20,4,tuple(b))
 # ---------- Löwe: Rumpf, Beine ----------
-s=T('fell','#ecb35a',.0104,9000,True,.58,src='#c8883a',tau=.035)
+s=T('fell','#ecb35a',.0104,12500,True,.58,src='#c8883a',tau=.035)
 s.add(ell((0,1.130,.420),(.500,.460,.500)),'body').add(ell((0,1.060,-.150),(.390,.350,.560)),'body',.12).add(ell((0,1.110,-.620),(.420,.400,.390)),'body',.12)
 s.add(ell((.300,1.120,.560),(.200,.330,.270)),'f*',.10).add(cap((.380,.950,.580),(.400,.540,.620),.225,.178),'f*',.06).add(cap((.400,.540,.620),(.400,.190,.600),.178,.155),'f*',.04).add(ell((.400,.115,.690),(.215,.125,.245)),'f*',.05)
 s.add(ell((.330,.930,-.620),(.250,.360,.330)),'b*',.10).add(cap((.380,.740,-.500),(.400,.430,-.790),.205,.135),'b*',.06).add(cap((.400,.430,-.790),(.400,.150,-.690),.135,.125),'b*',.04).add(ell((.400,.100,-.600),(.190,.112,.225)),'b*',.05)
+# Fell: Strähnen in Ringen um die Beine, in Reihen an Flanken und Schenkeln
+def fellring(x,y,z0,rx,rz,n_,L,w,bn,ph=0.,ab=1.,au_=.45):
+    for i in range(n_): a_=(i+ph)*2*pi/n_; o=V(np.sin(a_),0,np.cos(a_)); s.add(zott((x+o[0]*rx,y+.02*np.sin(i*2.7),z0+o[2]*rz),(o[0]*au_,-ab,o[2]*au_-.12),tuple(o),L*(1+.16*np.sin(i*1.9+ph)),w,.5,sw=.14*(-1)**i),bn,.014)
+fellring(.382,.850,.590,.205,.200,11,.27,.085,'f*'); fellring(.392,.660,.606,.180,.178,11,.22,.078,'f*',.5); fellring(.400,.245,.625,.150,.160,11,.135,.062,'f*',.3,.8,.8)
+fellring(.385,.650,-.600,.170,.185,11,.23,.080,'b*',.2); fellring(.398,.455,-.765,.128,.132,9,.18,.066,'b*',.6); fellring(.400,.225,-.700,.118,.135,9,.125,.056,'b*',.3,.8,.8)
+for r_,(y_,L) in enumerate(((1.130,.26),(.960,.26),(.800,.24))):
+    for i in range(5):
+        a_=-.95+(i+.5*(r_%2))*.50; d_=np.sqrt(max(0,1-((y_-.930)/.360)**2)); o=V(np.cos(a_),.15,-np.sin(a_)); s.add(zott((.330+np.cos(a_)*.240*d_,y_,-.620-np.sin(a_)*.320*d_),(o[0]*.35,-1,o[2]*.3-.45),tuple(o),L,.088,.5,sw=.14*(-1)**i),'b*',.016)
+for sd in (1,-1):
+    for r_,(f_,L) in enumerate(((1.95,.27),(1.45,.27),(.95,.26),(.45,.22))):
+        for i in range(6): z_=.30-.20*(i+.5*(r_%2)); s.add(zott((sd*np.sin(f_)*.405,1.085-np.cos(f_)*.365,z_),(sd*(.55-.3*r_),-1,-.75),(sd*np.sin(f_),-np.cos(f_)+.2,0),L*(1+.12*np.sin(i*2.3+r_)),.092,.45,sw=sd*.14*(-1)**i),'body',.016)
 k=T('krallen','#3a2a30',.0080,900,True,.22,src='#3a2a30')
 for bn,z0,g in (('f*',.800,1.),('b*',-.500,.88)):
     for x in (-.110,0,.110): s.add(ell((.400+x*g,.085,z0+.045*(x==0)),(.064*g,.074*g,.090*g)),bn,.022); k.add(tube([(.400+x*g,.090,z0+.070+.045*(x==0)),(.400+x*1.05*g,.085,z0+.150*g+.045*(x==0)),(.400+x*1.08*g,.020,z0+.190*g+.045*(x==0))],[.034*g,.028*g,.004],8),bn,0)
@@ -90,6 +101,7 @@ def mal(n,p,no,c,skin=''):
     if n=='zauge': return zauge(p)
     if n=='sauge': return np.where(np.abs(np.abs(p[:,0:1]-SX)*0+(p[:,2:3]-SE[2])-.012)<.010,.05,c)
     y=p[:,1:2]; z_=p[:,2:3]; up=no[:,1:2]; q=np.clip(up*.5+.5,0,1)
+    if n=='fell': c=lay(c,np.clip((1.05-y)/.6,0,1)*np.clip(.7-up,0,1)*.42,(.74,.47,.34)) # Unterseite der Strähnen wärmer und dunkler
     if n=='fell': c=lay(c,(1-q)*.38,(.74,.58,.55)); c=lay(c,q*.28,(1.14,1.10,1.0)); c=lay(c,np.clip((.34-y)/.22,0,1)*.55,(.62,.40,.34)); c=lay(c,np.clip((.90-y)/.2,0,1)*np.clip(-up,0,1)*.5,(1.2,1.25,1.3)); c=lay(c,blob(p,(.150,1.65,1.42),(.14,.11,.12))*.50,(.58,.34,.30)); c=lay(c,blob(p,(.085,1.43,1.50),(.15,.11,.12))*.75,(1.14,1.34,1.75)); c=lay(c,blob(p,(0,1.25,1.46),(.13,.08,.12))*.75,(1.14,1.34,1.75)); c=lay(c,blob(p,(.296,1.895,1.07),(.06,.08,.05))*.6,(.60,.36,.36))
     elif n in('maehne','maehne2'):
         r=np.sqrt(p[:,0:1]**2+(y-1.56)**2); t=np.clip((r-.56)/.26,0,1)**1.3*(z_>.35); hell=np.array([1.,.74,.20]); c=c*(1-t*.80)+hell*t*.80; c=lay(c,(1-q)*.30,(.70,.45,.50)); c=lay(c,np.clip((.44-r)/.1,0,1)*.45,(.60,.42,.46))
@@ -105,7 +117,7 @@ auge=lambda p:augen(p,E,ER,'#8aff4a',(-.10,-.06,1),.20,weiss='#fff4c8')
 def zauge(p): # Ziege: gelbe Iris, waagerechte Schlitzpupille
     q=p-np.array([GX,0,0]); sd=np.sign(q[:,:1]); g_=(q-np.array(GE)*np.c_[sd,np.ones((len(q),2))])/GR; d=np.sqrt((g_[:,:1]*.45)**2+((g_[:,1:2]+.05)*1.5)**2); pu=np.clip((.24-d)/.05,0,1)*(g_[:,2:3]>0); c=np.tile(hexc('#ffd83a'),(len(p),1))*(1.05-.35*np.clip(g_[:,1:2],0,1)); return c*(1-pu)+.05*pu
 OFFEN={'fell','maehne','maehne2','ziege','viper','fluegel'}
-STOFF=dict(fell='haut',maehne='haar',maehne2='haar',ziege='haar',horn='horn',zahn='horn',giftzahn='horn',krallen='horn',huf='horn',nase='glatt',zunge='glatt',leder='leder',gold='gold',goldrand='gold',eisen='eisen',viper='schuppen',fluegel='schuppen',haut='haut',gabel='glatt',zauge='auge')
+STOFF=dict(fell='haar',maehne='haar',maehne2='haar',ziege='haar',horn='horn',zahn='horn',giftzahn='horn',krallen='horn',huf='horn',nase='glatt',zunge='glatt',leder='leder',gold='gold',goldrand='gold',eisen='eisen',viper='schuppen',fluegel='schuppen',haut='haut',gabel='glatt',zauge='auge')
 DICHTE=dict(auge=1.5,mund=.4,zauge=1.4,krallen=.7)
 wichtig=lambda p:(p[:,1]>1.22)&(p[:,1]<1.86)&(np.abs(p[:,0])<.32)&(p[:,2]>1.12)
 SCHATTEN=(.28,.14,.24)
