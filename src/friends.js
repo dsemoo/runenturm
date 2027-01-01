@@ -4,9 +4,9 @@ import {Peer} from 'peerjs';
 import {BIOMES, HEROES} from './data.js';
 import {cleanName, okId, cleanStats, cleanDay} from './net.js';
 import {S, save} from './save.js';
-import {PORT, toast} from './ui.js';
+import {PORT, aktion, toast} from './ui.js';
 // Heldengruppe für sonst leere Seiten: der gewählte Held in der Mitte
-export const trio = () => { const e = document.createElement('div'), n = HEROES.length; e.className = 'trio'; for (const i of [S.sel + 5, S.sel, S.sel + 10]) { const m = document.createElement('img'); m.src = PORT[i % n]; m.alt = ''; m.style.setProperty('--c', HEROES[i % n].col); e.append(m) } return e };
+export const trio = () => { const e = document.createElement('div'), n = HEROES.length; e.className = 'trio'; for (const i of [S.sel + 5, S.sel, S.sel + 10]) { const m = aktion(i % n); m.style.setProperty('--c', HEROES[i % n].col); e.append(m) } return e };
 import {stats, dur, big} from './ui2.js';
 import {sfx} from './audio.js';
 const $ = id => document.getElementById(id), PRE = 'runenturm-f-', ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', MAX = 20, BEAT = 4000, GONE = 13000;

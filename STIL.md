@@ -93,3 +93,9 @@ Porträtlicht (in `LICHT`): eine neutrale Aufhellung aus Blickrichtung, nur auf 
 ## Lobby und Angriffssymbole (seit 9.2)
 - Lobby-Karte `.sl`: Action-Figur `fig/<held>_a.webp`, `.me` ist die eigene Karte mit den Pfeilen. Je Spieler genau ein `<b>` (coop_test zählt sie).
 - Angriffssymbol `a_<held>` im Bogen `sym.webp`: 10 Spalten, 13 Zeilen. Neue Zeile = Zahl in runenbogen.py und `.sy` in style.css anpassen.
+
+## Bildschirme aus einem Guss (9.3)
+- Kopfzeile: Zurück, Titel, rechts Splitter/Reiter/Name. Ein Untertitel steht im Hochformat unter dem Titel, im Querformat rechts.
+- Helden groß: immer `aktion(i)` aus `src/ui.js` (Action-Figur, ohne Netz das Porträt), ohne weiche Kante. Brustbilder nur in kleinen Kacheln.
+- Karten mit Held oder Seltenheit setzen `--c`, der Verlauf kommt aus der Regel für `.of.pnl,.ce.pnl`.
+- Liegt ein Bildschirm über dem Lauf, geht `#hud` auf 30 %.

@@ -1,5 +1,12 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.3', t: 'Alle Menüs aus einem Guss', l: [
+    ['Neu', 'Koop, Freunde, Profil, Tagesturm und Pause zeigen die Helden jetzt groß in ihrer Action-Pose'],
+    ['Besser', 'Shop, Truhen und Ruhmesweg leuchten in der Farbe des Helden oder der Seltenheit'],
+    ['Besser', 'Kopfzeilen sind überall gleich aufgebaut, Splitter stehen immer oben rechts'],
+    ['Behoben', 'Der Hinweis am Anfang verdeckt die Runenwahl nicht mehr'],
+    ['Behoben', 'In Pause und Auswahl leuchtet die Lebensanzeige nicht mehr durch'],
+  ]},
   {v: '9.2', t: 'Neue Koop-Lobby und Waffen-Symbole', l: [
     ['Neu', 'Die Koop-Lobby zeigt jeden Spieler groß mit der Action-Figur seines Helden'],
     ['Besser', 'Deinen Helden wechselst du in der Lobby direkt mit den Pfeilen an deiner Karte'],

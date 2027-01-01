@@ -306,3 +306,27 @@ input[type=range]{background:linear-gradient(90deg,#ffc53a var(--v),#34376f var(
 @media(orientation:portrait){#slots{gap:12px}.sl>img{left:38%;right:0;width:62%;top:-4%;height:122%;object-position:50% 20%}.sln{top:0;right:auto;width:60%;align-items:flex-start;justify-content:center;padding:8px 8px 8px 16px;background:linear-gradient(90deg,#14122cd9 40%,#0000)}.sl.me .sln{padding-left:62px}.sl .ib{top:calc(50% - 22px)}.sl .bt{top:auto;bottom:10px}#lmsg{order:-1;flex:1 0 100%;margin:0;font-size:16px;color:#dfe2ff}#lobby>.row .bt{flex:1}}
 #lobby header{flex-wrap:nowrap}#lobby header h2{font-size:clamp(17px,5vw,24px)}#lobby header .bt{min-width:0}#slots{grid-auto-rows:minmax(0,1fr)}.sl .role{background:color-mix(in srgb,var(--c) 55%,#26285a);border:2px solid var(--o);border-radius:9px;color:#fff;padding:1px 9px 1px 4px;text-shadow:var(--ol)}.sl .role .sy{width:22px}.sln b{flex:none;line-height:1.15}
 @media(orientation:portrait){#slots{grid-template-rows:repeat(3,minmax(0,1fr))}.sl.fr{flex-direction:row;gap:14px}.sl.fr span{display:none}}@media(orientation:portrait) and (max-height:700px){.sln .lho,.plus~span{display:none}.sln b{font-size:19px}.plus{width:50px;height:50px}#slots{gap:9px}}
+/* Kopfzeilen: Untertitel unter dem Titel, Splitter und Knöpfe immer in der ersten Zeile */
+.pan>header:has(.coins){flex-wrap:nowrap}@media(orientation:portrait){.pan>header:has(>.hint){gap:0 14px}.pan>header>.hint{order:3;flex:1 0 100%;margin:-9px 0 0 60px;font-size:15px;color:#dcdfff;text-align:left}}
+/* Große Action-Figuren auf Koop, Freunde, Profil, Tagesturm */
+.pfp{height:clamp(120px,24vh,200px);overflow:visible}.pfp img{width:auto;height:100%;max-width:100%;object-fit:contain;-webkit-mask:none;mask:none;filter:drop-shadow(0 6px 6px #0008)}
+#pfl2,#dyh{background:radial-gradient(80% 70% at 50% 30%,color-mix(in srgb,var(--c) 88%,#fff),color-mix(in srgb,var(--c) 48%,#26285a) 78%)}#pfl2 .pfr,#dyh .pfr{text-shadow:var(--ol);color:#fff;font-size:28px}#pfl2 small,#dyh small{color:#fff;text-shadow:0 1px 2px #000a}
+.trio{max-width:min(460px,96vh);padding:0;background:radial-gradient(50% 55% at 50% 55%,#8a8cff50,#0000)}.trio img{width:42%;margin:0 -5%;opacity:1;-webkit-mask:none;mask:none;object-fit:contain}.trio img:nth-child(2){width:50%;margin-bottom:-8px}
+/* Shop, Truhen: Karte trägt die Farbe des Helden oder der Seltenheit */
+.of.pnl,.ce.pnl{background:radial-gradient(95% 62% at 50% 28%,color-mix(in srgb,var(--c) 88%,#fff),color-mix(in srgb,var(--c) 48%,#26285a) 88%)}.of .pic{background:none}.of b,.ce b{text-shadow:var(--ol);color:#fff}.of small,.ce small,.ce .od{color:#fff;text-shadow:0 1px 2px #000a}.ce.no.pnl{background:linear-gradient(#3a3d74,#26285a)}
+@media(orientation:portrait){.dy:last-child{grid-column:span 2}}
+@media(orientation:portrait){.pan>header>.hint{margin-top:-5px}#friends header{flex-wrap:nowrap}#friends header input{width:100px;min-width:0}}
+.trio img{width:39%}.trio img:nth-child(2){width:46%}
+.rd:not(.done) .pnl{background:radial-gradient(90% 130% at 22% 40%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 50%,#26285a) 85%)}
+.rd .pnl,.pft b,.dy b,.dyl b,.dyp b,.dyp strong,.up b,.qe b,.skn b{font-family:Lilita,sans-serif;font-weight:400}.rd .pnl,.pft b{color:#fff;text-shadow:var(--ol)}.pft b{font-size:20px}.box h3{color:#fff;text-shadow:var(--ol)}
+/* Im Lauf: nichts vom HUD leuchtet durch Pause und Auswahl, Hinweis überdeckt die Karten nicht */
+body:has(#pause:not([hidden]),#pick:not([hidden]),#way:not([hidden]),#over:not([hidden])) #hud{opacity:.3}
+@media(orientation:portrait){body:has(#pick:not([hidden]),#way:not([hidden])) #toast{left:50%;right:auto;transform:translateX(-50%);width:min(86vw,360px);max-width:none;top:calc(var(--t) + 74px)}}
+#ppi{height:132px;border-radius:0;-webkit-mask:none;mask:none;object-fit:contain;max-width:42vw}#phero{background:radial-gradient(90% 90% at 30% 35%,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 45%,#26285a) 82%)}
+#pfl{color:#fff;text-shadow:0 1px 2px #000a}
+@media(orientation:landscape){#ppi{height:min(25vh,120px)}}#ovi{-webkit-mask:none;mask:none}
+body:has(#pause:not([hidden])) :is(#pick,#way){visibility:hidden}
+@media(orientation:portrait){.pan>header>.hint{flex-basis:calc(100% - 60px)}}
+/* Kleine Handys: Kopfzeile bleibt einzeilig, das Feld „Name“ erklärt sich selbst */
+@media(orientation:portrait) and (max-width:360px){.pan>header{gap:10px}.pan>header:not(:has(>.hint)){flex-wrap:nowrap}.pan>header .ib{flex:none}.pan>header h2{font-size:23px}.pan>header>.hint{font-size:13px;margin-top:-8px}.pan>header label{font-size:0}:is(#coop,#prof,#friends) header input{width:130px}.qe b{font-size:14px}.qe .bt{font-size:13px;padding-inline:8px}}
+@media(orientation:portrait) and (max-width:360px){#forge header h2,#quest header h2{font-size:19px}}

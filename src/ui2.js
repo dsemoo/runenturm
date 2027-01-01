@@ -7,7 +7,7 @@ import {PAGES, foe, stars, claimStar, open, NEED} from './codex.js';
 import {ico, sym} from './icons.js';
 import {sfx} from './audio.js';
 import {S, save} from './save.js';
-import {$, svg, PORT, toast} from './ui.js';
+import {$, svg, PORT, aktion, toast} from './ui.js';
 import {preload} from './sculpt.js';
 import {rig} from './models.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }, now = () => Date.now(), HX = Object.fromEntries(HEROES.map((h, i) => [h.id, i]));
@@ -106,7 +106,7 @@ const time = h => S.st['t_' + h.id], favs = () => HEROES.filter(h => S.own.inclu
 export const stats = () => [S.st.time, S.st.dmg, S.st.kill, S.st.boss, S.rec.hit, S.rec.combo, S.runs, S.st.win, S.tc, S.own.length, S.st.fame, HX[favs()[0].id]].map(Math.round);
 export function prof() {
   const t = S.st, fav = favs()[0], f = t.fame, i = RW.RANKS.findLastIndex ? RW.RANKS.findLastIndex(r => r[0] <= f) : RW.RANKS.filter(r => r[0] <= f).length - 1, r = RW.RANKS[i], nx = RW.RANKS[i + 1], c = $('pfl2');
-  $('pfn').value = S.name; c.style.setProperty('--c', fav.col); c.innerHTML = `<div class="pfp">${port(fav.id)}</div><b class="pfr"></b><div class="pfb"><i></i><span></span></div><small></small><div class="row"><button class="bt m p" data-a="road">Ruhmesweg</button><button class="bt m" data-a="friends">Freunde</button></div>`;
+  $('pfn').value = S.name; c.style.setProperty('--c', fav.col); c.innerHTML = `<div class="pfp"></div><b class="pfr"></b><div class="pfb"><i></i><span></span></div><small></small><div class="row"><button class="bt m p" data-a="road">Ruhmesweg</button><button class="bt m" data-a="friends">Freunde</button></div>`; c.firstChild.append(aktion(HX[fav.id]));
   c.children[1].textContent = r[1]; c.querySelector('.pfb i').style.width = (nx ? (f - r[0]) / (nx[0] - r[0]) * 100 : 100) + '%'; c.querySelector('.pfb span').textContent = nx ? `${nr(f)} / ${nr(nx[0])} Ruhm` : `${nr(f)} Ruhm`; c.children[3].textContent = `Lieblingsheld: ${fav.name}`; if (window.claude) c.querySelector('[data-a=friends]').remove();
   const tile = ([v, n, k]) => { const e = el('div', 'pft pnl' + (k ? ' hi' : '')); if (k) e.innerHTML = ico(k); e.append(el('b', '', v), el('small', '', n)); return e }, grp = (n, l, k = '') => { const g = el('div', 'pfg ' + k); g.append(...l.map(tile)); return [...(n ? [el('h3', '', n)] : []), g] };
   const top = Object.entries(S.kl).filter(q => q[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3), ht = HEROES.filter(h => time(h) > 0).sort((a, b) => time(b) - time(a)).slice(0, 5);
@@ -121,7 +121,7 @@ export function prof() {
 const left = t => { const m = Math.max(0, (RW.midnight(t) - t) / 6e4 | 0); return m > 59 ? `noch ${m / 60 | 0} Std.` : `noch ${m} Min.` };
 let dyK = ''; function dayBtn() { const t = now(), q = RW.daily(t), b = RW.dayBest(S, t), h = HEROES[q.hero], k = [q.d, b.p, left(t)].join(); if (k === dyK) return; dyK = k; const e = $('dyb'); e.style.setProperty('--c', hex(BIOMES[q.tw].torch)); e.innerHTML = port(h.id); const d = el('div'); d.append(el('b', '', 'Tagesturm'), el('small', '', b.p ? `${nr(b.p)} Punkte · ${left(t)}` : `Heute: ${h.name.split(' ')[0]} · ${left(t)}`)); e.append(d); if (!b.n) e.append(el('i', 'bd', '!')) }
 export function day(fr, t) { const q = RW.daily(t), b = RW.dayBest(S, t), h = (preload(rig(HEROES[q.hero].rig)), HEROES[q.hero]), th = BIOMES[q.tw], c = $('dyh'); $('dyt').textContent = `Morgen wartet ein neuer. ${left(t)[0].toUpperCase() + left(t).slice(1)}`;
-  c.style.setProperty('--c', hex(th.torch)); c.innerHTML = `<div class="pfp">${port(h.id)}</div><b class="pfr"></b><small></small><button class="bt p" data-a="dgo">Antreten</button>`; c.children[1].textContent = h.name; c.children[2].textContent = th.n;
+  c.style.setProperty('--c', hex(th.torch)); c.innerHTML = `<div class="pfp"></div><b class="pfr"></b><small></small><button class="bt p" data-a="dgo">Antreten</button>`; c.firstChild.append(aktion(q.hero)); c.children[1].textContent = h.name; c.children[2].textContent = th.n;
   const row = (k, a, x) => { const e = el('div', 'dyl pnl'); e.innerHTML = k; const d = el('div'); d.append(el('b', '', a), el('small', '', x)); e.append(d); return e };
   const l = [{...b, n: S.name || 'Du', me: 1}, ...fr.filter(f => f.dy?.d === q.d && f.dy.p).map(f => ({...f.dy, n: f.n}))].sort((x, y) => y.p - x.p);
   $('dyr').replaceChildren(el('p', 'dyi', `Heute spielen alle dasselbe: ${h.name} auf Stufe ${RW.DAILY.lvl}, ohne Schmiede. Auch wenn dir der Held noch nicht gehört. Jede Ebene zählt 100 Punkte, jeder Gegner 1.`),
