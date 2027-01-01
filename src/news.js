@@ -1,5 +1,12 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.0', t: 'Inventar: Waffen, Rüstungen und Relikte', l: [
+    ['Neu', 'Inventar: 24 Teile für Waffe, Rüstung und Relikt in vier Seltenheiten. Du findest sie in Truhen, sie wirken bei allen Helden'],
+    ['Neu', 'Seltene Teile geben dir eine Rune mit, die du ab der ersten Ebene hast, zum Beispiel Twin Blade oder Phoenix Egg'],
+    ['Neu', 'Doppelte Teile sammeln und mit Splittern bis Stufe 5 verbessern'],
+    ['Besser', 'Jeder Turm hat ein eigenes Farbprofil. Figuren heben sich in Beast Enclosure, Sun Pyramid, Volcano Maw und Rune Heart klarer vom Boden ab'],
+    ['Anders', 'Den Ruhmesweg öffnest du jetzt oben links über den Pokal, dein Profil über das Menü oben rechts'],
+    ['Anders', 'Im Tagesturm zählt das Inventar nicht, damit alle gleich starten']]},
   {v: '8.9', t: 'Jetzt ist jeder Gegner neu modelliert', l: [
     ['Neu', 'Pillow Fort: Ringelsocke mit Reißverschluss-Maul, grimmiger Knopf mit Fingerhut, Plüschhase mit Karotten-Morgenstern und Nadelwichtel mit Garnrollenhut'],
     ['Neu', 'Beast Enclosure: Mandrill mit Bananenkette, Schlange mit gestohlenem Tropenhelm, gepanzertes Nashorn mit Vogel auf dem Rücken und ein Geier mit Serviette'],

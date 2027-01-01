@@ -1,0 +1,11 @@
+// Ausrüstung: Ziehen, Tragen, Verbessern, Prüfen. Lauf: node gear_test.mjs
+import assert from 'assert'; import {execSync} from 'child_process';
+execSync('npx esbuild src/gear.js --bundle --format=esm --outfile=.build/gear.mjs --log-level=error'); execSync('npx esbuild src/data.js --bundle --format=esm --outfile=.build/gd.mjs --log-level=error');
+const G = await import('./.build/gear.mjs'), {calcStats, PERKS} = await import('./.build/gd.mjs'), fresh = (o = {}) => { const s = {coins: 1e7}; G.cleanGear(o, s); return s };
+assert.equal(G.GEAR.length, 24); for (const [s] of G.SLOTS) assert.deepEqual([0, 1, 2, 3].map(r => G.GEAR.filter(g => g.s === s && g.r === r).length), [3, 2, 2, 1]);
+const p = {}, base = calcStats(0, {}, 1, p), P = s => s.hp * s.dmg * s.as / (1 - s.dr);
+for (const g of G.GEAR) for (let l = 1; l <= G.TOP; l++) { const s = calcStats(0, {}, 1, p, [[g.id, l]]); assert.notDeepEqual(s, base, g.id + ' wirkt nicht'); assert(P(s) / P(base) < 1.16, g.id + ' zu stark'); assert(!/NaN|undefined/.test(g.d(l))); if (g.pk) assert(PERKS.some(q => q.id === g.pk)) }
+const S = fresh(); let n = 0; for (let i = 0; i < 4000; i++) n += G.roll(S, i % 4).length; assert(n > 100); for (const g of G.GEAR) assert(S.gear[g.id], g.id + ' nie gezogen');
+assert.equal(G.worn(S).length, 3); for (const g of G.GEAR) { while (G.canUp(S, g.id)) assert(G.upgrade(S, g.id)); assert.equal(S.gear[g.id][0], 5); assert.equal(S.gear[g.id][1], 0, 'überzählige Teile'); assert(!G.upgrade(S, g.id)) } assert.deepEqual(G.roll(S, 3), [], 'alles voll, trotzdem gezogen');
+const a = fresh(); G.add(a, 'whet'); assert.equal(a.eq.w, 'whet'); assert(!G.canUp(a, 'whet')); G.add(a, 'whet'); a.coins = 0; assert(!G.upgrade(a, 'whet')); a.coins = 1e4; assert(G.upgrade(a, 'whet')); assert(a.coins < 1e4); G.wear(a, 'whet'); assert.equal(a.eq.w, ''); assert(!G.wear(a, 'egg'));
+const b = fresh(JSON.parse(JSON.stringify(S))); assert.deepEqual(b.gear, S.gear); assert.deepEqual(b.eq, S.eq); const c = fresh({gear: {whet: [99, -4], xx: [1, 1], edge: 'a'}, eq: {w: 'egg', a: 'toString', r: 5}}); assert.deepEqual(c.gear, {whet: [5, 0]}); assert.deepEqual(c.eq, {w: '', a: '', r: ''}); fresh({gear: 5, eq: 'x'}); console.log('AUSRÜSTUNG OK');

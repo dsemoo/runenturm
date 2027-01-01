@@ -34,3 +34,22 @@ export const BIOMES = [
     day: 0x8a5ac8, sky: 0x0c0618, fog: 0x34185a, sun: 0xe0c8ff, sunI: 2.1, hemi: [0xb088ff, 0x2a1840], hemiI: 1.2, vol: .3, tk: 2.5, torch: 0xff5ad8, floor: [0x4a3a6e, 0x3e3060, 0x584682, 0x342850], wall: 0x3c2e5e, trim: 0xff5ad8, under: 0x7a1aa0, pt: 0xe08aff, root: 116.5, scale: [0, 1, 3, 5, 6, 8, 10], bpm: 124},
 ];
 export const TI = Object.fromEntries(BIOMES.map((t, i) => [t.id, i]));
+// Farbprofil je Turm für die Nachbearbeitung (post.js): [Sättigung, Kontrast, Randabdunklung, Weißabgleich r g b, Schattenfarbe r g b]
+// Gelbe Türme bekommen kühle Schatten und einen kühleren Weißabgleich, damit Figuren nicht im Boden untergehen
+export const GRAD = {
+  crypt:  [1.22, .35, .62, [1, 1, 1], [.94, 1, 1.08]],
+  frost:  [1.20, .38, .55, [1.03, 1, .97], [.90, .97, 1.12]],
+  wood:   [1.18, .38, .62, [1, .97, 1.06], [.90, 1, 1.10]],
+  forge:  [1.02, .42, .66, [.88, 1.03, 1.16], [.98, .92, 1.16]],
+  star:   [1.24, .40, .66, [1.02, 1, 1], [.92, .96, 1.12]],
+  sea:    [1.20, .34, .58, [1.05, .99, .97], [.88, 1, 1.12]],
+  candy:  [1.14, .30, .48, [.98, 1.01, 1.02], [1.02, .92, 1.10]],
+  sky:    [1.24, .46, .46, [1, 1, 1], [.90, .95, 1.10]],
+  tech:   [1.20, .40, .64, [.95, 1, 1.12], [.90, .98, 1.16]],
+  timber: [1.12, .36, .60, [.95, .99, 1.15], [.92, .96, 1.18]],
+  cloth:  [1.14, .34, .55, [.95, .98, 1.12], [.96, .90, 1.16]],
+  beast:  [1.10, .36, .58, [.95, .97, 1.24], [.90, .96, 1.22]],
+  city:   [1.24, .38, .64, [1.02, 1, .99], [.92, .95, 1.14]],
+  desert: [1.10, .40, .58, [.93, .97, 1.22], [.94, .88, 1.26]],
+  void:   [.98, .44, .66, [.92, 1.10, .96], [.86, .98, 1.10]],
+};

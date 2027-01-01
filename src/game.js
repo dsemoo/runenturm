@@ -11,6 +11,7 @@ import {FX} from './fx.js';
 import {buildArena} from './world.js';
 import {PADC, PADT, PADH} from './mech.js';
 import {buzz} from './haptic.js';
+import {GI} from './gear.js';
 import {HEROES, FOES, F, BIOMES, PERKS, PERK, RAR, calcStats} from './data.js';
 import {SKILL} from './skills.js';
 import {encFoes, encDmg, decDmg, Net, MAXFOES} from './net.js';
@@ -31,19 +32,19 @@ function giveModel(m) { m.g.removeFromParent(); (pool[m.name] ||= []).push(m) }
 
 // ---------- Lauf starten / beenden ----------
 export function start(o) { // {scene, hero, lvl, up, seed, net, host, name}
-  end(); const def = HEROES[o.hero]; Object.assign(g, {on: true, over: false, paused: false, T: 0, net: o.net || null, host: o.host !== false, seed: o.seed, tw: o.tw | 0, dt: o.dt ?? (o.tw | 0), daily: o.daily || 0, fl: 0, wv: 0, ws: 1, gw: 0, ph: 'travel', way: 0, nway: null, pt: 0, ft: 0, evId: 0, evSeen: 0, foeId: 0, kills: 0, coins: 0, banked: 0, dealt: 0, combo: 0, comboT: 0, bossKills: 0, st: {}, mkN: 0, mkT: -9, rerolls: o.up.roll || 0, up: o.up, scene: o.scene, picks: 0, picked: 0, lost: 0});
+  end(); const def = HEROES[o.hero]; Object.assign(g, {on: true, over: false, paused: false, T: 0, net: o.net || null, host: o.host !== false, seed: o.seed, tw: o.tw | 0, dt: o.dt ?? (o.tw | 0), daily: o.daily || 0, fl: 0, wv: 0, ws: 1, gw: 0, ph: 'travel', way: 0, nway: null, pt: 0, ft: 0, evId: 0, evSeen: 0, foeId: 0, kills: 0, coins: 0, banked: 0, dealt: 0, combo: 0, comboT: 0, bossKills: 0, st: {}, mkN: 0, mkT: -9, rerolls: o.up.roll || 0, up: o.up, gear: o.gear || [], scene: o.scene, picks: 0, picked: 0, lost: 0});
   g.h = {def, i: o.hero, lvl: o.lvl, x: 0, z: 3, rot: Math.PI, vx: 0, vz: 0, perks: {}, m: takeModel(skinned(def, o.skin), g.scene), sk: o.skin || 0, xc: 0, xt: 3, sc: 0, scd: 0, dsT: 0, ward: 0, cd: 0, at: -1, atl: .4, n: 0, dg: 0, dgT: 0, inv: 0, ult: .25, spin: 0, blk: 0, down: false, rev: 0, revived: 0, ac: 0, uc: 0, dc: 0, orb: 0, met: 3, nov: 4, rav: 0, buffShot: 0, eq: o.up.start || 0};
-  recalc(); g.h.hp = g.S.hp; for (let i = 0; i < (o.up.start || 0); i++) { const p = offer(1)[0]; if (p) addPerk(p.id, true) } for (const id of o.runes || []) addPerk(id, true); if (g.host) nextFloor();
+  recalc(); g.h.hp = g.S.hp; for (const [id] of g.gear) if (GI[id].pk) addPerk(GI[id].pk, true); for (let i = 0; i < (o.up.start || 0); i++) { const p = offer(1)[0]; if (p) addPerk(p.id, true) } for (const id of o.runes || []) addPerk(id, true); if (g.host) nextFloor();
 }
 export function end() { if (!g.on && !g.h) return; g.on = false; for (const l of [g.foes, g.dying]) { for (const e of l) giveModel(e.m); l.length = 0 } for (const m of g.mates.values()) dropMate(m); g.mates.clear(); if (g.h) giveModel(g.h.m); g.h = null; for (const t of g.turrets) giveModel(t.m); if (g.chest) giveModel(g.chest.m); g.chest = null; for (const k of ['shots', 'esh', 'zones', 'pools', 'loot', 'falls', 'turrets', 'late', 'ev']) g[k].length = 0; g.dmgOut.clear(); FX.clear(); if (g.arena) { g.arena.dispose(); g.arena = null } }
 const dropMate = m => { giveModel(m.m); FX.drop(m.ring) };
-export function recalc() { const h = g.h, old = g.S?.hp || 0; g.S = calcStats(h.i, g.up, h.lvl, h.perks); h.m.g.scale.setScalar(g.S.size); if (h.hp > g.S.hp) h.hp = g.S.hp; return g.S.hp - old }
+export function recalc() { const h = g.h, old = g.S?.hp || 0; g.S = calcStats(h.i, g.up, h.lvl, h.perks, g.gear); h.m.g.scale.setScalar(g.S.size); if (h.hp > g.S.hp) h.hp = g.S.hp; return g.S.hp - old }
 
 g.rec = {hit: 0, combo: 0}; // Rekorde fürs Profil
 g.kl = {}; // Siege je Gegnerart fürs Bestiarium
 const count = (k, n = 1) => { g.st[k] = (g.st[k] || 0) + n }; // für Aufgaben und Erfolge
 // ---------- Buffs ----------
-export function offer(n = 3, minR = 0) { const pk = g.h.perks, luck = 1 + .12 * (g.up.luck || 0) + g.fl * .015, W = [100, 46 * luck, 17 * luck, 5.5 * luck], out = [];
+export function offer(n = 3, minR = 0) { const pk = g.h.perks, luck = 1 + g.S.luck + .12 * (g.up.luck || 0) + g.fl * .015, W = [100, 46 * luck, 17 * luck, 5.5 * luck], out = [];
   let l = PERKS.filter(p => (pk[p.id] || 0) < p.max && !(p.id === 'burn' && g.h.def.id === 'mage' && pk.burn >= 3)); for (let i = 0; i < n && l.length; i++) { let c = i === 0 && minR ? l.filter(p => p.r >= minR) : l; if (!c.length) c = l; const w = p => W[p.r] * (p.syn?.some(s => pk[s]) ? 1.7 : 1); let q = R() * c.reduce((a, p) => a + w(p), 0), k = c[c.length - 1]; for (const p of c) if ((q -= w(p)) < 0) { k = p; break } out.push(k); l = l.filter(p => p !== k) } return out }
 export function addPerk(id, quiet) { const h = g.h, p = PERK[id]; h.perks[id] = (h.perks[id] || 0) + 1; const d = recalc(); if (d > 0) h.hp = Math.min(g.S.hp, h.hp + d + (id === 'hp' ? g.S.hp * .2 : 0)); if (!quiet) { g.picked++; count('rune'); FX.decal({m: 5, x: h.x, z: h.z, r: 2, c: RAR[p.r].c, life: 1.2, add: 1}); FX.burst(h.x, 1, h.z, RAR[p.r].c, 26, 5, .6, .9, {g: -2}); FX.flash(h.x, 2, h.z, RAR[p.r].c, 50) } g.ui?.perks() }
 

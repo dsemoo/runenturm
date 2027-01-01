@@ -3,7 +3,7 @@ import assert from 'assert'; import {readFileSync, writeFileSync, mkdtempSync} f
 execSync('npx esbuild src/rewards.js --bundle --format=esm --outfile=.build/rw.mjs --log-level=error');
 const R = await import('./.build/rw.mjs'), num = (v, m = 1e12) => Number.isFinite(v) && v > 0 ? Math.min(v, m) : 0;
 const ids = [...readFileSync('src/data.js', 'utf8').matchAll(/{id: '(\w+)', x30/g)].map(m => m[1]), metas = ['hp', 'dmg', 'as', 'arm', 'crit', 'ult', 'gold', 'luck', 'roll', 'start'];
-const fresh = (o = {}) => { const s = {coins: 1e6, own: ['gnome', 'shield'], up: Object.fromEntries(metas.map(k => [k, 0])), xp: Object.fromEntries(ids.map(k => [k, 0]))}; R.cleanRewards(o, s, num); return s };
+const fresh = (o = {}) => { const s = {gear: {}, eq: {}, coins: 1e6, own: ['gnome', 'shield'], up: Object.fromEntries(metas.map(k => [k, 0])), xp: Object.fromEntries(ids.map(k => [k, 0]))}; R.cleanRewards(o, s, num); return s };
 const t = +new Date(2026, 11, 31, 10), D = 864e5, RW_D = 864e5 / 3, S = fresh();
 const o = R.shop(S, t); assert.equal(o.length, 4); assert.equal(new Set(o.map(q => q.id)).size, 4); assert.equal(o.filter(q => q.k === 'l').length, 2); assert.strictEqual(R.shop(S, t + 1000), o);
 for (const q of o) { assert(q.p > 0 && q.p <= q.w); const c = S.coins; assert(R.buy(S, q)); assert.equal(S.coins, c - q.p); assert(!R.buy(S, q), 'doppelt gekauft'); if (q.k === 'l') assert(S.xp[q.id] > 0); else assert(S.own.includes(q.id)) }

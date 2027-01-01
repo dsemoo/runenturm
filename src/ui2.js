@@ -1,7 +1,8 @@
 // Belohnungs-Oberflächen: Shop, Aufgaben, Ruhmesweg, Truhen, Lob, Siegesfeier, Turmauswahl
-import {HEROES, META, PERK, BIOMES, FOES, level} from './data.js';
+import {HEROES, META, PERK, BIOMES, FOES, RAR, level} from './data.js';
 import {ROLES} from './roles.js';
 import * as RW from './rewards.js';
+import * as GR from './gear.js';
 import {PAGES, foe, stars, claimStar, open, NEED} from './codex.js';
 import {ico, sym} from './icons.js';
 import {sfx} from './audio.js';
@@ -12,17 +13,18 @@ import {rig} from './models.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }, now = () => Date.now(), HX = Object.fromEntries(HEROES.map((h, i) => [h.id, i]));
 const nr = v => Math.round(v || 0).toLocaleString('de'), pick = l => l[Math.random() * l.length | 0], hex = v => '#' + v.toString(16).padStart(6, '0');
 const vis = id => !$(id).hidden, port = id => `<img src="${PORT[HX[id]]}" alt="">`;
+const SN = Object.fromEntries(GR.SLOTS);
 // Belohnung als [Bild, Titel, Text, Farbe]
-const view = w => w[0] === 'c' ? [ico('gem'), '+' + nr(w[1]), 'Runensplitter', '#3fe0ff'] : w[0] === 't' ? [ico('chest' + w[1]), RW.CHEST[w[1]].n, 'In „Truhen“ öffnen', RW.CHEST[w[1]].c] : w[0] === 'x' ? [port(w[1]), `+${nr(w[2])} XP`, HEROES[HX[w[1]]].name, HEROES[HX[w[1]]].col] : w[0] === 'h' ? [port(w[1]), HEROES[HX[w[1]]].name, 'Neuer Held!', '#ffb43a'] : (m => [sym('r_' + m.ic, 'rune'), m.n, '+1 Stufe', '#c06bff'])(META.find(m => m.id === w[1]));
+const view = w => w[0] === 'c' ? [ico('gem'), '+' + nr(w[1]), 'Runensplitter', '#3fe0ff'] : w[0] === 't' ? [ico('chest' + w[1]), RW.CHEST[w[1]].n, 'In „Truhen“ öffnen', RW.CHEST[w[1]].c] : w[0] === 'x' ? [port(w[1]), `+${nr(w[2])} XP`, HEROES[HX[w[1]]].name, HEROES[HX[w[1]]].col] : w[0] === 'h' ? [port(w[1]), HEROES[HX[w[1]]].name, 'Neuer Held!', '#ffb43a'] : w[0] === 'g' ? [sym('g_' + w[1], 'rune'), GR.GI[w[1]].n, w[2] ? `Neu! ${SN[GR.GI[w[1]].s]}` : 'Ein Teil mehr', RAR[GR.GI[w[1]].r].c] : (m => [sym('r_' + m.ic, 'rune'), m.n, '+1 Stufe', '#c06bff'])(META.find(m => m.id === w[1]));
 
 // ---------- Belohnung zeigen ----------
 export function got(list, title, done) {
-  const g = $('got'); g.hidden = false; $('gotT').textContent = title; $('gotL').replaceChildren(...list.map((w, i) => { const [a, b, c, col] = view(w), e = el('div', 'gc pnl' + (w[0] === 'h' ? ' big' : '')); e.style.setProperty('--c', col); e.style.animationDelay = .12 + i * .22 + 's'; e.innerHTML = a; e.append(el('b', '', b), el('small', '', c)); setTimeout(() => sfx(w[0] === 'h' ? 'legend' : w[0] === 'c' ? 'coin' : 'pick'), 150 + i * 220); return e })); confetti(list.some(w => w[0] === 'h') ? 60 : 26);
+  const g = $('got'); g.hidden = false; $('gotT').textContent = title; $('gotL').replaceChildren(...list.map((w, i) => { const [a, b, c, col] = view(w), e = el('div', 'gc pnl' + (w[0] === 'h' || w[0] === 'g' && GR.GI[w[1]].r > 1 ? ' big' : '')); e.style.setProperty('--c', col); e.style.animationDelay = .12 + i * .22 + 's'; e.innerHTML = a; e.append(el('b', '', b), el('small', '', c)); setTimeout(() => sfx(w[0] === 'h' || w[0] === 'g' && GR.GI[w[1]].r > 1 ? 'legend' : w[0] === 'c' ? 'coin' : 'pick'), 150 + i * 220); return e })); confetti(list.some(w => w[0] === 'h') ? 60 : 26);
   const t0 = performance.now(); g.onclick = () => { if (performance.now() - t0 < 400) return; g.hidden = true; g.onclick = null; done?.() } }
 export function confetti(n) { if (matchMedia('(prefers-reduced-motion:reduce)').matches) return; const b = $('conf'), f = document.createDocumentFragment(); for (let i = 0; i < n; i++) { const e = el('i'); e.style.cssText = `left:${50 + (Math.random() - .5) * 30}%;--x:${(Math.random() - .5) * 110}vw;--y:${-20 - Math.random() * 45}vh;--r:${Math.random() * 1400 - 700}deg;background:${pick(['#ffc23a', '#3fe0ff', '#ff5f8f', '#7dff8a', '#b88aff', '#fff'])};animation-delay:${Math.random() * .25}s;width:${6 + Math.random() * 7}px`; f.append(e) } b.append(f); setTimeout(() => { while (b.childElementCount > 0 && n-- > 0) b.firstChild.remove() }, 2800) }
 
 // ---------- Menüknöpfe mit rotem Punkt ----------
-export function badges() { dayBtn(); const t = RW.todo(S, now()); for (const [k, id] of [['shop', 'bdS'], ['quest', 'bdQ'], ['chest', 'bdC'], ['road', 'bdR']]) { const e = $(id); e.hidden = !t[k]; e.textContent = k === 'shop' ? '!' : t[k] } const bk = open(S); $('bdB').hidden = !bk; $('bdB').textContent = bk; $('fame').innerHTML = `${ico('road')}<div><b>${RW.rank(S.st.fame)}</b><small>${nr(S.st.fame)} Ruhm</small></div>` }
+export function badges() { dayBtn(); const t = RW.todo(S, now()); for (const [k, id] of [['shop', 'bdS'], ['quest', 'bdQ'], ['chest', 'bdC'], ['road', 'bdR']]) { const e = $(id); e.hidden = !t[k]; e.textContent = k === 'shop' ? '!' : t[k] } const bk = open(S), gt = GR.todo(S); $('bdG').hidden = !gt; $('bdG').textContent = gt; $('bdB').hidden = !bk; $('bdB').textContent = bk; $('fame').firstElementChild.innerHTML = `${ico('road')}<div><b>${RW.rank(S.st.fame)}</b><small>${nr(S.st.fame)} Ruhm</small></div>` }
 
 // ---------- Shop ----------
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = s / 3600 | 0; return h ? `${h} Std. ${(s % 3600 / 60 | 0)} Min.` : `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}` };
@@ -53,7 +55,20 @@ export function road() { const f = S.st.fame, nx = RW.RANKS.find(r => r[0] > f);
 export const roadTo = () => { const n = $('rl').children[Math.max(0, S.rw - 1)]; $('rl').scrollLeft = n ? n.offsetLeft - 30 : 0; $('rl').scrollTop = n ? n.offsetTop - 30 : 0 } // quer waagerecht, hochkant senkrecht;
 
 // ---------- Truhen ----------
-export function chests(open) { $('cl').replaceChildren(...RW.CHEST.map((c, i) => { const e = el('div', 'ce pnl' + (S.ch[i] ? '' : ' no')); e.style.setProperty('--c', c.c); e.innerHTML = ico('chest' + i, 'cx'); if (S.ch[i]) e.append(el('i', 'bd', S.ch[i])); e.append(el('b', '', c.n), el('small', '', `${nr(c.g[0])} bis ${nr(c.g[1])} Splitter, XP für ${c.k} ${c.k > 1 ? 'Helden' : 'Held'}`), el('small', 'od', `Rune ${Math.round(c.rune * 100)} % · Held ${Math.round(c.hero * 100)} %`)); const b = el('button', 'bt m' + (S.ch[i] ? ' p' : ''), S.ch[i] ? 'Öffnen' : 'Keine da'); b.disabled = !S.ch[i]; b.onclick = () => open(i); e.append(b); return e })) }
+export function chests(open) { $('cl').replaceChildren(...RW.CHEST.map((c, i) => { const e = el('div', 'ce pnl' + (S.ch[i] ? '' : ' no')); e.style.setProperty('--c', c.c); e.innerHTML = ico('chest' + i, 'cx'); if (S.ch[i]) e.append(el('i', 'bd', S.ch[i])); e.append(el('b', '', c.n), el('small', '', `${nr(c.g[0])} bis ${nr(c.g[1])} Splitter, XP für ${c.k} ${c.k > 1 ? 'Helden' : 'Held'}`), el('small', 'od', `${GR.DROP[i][0] > 1 ? '2 Teile sicher' : `Teil ${GR.DROP[i][0] * 100}\u00a0%`}\nRune ${Math.round(c.rune * 100)}\u00a0% · Held ${Math.round(c.hero * 100)}\u00a0%`)); const b = el('button', 'bt m' + (S.ch[i] ? ' p' : ''), S.ch[i] ? 'Öffnen' : 'Keine da'); b.disabled = !S.ch[i]; b.onclick = () => open(i); e.append(b); return e })) }
+
+// ---------- Ausrüstung ----------
+let gs = '';
+const gearPic = (g, q, on, sel) => { const e = el('button', 'gi pnl' + (q ? '' : ' no') + (on ? ' on' : '') + (sel ? ' sel' : '')), need = q && GR.needOf(q[0]), bar = el('div', 'pg'); e.style.setProperty('--c', RAR[g.r].c); e.innerHTML = sym('g_' + g.id);
+  e.setAttribute('aria-label', q ? `${g.n}, ${RAR[g.r].n}, Stufe ${q[0]}${on ? ', angelegt' : ''}` : `${g.n}, noch nicht gefunden`); if (q) e.append(el('i', 'lv', q[0])); if (on) e.insertAdjacentHTML('beforeend', ico('check', 'ck')); if (q && need) { bar.innerHTML = `<i style="width:${Math.min(100, q[1] / need * 100)}%"></i><b>${q[1]}/${need}</b>`; if (q[1] >= need) bar.classList.add('full') } else bar.innerHTML = `<b>${q ? 'Max' : '?'}</b>`; e.append(bar); e.onclick = () => { gs = g.id; sfx('tap'); gear() }; return e };
+export function gear() {
+  if (!GR.GI[gs]) gs = GR.worn(S)[0]?.[0] || GR.GEAR[0].id; const g = GR.GI[gs], q = S.gear[gs], on = S.eq[g.s] === gs, l = q ? q[0] : 1, top = $('gls').scrollTop, c = GR.costOf(g, l), up = q && l < GR.TOP; $('gcoin').textContent = nr(S.coins);
+  $('gw').replaceChildren(...GR.SLOTS.map(([s, n]) => { const id = S.eq[s], e = id ? gearPic(GR.GI[id], S.gear[id], false, id === gs) : el('button', 'gi pnl no'); if (!id) { e.append(el('i', 'ety', '+')); e.disabled = true } const w = el('div', 'gsl'); w.append(e, el('small', '', n)); return w }));
+  const d = $('gd'); d.style.setProperty('--c', RAR[g.r].c); d.innerHTML = `<div class="gh">${sym('g_' + g.id)}<div><b></b><span class="rr"></span></div></div><p class="gp"></p><p class="gt"></p><div class="row"></div>`; d.classList.toggle('no', !q); d.querySelector('b').textContent = g.n; d.querySelector('.rr').textContent = `${RAR[g.r].n} · ${SN[g.s]}${q ? ` · Stufe ${l}` : ''}`;
+  d.querySelector('.gp').textContent = g.pk ? `Jeder Lauf beginnt mit „${PERK[g.pk].n}“: ${PERK[g.pk].d(1)}` : ''; d.querySelector('.gt').textContent = g.d(l) + (up ? ` → ${/\d+(,\d)?/.exec(g.d(l + 1))[0]} %` : '');
+  const row = d.querySelector('.row'); if (!q) row.append(el('small', '', `Steckt in Truhen${GR.DROP[0][1][g.r] ? '' : ', ab der Silver Chest'}`)); else { const w = el('button', 'bt m ' + (on ? 's' : 'p'), on ? 'Ablegen' : 'Anlegen'); w.onclick = () => { GR.wear(S, gs); save(); sfx(on ? 'tap' : 'pick'); gear() }; const u = el('button', 'bt m g'), ok = GR.canUp(S, gs); u.innerHTML = up ? ok ? `Verbessern ${ico('gem')}<b>${nr(c)}</b>` : `Noch ${GR.needOf(l) - q[1]} ${GR.needOf(l) - q[1] > 1 ? 'Teile' : 'Teil'}` : 'Maximum'; u.disabled = !ok || S.coins < c; u.onclick = () => { if (!GR.upgrade(S, gs)) return sfx('nope'); save(); sfx('legend', .6); confetti(14); gear(); $('gd').classList.add('hop') }; row.append(w, u) }
+  d.classList.remove('hop');
+  $('gls').replaceChildren(...GR.SLOTS.flatMap(([s, n]) => { const a = GR.GEAR.filter(g => g.s === s), b = el('div', 'gg'), h = el('h3', '', n); h.append(el('small', '', `${a.filter(g => S.gear[g.id]).length} von ${a.length}`)); b.append(...a.map(g => gearPic(g, S.gear[g.id], S.eq[s] === g.id, g.id === gs))); return [h, b] })); $('gls').scrollTop = top }
 
 // ---------- Bestiarium ----------
 export function book(p, i, th, go) { const pg = PAGES[p], id = pg.l[i], e = foe(id), n = S.kl[id] || 0, box = $('bki'), need = NEED[e.boss ? 'boss' : 'mob'], st = stars(S, id), c = S.kc[id] || 0, step = d => () => { sfx('tap'); go((p + d + PAGES.length) % PAGES.length) };

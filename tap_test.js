@@ -16,7 +16,7 @@ const {chromium} = require('playwright'), assert = require('assert');
   // Knopf wird beim Drücken neu gezeichnet
   await press('#menu [data-a="shop"]', 0, 0, () => { const e = document.querySelector('#menu [data-a="shop"]'); e.replaceWith(e.cloneNode(true)) }); assert.equal(await scr(), 'shop', 'neu gezeichneter Knopf'); await press('#shop [data-a="back"]');
   // Inhalt wird beim Drücken neu gezeichnet und der Finger wackelt
-  await p.evaluate(() => document.addEventListener('touchstart', () => { const e = document.querySelector('#fame'); e.innerHTML = e.innerHTML }, {once: true})); await press('#fame', 14, 14); assert.equal(await scr(), 'prof', 'neu gezeichneter Inhalt'); await press('#prof [data-a="back"]');
+  await p.evaluate(() => document.addEventListener('touchstart', () => { const e = document.querySelector('#fame'); e.innerHTML = e.innerHTML }, {once: true})); await press('#fame', 14, 14); assert.equal(await scr(), 'road', 'neu gezeichneter Inhalt'); await press('#road [data-a="back"]');
   // Wischen in der Heldenleiste und im Bestiarium klickt nicht und schiebt
   assert.equal(await n(() => press('#hs button:nth-child(4)', -120, 0)), 0, 'Wischen klickt'); await W(600); assert(await p.evaluate(() => document.querySelector('#hs').scrollLeft > 20), 'Leiste schiebt nicht');
   await p.setViewportSize({width: 390, height: 844}); await W(400); await press('#menu [data-a="book"]'); assert.equal(await n(() => press('#bkt button:nth-child(5)', -150, 0)), 0); await W(600); assert(await p.evaluate(() => document.querySelector('#bkt').scrollLeft > 20), 'Bestienleiste schiebt nicht');

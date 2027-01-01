@@ -1,4 +1,5 @@
 import {KIT, ROLES} from './roles.js';
+import {GI} from './gear.js';
 // Spielinhalte: Helden, Gegner, Bosse, Buffs, dauerhafte Verbesserungen, Stockwerk-Themen
 export const HEROES = [
   {id: 'gnome', x30: ['Rivet Storm', 'Ein Ring aus Sprengnieten um dich.'], rig: 'gnome', name: 'Rivet', cls: 'Gnome Tinkerer', col: '#f0a23a', kind: 'aim', price: 0, hp: 100, dmg: 8.8, as: 2.9, rng: 8, spd: 5.1, area: 1.5,
@@ -92,12 +93,13 @@ export const level = xp => Math.min(50, Math.floor((xp / 250) ** (1 / 1.5) + 1e-
 export const rngOf = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 };
 export const metaCost = (m, l) => Math.round(m.c * 1.42 ** l / 5) * 5;
 
-export function calcStats(hero, up, lvl, perks) {
+export function calcStats(hero, up, lvl, perks, gear = []) {
   const h = HEROES[hero], u = k => up[k] || 0, m = 1 + .02 * (lvl - 1), at = l => lvl >= l;
   const s = {hp: h.hp * m * (1 + .06 * u('hp')), dmg: h.dmg * m * (1 + .06 * u('dmg')), as: h.as * (1 + .03 * u('as')), dr: h.dr + (h.id === 'freya' ? .08 : 0) + .03 * u('arm'), crit: .05 + (h.id === 'archer' ? .15 : h.id === 'nia' ? .2 : 0) + .02 * u('crit'),
-    ult: 1 + .08 * u('ult'), gold: .6 * (1 + .1 * u('gold')), rng: h.rng, spd: h.spd, area: 1, reg: h.id === 'tilda' ? .004 : 0, leech: h.id === 'knight' ? .03 : 0, dcd: 1, scd: 1, mag: 0, size: 1};
+    ult: 1 + .08 * u('ult'), gold: .6 * (1 + .1 * u('gold')), rng: h.rng, spd: h.spd, area: 1, reg: h.id === 'tilda' ? .004 : 0, leech: h.id === 'knight' ? .03 : 0, dcd: 1, scd: 1, mag: 0, size: 1, luck: 0};
   if (at(2)) s.spd *= 1.05; if (at(3)) s.ult *= 1.1; if (at(5)) s.hp *= 1.08; if (at(10)) s.as *= 1.1; if (at(40)) s.dmg *= 1.12;
   for (const p of PERKS) if (p.st && perks[p.id]) p.st(s, perks[p.id]);
+  for (const [id, l] of gear) GI[id].st(s, l);
   s.hp = Math.round(s.hp); s.crit = Math.min(1, s.crit); return s;
 }
 

@@ -75,3 +75,12 @@ Porträtlicht (in `LICHT`): eine neutrale Aufhellung aus Blickrichtung, nur auf 
 - Farbe, Rauheit, Metall und Leuchten kommen weiter aus den gebackenen Texturen `_c`, `_n`, `_o`. Keine zusätzlichen Texturen je Stoff, keine zusätzlichen Zeichenaufrufe.
 - Neue oder neu gebackene Figur: nach `pack.py` immer `tools/sculpt/klassen.py <id>` laufen lassen. Figuren ohne Klassen gelten als `glatt`.
 - Kein Comic-Umriss, kein harter Stufenschatten.
+
+## Farbprofile (seit 9.0)
+- `GRAD` in src/themes.js: je Turm Sättigung, Kontrast, Randabdunklung, Weißabgleich und Schattenfarbe. post.js rechnet damit im letzten Durchgang, ohne zusätzlichen Pass.
+- Regel: Hat der Boden eine kräftige Farbe, geht der Weißabgleich leicht in die Gegenrichtung und die Sättigung runter. Prüffrage: Hebt sich jeder Gegner des Turms vom Boden ab?
+
+## Inventar (seit 9.0)
+- src/gear.js: 24 Teile, je Platz 3 Common, 2 Rare, 2 Epic, 1 Legendary. `st` ändert Werte, `pk` ist die Startrune. Ein Teil darf für sich höchstens 16 % Stärke bringen (gear_test.mjs).
+- Gezogen wird nur aus Truhen (`DROP`), nie Teile, die nichts mehr nützen. Im Tagesturm wirkt es nicht.
+- Symbole `g_<id>` in tools/ui/runen.py. Rahmenfarbe = Seltenheit (`RAR`).

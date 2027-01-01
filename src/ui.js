@@ -17,7 +17,7 @@ export const svg = (p, c = '') => `<svg class="${c}" viewBox="0 0 24 24"><path d
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e };
 const WAVE = 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11', MUTE = 'M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6';
 export const PORT = [];
-$('bD').querySelector('.ic').innerHTML = sym('r_dodge');
+$('bD').querySelector('.ic').innerHTML = sym('r_dodge'); $('gnv').outerHTML = sym('g_plate');
 for (const k of ICO) document.querySelectorAll('.i-' + k).forEach(e => { e.outerHTML = ico(k) });
 let cards = null, chosen = false, bossE = null, lastHp = -1;
 export const setMuteIcon = m => document.querySelectorAll('[data-a=mute]').forEach(b => { b.innerHTML = svg(m ? MUTE : WAVE) });
@@ -84,7 +84,7 @@ export const ORDER = Object.keys(ROLES).flatMap(r => HEROES.map((h, i) => [h, i]
 // Action-Bild des Helden (tools/sculpt/form/aktion.py); ohne Netz springt das Porträt ein
 function held(h, sk) { const im = $('hart'), u = `fig/${h.rig}_a${sk || ''}.webp`; $('act').style.setProperty('--c', h.col); if (im.dataset.u === u) return; im.dataset.u = u; im.onerror = () => { im.onerror = null; im.src = PORT[HEROES.indexOf(h)] }; im.src = u; im.style.animation = 'none'; im.offsetWidth; im.style.animation = '' }
 export function menu(S, act) {
-  const i = S.sel, h = HEROES[i], ro = ROLES[h.role], lv = level(S.xp[h.id] || 0), own = S.own.includes(h.id), a = xpAt(lv), b = xpAt(lv + 1), n = $('info'); $('mcoin').textContent = Math.floor(S.coins); $('best').textContent = `${BIOMES[S.tw].n} · ${Math.min(S.tc, BIOMES.length)} von ${BIOMES.length} Türmen bezwungen`; $('nb').hidden = $('nb2').hidden = S.seen === NEWS[0].v; badges(); n.style.setProperty('--c', h.col); n.style.setProperty('--rc', ro.c);
+  const i = S.sel, h = HEROES[i], ro = ROLES[h.role], lv = level(S.xp[h.id] || 0), own = S.own.includes(h.id), a = xpAt(lv), b = xpAt(lv + 1), n = $('info'); $('mcoin').textContent = Math.floor(S.coins).toLocaleString('de'); $('best').textContent = `${BIOMES[S.tw].n} · ${Math.min(S.tc, BIOMES.length)} von ${BIOMES.length} Türmen bezwungen`; $('nb').hidden = $('nb2').hidden = S.seen === NEWS[0].v; badges(); n.style.setProperty('--c', h.col); n.style.setProperty('--rc', ro.c);
   const ab = [['Angriff', h.wep, ['aim', 'staff'].includes(h.kind) ? 'a_fern' : 'a_nah'], [`Fähigkeit · ${h.x2[2]} s`, h.x2, 's_' + h.id], ['Ultimate', h.ult, 'u_' + h.id], ['Passiv', h.pas, 'p_pas']], t = ab[tab];
   n.innerHTML = `<div class="hd"><span class="role">${sym('t_' + h.role)}${ro.n}</span><button class="bt m" id="tpath">Pfad &amp; Skins</button></div><h2>${h.name}</h2><div class="lv"><small>${h.cls}</small><b>Stufe ${lv}</b><div class="xp"><i style="width:${Math.min(100, ((S.xp[h.id] || 0) - a) / (b - a) * 100)}%"></i></div></div><div class="sts">${stat('Leben', h.hp / 215)}${stat('Schaden', h.dmg * h.as / 38)}${stat('Tempo', (h.spd - 4) / 2.5)}${stat('Reichweite', h.rng / 9.5)}</div><div class="abs">${ab.map((q, k) => `<button class="${k === tab ? 'on' : ''}" aria-label="${q[0]}: ${q[1][0]}">${sym(q[2])}</button>`).join('')}</div><p class="ad"><b>${t[1][0]}</b> <em>${t[0]}</em><br>${t[1][1]}</p>`;
   n.querySelectorAll('.abs button').forEach((e, k) => e.onclick = () => { tab = k; sfx('tap'); menu(S, act) });

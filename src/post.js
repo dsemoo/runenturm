@@ -1,5 +1,6 @@
 // Shader-Paket: HDR-Bild, weiche Umgebungsschatten, Lichtstrahlen, Wolkenschatten, Spiegelungen auf nassem Boden, Leuchten, Farbstimmung
 import * as T from 'three';
+import {GRAD} from './themes.js';
 import {FullScreenQuad} from 'three/examples/jsm/postprocessing/Pass.js';
 import {WET} from './geo.js';
 import {FX} from './fx.js';
@@ -31,7 +32,7 @@ const DOWN = `varying vec2 u;uniform sampler2D t0;uniform vec2 px;uniform float 
 void main(){vec3 c=g(0.,0.)*4.+g(-1.,-1.)+g(1.,-1.)+g(-1.,1.)+g(1.,1.);gl_FragColor=vec4(c/8.,1.);}`;
 const UP = `varying vec2 u;uniform sampler2D t0,t1;uniform vec2 px;vec3 g(float x,float y){return texture2D(t0,u+vec2(x,y)*px).rgb;}
 void main(){vec3 c=g(-2.,0.)+g(2.,0.)+g(0.,-2.)+g(0.,2.)+(g(-1.,1.)+g(1.,1.)+g(1.,-1.)+g(-1.,-1.))*2.;gl_FragColor=vec4(c/12.*.85+texture2D(t1,u).rgb,1.);}`;
-const FINAL = COMMON + `uniform sampler2D tC,tL,tB,tT,tS1,tS2;uniform float wet,ex,vol,bl,tk,df,fz,ab;uniform vec3 sky,cool,warm;
+const FINAL = COMMON + `uniform sampler2D tC,tL,tB,tT,tS1,tS2;uniform float wet,ex,vol,bl,tk,df,fz,ab;uniform vec3 sky,cool,warm,gs,gw,gt;// Farbprofil des Turms: gs Sättigung, Kontrast, Randabdunklung · gw Weißabgleich · gt Farbe der Schatten
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec3 c=texture2D(tC,u).rgb;float d=texture2D(tD,u).r;vec3 p=wpos(u,d);
 vec3 sh=c-texture2D(tS1,u).rgb;c=max(c+clamp(sh*.45,-.18*c,.22*c+.01),0.);// nachschärfen, ohne helle Säume
@@ -49,9 +50,9 @@ float gl=pow(max(0.,dot(r,normalize(sd))),60.);float f=.1+.9*pow(1.-max(0.,-v.y)
 c+=sc*max(0.,L.g-.12)*vol*ab;
 c+=texture2D(tB,u).rgb*bl;
 c/=1.+max(0.,dot(texture2D(tS2,u).rgb,vec3(.3,.59,.11))*ex-.22)*1.3;// große helle Flächen abdunkeln, feine Zeichnung bleibt: kein Turm und kein Wetter überstrahlt
-c=aces(c*ex);
-float y=dot(c,vec3(.299,.587,.114));c=mix(vec3(y),c,1.22);c=mix(c,c*c*(3.-2.*c),.35);c+=cool*.022*(1.-y);
-vec2 q=(u-.5)*vec2(1.05,1.);c*=1.-dot(q,q)*.62;
+c=aces(c*gw*ex);
+float y=dot(c,vec3(.299,.587,.114));c*=mix(gt,vec3(1.),smoothstep(0.,.5,y));c=mix(vec3(y),c,gs.x);c=mix(c,c*c*(3.-2.*c),gs.y);c+=cool*.022*(1.-y);
+vec2 q=(u-.5)*vec2(1.05,1.);c*=1.-dot(q,q)*gs.z;
 c=pow(max(c,0.),vec3(1./2.2));c+=(ign(gl_FragCoord.xy)-.5)/255.;gl_FragColor=vec4(c,1.);}`;
 
 export const Q = {on: 0, lo: 0}; // on: 0 aus, 1 an, 2 Ultra (Einstellung) · lo: sparsamer rechnen bei gleichem Aussehen
@@ -63,14 +64,14 @@ export function makePost(R, scene, cam, sun) {
   const m4 = () => ({value: new T.Matrix4()}), v3 = () => ({value: new T.Vector3()}), col = () => ({value: new T.Color()});
   const c = {tD: {value: main.depthTexture}, iVP: m4(), VP: m4(), cp: v3(), sd: v3(), sc: col(), t: FX.uT, cl: {value: .75}, px: {value: v2()}};
   const lm = [0, 1, 2, 3].map(i => i && mk(LIGHT, {...c, px: {value: v2()}, tS: {value: null}, sm: m4(), rad: {value: .05}}, {AO: [0, 8, 14, 5][i], VS: [0, 6, 12, 4][i]}));
-  const fm = [0, 1, 2, 3].map(i => i && mk(FINAL, {...c, tC: {value: main.texture}, tL: {value: light.texture}, tB: {value: U[0].texture}, tT: {value: torch.texture}, tS2: {value: S2.texture}, tS1: {value: S1.texture}, tk: {value: 5}, df: {value: 0}, fz: {value: 20}, ab: {value: 1}, wet: {value: 0}, ex: {value: .82}, vol: {value: .2}, bl: {value: .3}, sky: col(), cool: col(), warm: col()}, {RS: [0, 9, 14, 5][i], NB: i > 2 ? 5 : 9}));
+  const fm = [0, 1, 2, 3].map(i => i && mk(FINAL, {...c, tC: {value: main.texture}, tL: {value: light.texture}, tB: {value: U[0].texture}, tT: {value: torch.texture}, tS2: {value: S2.texture}, tS1: {value: S1.texture}, tk: {value: 5}, df: {value: 0}, fz: {value: 20}, ab: {value: 1}, wet: {value: 0}, ex: {value: .82}, vol: {value: .2}, bl: {value: .3}, sky: col(), cool: col(), warm: col(), gs: v3(), gw: v3(), gt: v3()}, {RS: [0, 9, 14, 5][i], NB: i > 2 ? 5 : 9}));
   const tm = mk(TORCH, {...c, lp: {value: Array.from({length: 16}, () => new T.Vector4())}, lc: {value: Array.from({length: 16}, () => new T.Vector3())}, ln: {value: 0}});
   const dn = mk(DOWN, {t0: {value: null}, px: {value: v2()}, th: {value: 0}}), up = mk(UP, {t0: {value: null}, t1: {value: null}, px: {value: v2()}}), fs = new FullScreenQuad(); let W = 0, H = 0, wetB = 0;
   const pass = (m, to) => { fs.material = m; R.setRenderTarget(to); fs.render(R) };
   const px = (m, w, h) => m.uniforms.px.value.set(1 / w, 1 / h);
   return {ok,
     theme(th) { const s = new T.Color(th.sun), lum = th.floor.reduce((a, h) => { const q = new T.Color(h); return a + (q.r * .3 + q.g * .59 + q.b * .11) / th.floor.length }, 0), dim = Math.min(1, .14 / lum); // helle Böden: Licht, Strahlen und Belichtung zurücknehmen, sonst überstrahlt das Bild
-      c.sc.value.copy(s).lerp(new T.Color(1, .82, .55), .35); for (const f of fm) if (f) { f.uniforms.sky.value.set(th.fog).lerp(new T.Color(1, 1, 1), .04).multiplyScalar(1.7); const k = f.uniforms.cool.value.set(th.hemi[0]); k.multiplyScalar(1 / Math.max(k.r, k.g, k.b)).lerp(new T.Color(.62, .74, 1), .45); f.uniforms.warm.value.copy(c.sc.value).lerp(new T.Color(1, 1, 1), .45).multiplyScalar(1.16); f.uniforms.vol.value = Math.min(.5, th.vol ?? .13) * dim; f.uniforms.ex.value = Math.min(th.ex ?? .9, .9 * dim ** .55); f.uniforms.tk.value = (th.tk ?? 5) * dim } c.cl.value = th.cl ?? .75; wetB = th.wet ?? .14 },
+      const [sa, ko, vi, wb, ts] = GRAD[th.id] || GRAD.crypt; c.sc.value.copy(s).lerp(new T.Color(1, .82, .55), .35); for (const f of fm) if (f) { f.uniforms.gs.value.set(sa, ko, vi); f.uniforms.gw.value.set(...wb); f.uniforms.gt.value.set(...ts); f.uniforms.sky.value.set(th.fog).lerp(new T.Color(1, 1, 1), .04).multiplyScalar(1.7); const k = f.uniforms.cool.value.set(th.hemi[0]); k.multiplyScalar(1 / Math.max(k.r, k.g, k.b)).lerp(new T.Color(.62, .74, 1), .45); f.uniforms.warm.value.copy(c.sc.value).lerp(new T.Color(1, 1, 1), .45).multiplyScalar(1.16); f.uniforms.vol.value = Math.min(.5, th.vol ?? .13) * dim; f.uniforms.ex.value = Math.min(th.ex ?? .9, .9 * dim ** .55); f.uniforms.tk.value = (th.tk ?? 5) * dim } c.cl.value = th.cl ?? .75; wetB = th.wet ?? .14 },
     // l = [x, y, z, Farbe, Größe, flackert]
     lights(l, x, z) { const t = FX.uT.value, q = l.map(a => [a, (a[0] - x) ** 2 + (a[2] - z) ** 2 - (a[6] || 0)]).sort((a, b) => a[1] - b[1]).slice(0, 16), k = new T.Color(); q.forEach(([a], i) => { tm.uniforms.lp.value[i].set(a[0], a[1] + .25, a[2], 1.4 + a[4] * 1.45); k.set(a[3]); const f = a[5] ? .88 + .12 * Math.sin(t * 9 + a[0] * 7) * Math.sin(t * 13.7 + a[2] * 3) : 1; tm.uniforms.lc.value[i].set(k.r, k.g, k.b).multiplyScalar(f * (a[7] || 1)) }); tm.uniforms.ln.value = q.length },
     render(menu, stage) { // stage: Figur vor Strahlen, dort gibt es weder Abgrund im Nebel noch Sonnenstrahlen am Boden

@@ -1,5 +1,6 @@
 // Belohnungen: Shop, Tagesgeschenk, Aufgaben, Erfolge, Ruhmesweg, Truhen. Reine Logik ohne Oberfläche (rewards_test.mjs).
 import {HEROES, PERKS, META, metaCost, level, xpAt, rngOf} from './data.js';
+import {roll as teile} from './gear.js';
 import {ROLES} from './roles.js';
 export const SLOT = 12e5; // Heldenangebote wechseln alle 20 Minuten
 export const dayOf = t => { const d = new Date(t); return d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate() };
@@ -20,11 +21,11 @@ const give = { // Belohnung anwenden: ['c', Splitter] ['x', Held, XP] ['r', Rune
   c: (S, v) => { S.coins += v }, x: (S, h, v) => { S.xp[h] = Math.min(xpAt(50), S.xp[h] + v) }, r: (S, m) => { S.up[m]++ }, h: (S, h) => { if (!S.own.includes(h)) S.own.push(h) }, t: (S, i) => { S.ch[i]++ } };
 export const grant = (S, w) => give[w[0]](S, ...w.slice(1));
 export function openChest(S, i, r = Math.random) {
-  if (!S.ch[i]) return null; S.ch[i]--; const c = CHEST[i], out = [], roll = ([a, b]) => a + r() * (b - a); out.push(['c', r10(roll(c.g))]);
+  if (!S.ch[i]) return null; S.ch[i]--; const neu = teile(S, i, r); const c = CHEST[i], out = [], roll = ([a, b]) => a + r() * (b - a); out.push(['c', r10(roll(c.g))]);
   for (const h of shuffle(S.own.filter(h => level(S.xp[h]) < 50), r).slice(0, c.k)) out.push(['x', h, r10(roll(c.x) / c.k)]);
   const m = META.filter(m => m.c < 200 && S.up[m.id] < m.max); if (m.length && r() < c.rune) out.push(['r', m[r() * m.length | 0].id]);
   const no = HEROES.filter(h => !S.own.includes(h.id)); if (no.length && r() < c.hero) out.push(['h', no.sort((a, b) => a.price - b.price)[r() * Math.min(4, no.length) | 0].id]);
-  for (const w of out) grant(S, w); return out }
+  for (const w of out) grant(S, w); out.splice(1, 0, ...neu.map(id => ['g', id, S.gear[id][0] === 1 && !S.gear[id][1] ? 1 : 0])); return out }
 
 // ---------- Shop ---------- Angebot: {k: 'l' Stufen | 'u' Held | 'r' Rune | 'g' Geschenk, id, n, p Preis, w alter Preis, b gekauft}
 const heroDeal = (S, h, n, off) => { const l = level(S.xp[h.id]); if (!S.own.includes(h.id)) return {k: 'u', id: h.id, n: 1, w: h.price, p: r10(h.price * (1 - off)), b: 0};
