@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '10.3', t: 'Neues Logo', l: [
+    ['Neu', 'Komplett neu modelliertes Logo: RUNE mit leuchtenden Fugen, TOWER aus Gold mit Portal im O und einer Krone aus Kristallen'],
+    ['Besser', 'Der Start-Knopf hat jetzt einen Goldrahmen, Lichtkante, Glanz und zwei Edelsteine und lässt sich tiefer eindrücken'],
+    ['Besser', 'Das gleiche Logo steht jetzt auch im Menü'],
+  ]},
   {v: '10.2', t: 'Neues Startbild', l: [
     ['Neu', 'Komplett neues Startbild mit deinen Helden vor dem großen Turm, tagsüber bei Abendsonne und nachts bei Vollmond'],
     ['Neu', 'Alles bewegt sich: Helden atmen, Ember schwebt, Wolken ziehen, und das Bild folgt leicht deinem Finger'],

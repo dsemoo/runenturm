@@ -58,7 +58,7 @@ Nach jeder Formänderung muss die Figur neu gebacken werden, sonst passen Netz u
 
 ## Oberfläche (seit 8.0)
 - Knöpfe sind glatt gezeichnet (CSS `.bt`), nie modelliert oder rissig: dunkler Umriss `--o`, zwei Farbstufen, Glanz oben, dicke Unterkante. Arten: blau = weiter, `.p` gold = Hauptaktion und Belohnung, `.g` grün = bestätigen, `.r` rot = Gefahr, grau = gesperrt. Gedrückt sinkt der Knopf ein.
-- Schrift: Lilita One für Knöpfe, Titel, Zahlen (mit Umriss `--ol`), Alegreya Sans für Fließtext, Grenze Gotisch nur für das Logo.
+- Schrift: Lilita One für Knöpfe, Titel, Zahlen (mit Umriss `--ol`), Alegreya Sans für Fließtext, das Logo ist ein Bild (Klasse `.lg`).
 - Flächen: Blauviolett (#4a4f94 bis #34376f), Umriss #140f20, Felder #191a3a. Kein Braun-Schwarz. Türkis = Splitter und Magie.
 - Symbole: modelliert in `tools/ui/ui3d.py` (Blender), mit Umriss gepackt von `atlas.py` nach `src/art/ico.webp`. Reihenfolge in `src/icons.js` und `atlas.py` muss gleich sein.
 - Runen, Attacken, Ultimates, Rollen und Räume: modelliert in `tools/ui/runen.py` (83 Stück), gepackt von `runenbogen.py` nach `src/art/sym.webp`. Namen und Reihenfolge stehen nur in `SYM` in `src/icons.js`. Neues Symbol: Funktion in `runen.py`, Name hinten an `SYM`, rendern, packen. Aufruf im Spiel: `sym('r_hp')`. Strichzeichnungen nur noch für reine Bedienzeichen (Pfeile, Ton, Vollbild).
@@ -148,3 +148,8 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 - Vier Stapel in `src/fig/start/<a|b>_<hoch|quer>/`: a = Abend (7 bis 18 Uhr), b = Nacht. Je Ebene eine WebP, Lage in Prozent in `lage.json` (kommt beim Bauen in `index.html`).
 - Gerechnet mit `tools/welt/ebenen.py` (Szenen in `orte.py`, feine Modelle im privaten Modell-Repo, `pc.py` für die Grafikkarte). Reihenfolge der Ebenen = Reihenfolge der `marke()`-Aufrufe, hinten zuerst.
 - `#splash0` und `#splash1` zeigen Abend und Nacht zum Testen.
+
+## Logo und Start-Knopf (10.3)
+- `tools/logo/logo.py <Breite> <Proben>` rechnet das Logo (Skranji, freie Lizenz OFL liegt daneben) in Cycles: Abstandsfeld je Zeile wird zum Relief, Kristallkrone aus `tools/welt/kit.py`. Ergebnis als `src/art/logo.webp`, 1500 48 dauert gut eine Minute.
+- Startbild und Menü nutzen beide `.lg`. Bei neuer Bildgröße `aspect-ratio` anpassen.
+- `#sgo`: Umriss, Sockel, Goldrahmen, Fläche, Glanz und zwei Edelsteine, alles glattes CSS. Höhe über `--h`, sinkt 9 px ein.
