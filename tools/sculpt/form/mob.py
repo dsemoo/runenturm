@@ -24,3 +24,8 @@ def zacke(q,o,L,r,ecken=3): # Kristall: sechseckiger Schaft mit Spitze
     return custom(f,tuple(q+o*L*.4),L*.8)
 def feder(q,o,b,L,w,d=.20,bog=.06): # Feder: Ansatz q, Richtung o, Flächennormale b, Kiel leicht gebogen
     q=V(*q); o=nz(V(*o)); b=V(*b); b=nz(b-o*(b@o)); return tube([tuple(q-o*L*.06),tuple(q+o*L*.30+b*L*bog),tuple(q+o*L*.68+b*L*bog*.8),tuple(q+o*L*.90),tuple(q+o*L-b*L*bog*.6)],[w*.55,w*.95,w,w*.62,.005],8,(tuple(b),d),.14,2,tuple(b))
+def band(c,rx,rz,h,t=.016,kipp=(0,0),dy=0): # Binde oder Gürtel: elliptischer Streifen um die Hochachse, schräg gezogen
+    c=V(*c); return custom(lambda p:smax(np.abs(np.sqrt(((p[...,0]-c[0])/rx)**2+((p[...,2]-c[2])/rz)**2)-1)*min(rx,rz)-t,np.abs(p[...,1]-c[1]-kipp[0]*(p[...,0]-c[0])-kipp[1]*(p[...,2]-c[2]))-h,.007)*.85,tuple(c),max(rx,rz)+h+max(map(abs,kipp))*max(rx,rz)+.04)
+def wickel(s,a,b,r0,r1,n,bone,t=.014,ph=0.): # Binden um ein Glied von a nach b, abwechselnd gekippt
+    a,b=V(*a),V(*b); u=nz(b-a); q=nz(np.cross(u,V(0,0,1)))
+    for i in range(n): f=(i+.5)/n; k=nz(u+q*(.30 if i%2 else -.22)+V(0,0,.12*np.sin(i*2+ph))); c=a+(b-a)*f; r=r0+(r1-r0)*f; h=ln(b-a)/n*.56; s.add(custom(lambda p,c=c,k=k,r=r,h=h:(lambda w:smax(np.abs(ln(w-(w@k)[...,None]*k)-r)-t,np.abs(w@k)-h,.007)*.85)(p-c),tuple(c),r+h+t),bone,.003)

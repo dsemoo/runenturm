@@ -1,5 +1,12 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '8.9', t: 'Jetzt ist jeder Gegner neu modelliert', l: [
+    ['Neu', 'Pillow Fort: Ringelsocke mit Reißverschluss-Maul, grimmiger Knopf mit Fingerhut, Plüschhase mit Karotten-Morgenstern und Nadelwichtel mit Garnrollenhut'],
+    ['Neu', 'Beast Enclosure: Mandrill mit Bananenkette, Schlange mit gestohlenem Tropenhelm, gepanzertes Nashorn mit Vogel auf dem Rücken und ein Geier mit Serviette'],
+    ['Neu', 'Gable Town: Gossenratte mit Dosenhelm, Stadtwächter mit Riesenschnurrbart, Waschbär-Dieb und ein Zwerg mit grinsender Bombe'],
+    ['Neu', 'Sun Pyramid: Mumie mit Glubschauge, goldener Skarabäus, Schakalwächter mit Sichelstab und ein Ibis-Priester'],
+    ['Neu', 'Rune Heart: Maskengeist mit gefangener Seele, Augentyrann an der Kette, Sternenfresser und ein Kristallgolem'],
+    ['Neu', 'Mimic ist jetzt eine richtig gefräßige Schatztruhe und Goldi schleppt einen Sack voller Edelsteine']]},
   {v: '8.8', t: '26 neue Gegner in neun Türmen', l: [
     ['Neu', 'Frost Spire: Eiswikinger mit Kristallen auf der Schulter und ein Frostwolf mit wilder Mähne'],
     ['Neu', 'Jungle Temple: Platzpilz mit Lunte auf dem Hut und eine Gruftspinne mit Totenschädel auf dem Rücken'],
