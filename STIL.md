@@ -53,3 +53,18 @@ Nach jeder Formänderung muss die Figur neu gebacken werden, sonst passen Netz u
 
 ## Tageszeit
 - `mood()` in src/world.js: Ebene 1-5 Tag, 6-10 Dämmerung, 11-15 Nacht. Warme Böden dämmern violett statt orange, damit rote Warnflächen lesbar bleiben.
+
+## Oberfläche (seit 8.0)
+- Knöpfe sind glatt gezeichnet (CSS `.bt`), nie modelliert oder rissig: dunkler Umriss `--o`, zwei Farbstufen, Glanz oben, dicke Unterkante. Arten: blau = weiter, `.p` gold = Hauptaktion und Belohnung, `.g` grün = bestätigen, `.r` rot = Gefahr, grau = gesperrt. Gedrückt sinkt der Knopf ein.
+- Schrift: Lilita One für Knöpfe, Titel, Zahlen (mit Umriss `--ol`), Alegreya Sans für Fließtext, Grenze Gotisch nur für das Logo.
+- Flächen: Blauviolett (#4a4f94 bis #34376f), Umriss #140f20, Felder #191a3a. Kein Braun-Schwarz. Türkis = Splitter und Magie.
+- Symbole: modelliert in `tools/ui/ui3d.py` (Blender), mit Umriss gepackt von `atlas.py` nach `src/art/ico.webp`. Reihenfolge in `src/icons.js` und `atlas.py` muss gleich sein.
+- Variablen in `.bt` heißen `--ba --bb --lp`, weil `--l --r --t --b` die Ränder des Bildschirms sind.
+
+## Materialien der Figuren (src/stoffe.js)
+- Kein Shader für alles: zwölf Stoffe (glatt, haut, leder, holz, eisen, gold, stoff, haar, horn, schuppen, glut, auge) mit eigener Zeile in `STOFFE`. Jede Ecke einer Figur trägt ihre Klasse im vierten Byte der Normalen. Die Werte werden im Eckshader nachgeschlagen und laufen weich ineinander.
+- Bausteine: `weich` (Licht läuft um Rundungen, Hautschimmer), `flaum` (Saum von Fell und Stoff), `spitz` (Spitzlicht, bei Haar als Band), `puls` (Runen atmen), `farbe` (Sättigung und Streuung). Neue Wirkung = neuer Baustein, nicht Sonderfälle im Hauptteil.
+- Feinabstimmung je Figur in `FIGUR`: farbe, rau, metall, relief, glanz, rand, leuchten, streu. Fehlende Werte kommen aus `BASIS`.
+- Farbe, Rauheit, Metall und Leuchten kommen weiter aus den gebackenen Texturen `_c`, `_n`, `_o`. Keine zusätzlichen Texturen je Stoff, keine zusätzlichen Zeichenaufrufe.
+- Neue oder neu gebackene Figur: nach `pack.py` immer `tools/sculpt/klassen.py <id>` laufen lassen. Figuren ohne Klassen gelten als `glatt`.
+- Kein Comic-Umriss, kein harter Stufenschatten.

@@ -1,4 +1,5 @@
 // Geometrie-Baukasten: Grundformen, Sammel-Puffer (Batch) und Knochen-Figuren (Rig)
+import {figur, KOPF_V, ECKE, KOPF_F, LICHT} from './stoffe.js';
 import * as T from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
@@ -109,17 +110,18 @@ export function studio(R) { const s = new T.Scene(), add = (c, k, w, h, x, y, z)
   add(0xffe9c8, 9, 7, 5, 6, 8, 7); add(0xfff4e4, 6, 2, 9, -9, 3, 5); add(0xa58bff, 7, 2.5, 10, -7, 3, -8); add(0x8fd0ff, 5, 2.5, 10, 9, 2, -6); add(0xffa766, 1.6, 9, 4, 0, -8, 5);
   const p = new T.PMREMGenerator(R); STUDIO.t = p.fromScene(s, .02).texture; p.dispose(); s.traverse(o => { o.geometry?.dispose(); o.material?.dispose() }) }
 export const WIND = {value: 0}, WET = {value: 0}, SNOW = {value: 0};
-export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, tintP = 0, world = false, maps} = {}) {
-  const M = new T.MeshStandardMaterial(maps ? {map: maps.c, normalMap: maps.n, normalScale: new T.Vector2(1, -1), roughnessMap: maps.o, roughness: 1} : {vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}, uWet: WET, uSnow: SNOW, uWind: WIND};
+export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, tintP = 0, world = false, maps, id} = {}) {
+  const M = new T.MeshStandardMaterial(maps ? {map: maps.c, normalMap: maps.n, normalScale: new T.Vector2(1, -1), roughnessMap: maps.o, roughness: 1} : {vertexColors: true, roughness: .78}), u = {uRim: {value: new T.Color(rim).multiplyScalar(rimP)}, uFlash: {value: flash}, uTint: {value: new T.Color(tint)}, uTintP: {value: tintP}, uNoise: {value: noiseTex()}, uWet: WET, uSnow: SNOW, uWind: WIND}, F = maps && figur(id);
+  if (F) { Object.assign(u, F.u); M.normalScale.multiplyScalar(F.f.relief) }
   if (maps && STUDIO.t) { M.envMap = STUDIO.t; M.envMapIntensity = STUDIO.p }
   M.userData.u = u; if (maps) M.defines = {...M.defines, SCULPT: 1}; if (world) M.defines = {...M.defines, WORLDN: 1};
   M.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n\n#ifndef SCULPT\nattribute vec2 fx;varying vec2 vFx;\n#endif\nvarying vec3 vWp;uniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifndef SCULPT\nvFx=vec2(fx.x,max(fx.y,0.));\n#endif\n#ifdef WORLDN\nif(fx.y<0.){float wa=uWind*1.7+position.x*.35+position.z*.5;transformed.xz-=fx.y*vec2(sin(wa)+.45*sin(wa*2.7),.7*cos(wa*1.3)+.35*sin(wa*3.1));}\n#endif\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef SCULPT\nvec2 vFx;\n#else\nvarying vec2 vFx;\n#endif\nvarying vec3 vWp;uniform vec3 uRim,uTint;uniform float uFlash,uTintP;uniform sampler2D uNoise;uniform float uWet,uSnow;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n\n#ifdef SCULPT\n' + KOPF_V + '\n#else\nattribute vec2 fx;varying vec2 vFx;\n#endif\nvarying vec3 vWp;uniform float uWind;').replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef SCULPT\n' + ECKE + '\n#else\nvFx=vec2(fx.x,max(fx.y,0.));\n#endif\n#ifdef WORLDN\nif(fx.y<0.){float wa=uWind*1.7+position.x*.35+position.z*.5;transformed.xz-=fx.y*vec2(sin(wa)+.45*sin(wa*2.7),.7*cos(wa*1.3)+.35*sin(wa*3.1));}\n#endif\nvWp=(modelMatrix*vec4(position,1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n#ifdef SCULPT\nvec2 vFx;\n' + KOPF_F + '\n#else\nvarying vec2 vFx;\n#endif\nvarying vec3 vWp;uniform vec3 uRim,uTint;uniform float uFlash,uTintP;uniform sampler2D uNoise;uniform float uWet,uSnow;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         #ifdef SCULPT
-        vFx=texture2D(roughnessMap,vRoughnessMapUv).rb*vec2(1.8,1.);
+        vFx=texture2D(roughnessMap,vRoughnessMapUv).rb*vec2(1.8*uG.x*puls(vWp.y),uF.y);diffuseColor.rgb=farbe(diffuseColor.rgb,texture2D(uNoise,vRoughnessMapUv*3.).r);
         #endif
         #ifdef WORLDN
         float nz=texture2D(uNoise,vWp.xz*.17+vWp.y*.13).r+texture2D(uNoise,vWp.xz*.61+vWp.y*.37).r;diffuseColor.rgb*=mix(.62+nz*.42,1.,vFx.x);
@@ -135,20 +137,20 @@ export function mkMat({rim = 0x8fb4ff, rimP = .5, flash = 0, tint = 0xffffff, ti
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.82,.89,1.),flo*uSnow*smoothstep(.42,.62,texture2D(uNoise,vWp.xz*.29).r)*.75);
         #endif
         diffuseColor.rgb=mix(diffuseColor.rgb,uTint*(.65+1.3*dot(diffuseColor.rgb,vec3(.3,.55,.15))),uTintP);diffuseColor.rgb*=1.-min(vFx.x*.6,.85);`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifndef SCULPT\nroughnessFactor=mix(roughnessFactor,.34,vFx.y);\n#endif\n#ifdef WORLDN\nroughnessFactor=mix(roughnessFactor,.12,uWet*(1.-smoothstep(.12,.3,vWp.y))*smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r));\n#endif')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n#ifdef SCULPT\nroughnessFactor=clamp(roughnessFactor*uF.x+vB.w,.08,1.);\n#else\nroughnessFactor=mix(roughnessFactor,.34,vFx.y);\n#endif\n#ifdef WORLDN\nroughnessFactor=mix(roughnessFactor,.12,uWet*(1.-smoothstep(.12,.3,vWp.y))*smoothstep(.45,.6,texture2D(uNoise,vWp.xz*.11).r));\n#endif')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor=vFx.y*.8;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         #ifdef SCULPT
         vec3 gc=diffuseColor.rgb*4.;
-        #define RIMK .35
+        #define RIMK (.16+.34*saturate(.55+.6*dot(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz)))*vB.z*uF.w
         #else
         vec3 gc=vColor.rgb;
         #define RIMK 1.
         #endif
-        float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=gc*min(vFx.x*.62,1.05)+uRim*rm*RIMK+uFlash*vec3(1.,.93,.85);`);
+        float rm=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=gc*min(vFx.x*.62,1.05)+uRim*rm*RIMK+uFlash*vec3(1.,.93,.85);`).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n#ifdef SCULPT\n' + LICHT + '#endif');
   };
   return M;
 }
 const LOOK = {norm: {}, flash: {flash: .85}, ice: {rim: 0xbdf3ff, rimP: 1.5, tint: 0x7fd6ff, tintP: .85}, fire: {rim: 0xff7a1c, rimP: 1.7}, elite: {rim: 0xffb02e, rimP: 2.2}, rage: {rim: 0xff2a2a, rimP: 1.9}};
-export const looks = maps => Object.fromEntries(Object.entries(LOOK).map(([k, o]) => [k, mkMat({...o, maps})]));
+export const looks = (maps, id) => Object.fromEntries(Object.entries(LOOK).map(([k, o]) => [k, mkMat({...o, maps, id})]));
 export const MAT = {...looks(), world: mkMat({rimP: 0, world: true})};

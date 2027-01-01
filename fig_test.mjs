@@ -8,6 +8,7 @@ for (const id of FIG) {
   for (const k of 'cno') { assert(existsSync(`src/fig/${id}_${k}.webp`), id + '_' + k); kb += readFileSync(`src/fig/${id}_${k}.webp`).length / 1024 }
   assert(n < 25000, `${id}: ${n} Punkte`); assert(Math.max(...g.index.array) < n, id + ' Index'); assert(g.index.count > 900, id + ' fast leer');
   const S = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array; for (let i = 0; i < S.length; i++) if (W[i]) assert(S[i] < r.bones.length, id + ' Knochen ' + S[i]);
+  const K = new Set(g.attributes.stoff.array); assert(Math.max(...K) < 12, id + ' Materialklasse'); if (TON.has(id)) assert(K.size > 4, id + ': Materialklassen fehlen, tools/sculpt/klassen.py laufen lassen');
   const A = box(g), B = box(r.geo); for (const v of ['min', 'max']) for (const a of 'xyz') assert(Math.abs(A[v][a] - B[v][a]) < (TON.has(id) ? .4 : .16), `${id} ${v}.${a}: ${A[v][a].toFixed(2)} statt ${B[v][a].toFixed(2)}, neu backen`);
 }
 const l = Array.from({length: MAX + 2}, (_, i) => ({i, seen: i * 1e4})); assert.deepEqual(idle(l, 6e4).map(r => r.i), [0, 1, 2]); assert.equal(idle(l.slice(0, MAX - 1), 1e9).length, 0); assert.equal(idle(l.map(r => ({seen: 9e9})), 9e9).length, 0);

@@ -6,7 +6,7 @@ export function parse(buf) {
   const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), g = new T.BufferGeometry(); let o = 4 + n;
   const q = new Uint16Array(buf, o, h.v * 4), p = new Float32Array(h.v * 3); o += h.v * 8; for (let i = 0; i < h.v; i++) for (let k = 0; k < 3; k++) p[i * 3 + k] = h.lo[k] + q[i * 4 + k] / 65535 * (h.hi[k] - h.lo[k]);
   const at = (name, A, s, norm) => { g.setAttribute(name, new T.BufferAttribute(new A(buf, o, h.v * s), s, norm)); o += h.v * s * A.BYTES_PER_ELEMENT };
-  g.setAttribute('position', new T.BufferAttribute(p, 3)); at('uv', Uint16Array, 2, true); at('normal', Int8Array, 4, true); at('skinIndex', Uint8Array, 4, false); at('skinWeight', Uint8Array, 4, true);
+  g.setAttribute('position', new T.BufferAttribute(p, 3)); at('uv', Uint16Array, 2, true); at('normal', Int8Array, 4, true); g.setAttribute('stoff', new T.BufferAttribute(g.attributes.normal.array.filter((_, i) => i % 4 === 3), 1)); /* viertes Byte = Materialklasse */ at('skinIndex', Uint8Array, 4, false); at('skinWeight', Uint8Array, 4, true);
   g.setIndex(new T.BufferAttribute(new Uint16Array(buf, o, h.i), 1)); return g;
 }
 // Gegen Ruckler: erst entpacken, dann lädt main.js die Texturen in kleinen Häppchen auf die Grafikkarte; die Figur erscheint, wenn alle oben sind
@@ -24,6 +24,6 @@ const live = [];
 function drop(r) { live.splice(live.indexOf(r), 1); r.sc.geo.dispose(); for (const m of Object.values(r.sc.mats)) m.dispose(); for (const t of Object.values(r.sc.maps)) t.dispose(); r.sc = undefined }
 export function preload(r) {
   r.seen = performance.now(); if (r.sc !== undefined || !FIG.has(r.id.split('~')[0]) || globalThis.location?.protocol === 'file:') return; // als lose Datei geöffnet gibt es nichts nachzuladen
-  r.sc = 0; load('fig/', r.id).then(a => { idle(live, performance.now()).forEach(drop); r.sc = {geo: a.geo, maps: a.maps, mats: looks(a.maps)}; live.push(r) }, () => {});
+  r.sc = 0; load('fig/', r.id).then(a => { idle(live, performance.now()).forEach(drop); r.sc = {geo: a.geo, maps: a.maps, mats: looks(a.maps, r.id.split('~')[0])}; live.push(r) }, () => {});
 }
 export function look(m, k) { const r = m.rig; preload(r); m.mesh.geometry = r.sc ? r.sc.geo : r.geo; m.mesh.material = r.sc ? r.sc.mats[k] : MAT[k] }

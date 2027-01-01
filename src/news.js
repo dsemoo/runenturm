@@ -1,5 +1,21 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '8.1', t: 'Echte Materialien', l: [
+    ['Grafik', 'Haut, Haar, Fell, Leder, Stoff, Eisen, Gold, Horn, Schuppen und Augen reagieren jetzt jeweils eigen auf Licht'],
+    ['Grafik', 'Haut schimmert an der Schattengrenze, Haar glänzt in seiner eigenen Farbe, Schuppen und Metall blitzen auf'],
+    ['Grafik', 'Runen und Kristalle an Figuren atmen sanft'],
+    ['Grafik', 'Alle 16 Helden und fünf Bosse haben die neuen Materialien, die übrigen Gegner folgen'],
+  ]},
+  {v: '8.0', t: 'Neue Oberfläche', l: [
+    ['Neu', 'Alle Knöpfe neu: glatt, mit dunklem Umriss, Glanz und dicker Unterkante. Gold ist die Hauptaktion, Blau führt weiter, Rot warnt'],
+    ['Neu', 'Hauptmenü neu geordnet: Held groß in der Mitte, Kämpfen direkt darunter, Shop, Truhen, Ruhm und Bestien als Leiste unten'],
+    ['Neu', 'Menü oben rechts mit Profil, Updates, Einstellungen und Vollbild'],
+    ['Grafik', '21 neue Symbole, alle in 3D modelliert: Truhen, Pokal, Amboss, Schriftrolle, Krone und mehr'],
+    ['Grafik', 'Eine Schrift und eine Farbwelt für alle Menüs, die Anzeige im Kampf, Runenkarten, Pause und Endbildschirm'],
+    ['Grafik', 'Zeichen auf Runen und Fähigkeiten sind kräftiger und besser lesbar'],
+    ['Grafik', 'Der Endbildschirm zeigt dein Action-Bild samt Skin'],
+    ['Fix', 'Hochkant überdecken die Runen nicht mehr den Namen der Ebene'],
+  ]},
   {v: '7.5', t: 'Shagfist und Icebeard neu modelliert', l: [
     ['Grafik', 'Shagfist: massiger Schneeaffe mit Zottelfell in Lagen, Hauern im Unterkiefer, abgebrochenem Horn, Eiskrallen und Schädelgürtel'],
     ['Grafik', 'Icebeard: blauer Eisriese mit Bart aus Eiszapfen, Hörnerhelm, Kristallen auf den Schultern, Fellkragen und einem riesigen Eishammer'],

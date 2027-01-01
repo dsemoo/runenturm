@@ -95,6 +95,7 @@ class Ton:
         for t,(f,c,R),k,b in s.o:
             if t=='+': lo=np.minimum(lo,c-R-.02); hi=np.maximum(hi,c+R+.02)
         if s.sym: lo[0]=-vox*2.5
+        if getattr(s,'zb',None): lo[2],hi[2]=s.zb
         n=np.ceil((hi-lo)/vox).astype(int)+1; g=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*vox for i in range(3)],indexing='ij'),-1).astype(F)
         d=s.field(g,lo,vox)
         if s.sym: # halbe Figur rechnen und spiegeln: Ebene liegt bei x=0 zwischen den Punkten
@@ -152,7 +153,7 @@ def platten(S,basis,h,fuge=.010,k=.030): # Schildkrötenplatten: Felder um die S
 def poly2(x,y,P): # vorzeichenrichtiger Abstand zu einem Vieleck in der Ebene
     P=np.array(P,F); d=np.full(x.shape,9.,F); s=np.ones(x.shape,F); j=len(P)-1
     for i in range(len(P)):
-        ex,ey=P[j]-P[i]; wx,wy=x-P[i][0],y-P[i][1]; h=np.clip((wx*ex+wy*ey)/(ex*ex+ey*ey),0,1); d=np.minimum(d,(wx-ex*h)**2+(wy-ey*h)**2); a=y>=P[i][1]; b=y<P[j][1]; c=ex*wy>ey*wx; s=np.where((a&b&c)|(~a&~b&~c),-s,s); j=i
+        ex,ey=P[j]-P[i]; wx,wy=x-P[i][0],y-P[i][1]; h=np.clip((wx*ex+wy*ey)/(ex*ex+ey*ey+1e-12),0,1); d=np.minimum(d,(wx-ex*h)**2+(wy-ey*h)**2); a=y>=P[i][1]; b=y<P[j][1]; c=ex*wy>ey*wx; s=np.where((a&b&c)|(~a&~b&~c),-s,s); j=i
     return s*np.sqrt(d)
 def klaue(s,kr,H,U,N,g=1.,n=3,kl=1.): # offene Hand: Ballen, gespreizte Finger mit zwei Gliedern, Daumen; kr: Ton für Krallen
     H=V(*H); h=lambda n_,u,z:tuple(H+(N*n_+U*u+V(0,0,z))*g); R=rot(0,0,float(np.arctan2(U[1],U[0]))); s.add(ell(h(0,.035,.005),(.100*g,.066*g,.112*g),R),'fore*',.05)

@@ -1,4 +1,5 @@
 // Effekte: Partikel, Trümmer, Bodenzeichen, Geschosse, Schadenszahlen, Kamerawackeln, Zeitlupe
+import {ZEIT} from './stoffe.js';
 import * as T from 'three';
 import {G, MAT} from './geo.js';
 const raw = h => new T.Color().setHex(typeof h === 'string' ? parseInt(h.slice(1), 16) : h, T.LinearSRGBColorSpace), R = Math.random;
@@ -71,7 +72,7 @@ const plane = new T.PlaneGeometry(2, 2, 14, 14).rotateX(-Math.PI / 2); // lokale
 
 export const FX = {
   hy: () => 0, setBridges(l) { for (let i = 0; i < 3; i++) { const q = l[i]; q ? (BR.a.value[i].set(q.x, q.z, q.ux, q.uz), BR.b.value[i].set(q.L, q.w, q.h)) : BR.b.value[i].set(1, 1, 0) } this.hy = !l.length ? () => 0 : (x, z) => { let y = 0; for (const b of l) { const u = (x - b.x) * b.ux + (z - b.z) * b.uz, v = Math.abs((x - b.x) * b.uz - (z - b.z) * b.ux); if (Math.abs(u) < b.L && v < b.w + .3) { const t = u / b.L; y = Math.max(y, b.h * (1 - t * t) ** 1.4) } } return y } },
-  uK: {value: 600}, uT: {value: 0}, shakeV: 0, stopT: 0, nums: [], decals: [], shots: {}, time: 0,
+  uK: {value: 600}, uT: ZEIT, shakeV: 0, stopT: 0, nums: [], decals: [], shots: {}, time: 0,
   init(scene, ov) {
     this.scene = scene; this.ov = ov; this.cx = ov.getContext('2d'); this.glow = new Points(1100, true); this.smoke = new Points(260, false); this.bolts = new Bolts(); scene.add(this.smoke.m, this.glow.m, this.bolts.m);
     this.deb = new T.InstancedMesh(inst('i'), new T.MeshStandardMaterial({roughness: .7}), 170); this.deb.castShadow = true; this.db = Array.from({length: 170}, () => ({t: 0})); this.di = 0;
@@ -116,7 +117,7 @@ export const FX = {
   // 2D-Ebene: Zahlen und Balken
   overlay(cam, dt, bars) {
     const c = this.cx; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.W, this.H); c.textAlign = 'center'; c.lineJoin = 'round'; bars(c);
-    for (const n of this.nums) { n.t += dt; n.x += n.vx * dt; n.y += dt * 1.9 * (1 - n.t / n.l * .6); const [x, y] = this.proj(cam, n.x, n.y, n.z), u = n.t / n.l, k = n.k * (u < .16 ? .5 + u * 5.6 : 1.4 - Math.min(.4, (u - .16) * 1.6)); c.globalAlpha = Math.min(1, (1 - u) * 3); c.font = `800 ${k | 0}px Alegreya,sans-serif`; c.lineWidth = Math.max(3, k * .2); c.strokeStyle = 'rgba(12,8,18,.85)'; c.strokeText(n.s, x, y); c.fillStyle = n.c; c.fillText(n.s, x, y) }
+    for (const n of this.nums) { n.t += dt; n.x += n.vx * dt; n.y += dt * 1.9 * (1 - n.t / n.l * .6); const [x, y] = this.proj(cam, n.x, n.y, n.z), u = n.t / n.l, k = n.k * (u < .16 ? .5 + u * 5.6 : 1.4 - Math.min(.4, (u - .16) * 1.6)); c.globalAlpha = Math.min(1, (1 - u) * 3); c.font = `400 ${k | 0}px Lilita,sans-serif`; c.lineWidth = Math.max(3, k * .2); c.strokeStyle = 'rgba(12,8,18,.85)'; c.strokeText(n.s, x, y); c.fillStyle = n.c; c.fillText(n.s, x, y) }
     c.globalAlpha = 1; this.nums = this.nums.filter(n => n.t < n.l) },
   clear() { for (const e of [...this.decals]) this.drop(e); this.nums.length = this.bolts.l.length = 0; for (const p of [this.glow, this.smoke]) for (const d of p.d) d.t = 0; for (const d of this.db) d.t = 0 },
 };
