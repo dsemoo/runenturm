@@ -92,16 +92,17 @@ export const FX = {
   debris(x, y, z, col, n = 7, sp = 5) { for (let i = 0; i < n; i++) { const d = this.db[this.di = (this.di + 1) % 170], a = R() * 6.283, s = sp * (.3 + R() * .8); Object.assign(d, {x, y: y + R() * .5, z, vx: Math.cos(a) * s, vy: 3 + R() * 5, vz: Math.sin(a) * s, r: R() * 6, w: (R() - .5) * 18, t: .9 + R() * .6, s: .1 + R() * .17}); this.deb.setColorAt(this.di, tc.set(col).multiplyScalar(.7 + R() * .5)) } this.deb.instanceColor.needsUpdate = true },
   boom(x, z, r, col, y = .5) { this.decal({m: 3, x, z, r: r * 1.25, c: col, life: .38, add: 1}); this.decal({m: 6, x, z, r: r * 1.3, c: col, life: .3, add: 1, a: 1.2}); this.burst(x, y, z, col, 12 + r * 5, 3 + r * 2.2, .55 + r * .12, .55); this.puff(x, .3, z, 0x6a6078, 4, r * 1.5, r * .7); this.flash(x, 1.4, z, col, 26 + r * 8) },
   bolt(x1, z1, x2, z2, col = 0x9fd8ff) { const c = raw(col); this.bolts.add(x1, z1, x2, z2, c); this.burst(x2, 1, z2, col, 7, 5, .6, .28, {g: 4, k: 4}); this.flash(x2, 1.4, z2, col, 18) },
-  flash(x, y, z, col, p) { if (p < this.light.intensity) return; this.light.position.set(x, y, z); this.light.color.set(col); this.light.intensity = p },
+  // gedeckelt und von oben: das Licht betont den Treffer, ohne die Figuren auszubleichen
+  flash(x, y, z, col, p) { p = Math.min(p, 42); if (p < this.light.intensity) return; this.light.position.set(x, Math.max(y, 3.4), z); this.light.color.set(col); this.light.intensity = p },
   shakeK: 1, showNum: true,
   shake(a) { this.shakeV = Math.min(1.1, Math.max(this.shakeV, a * this.shakeK)) },
   stop(s) { this.stopT = Math.max(this.stopT, s) },
   // ---------- Bodenzeichen ----------
   decal(o) {
     let d = this.free?.pop(); if (!d) { d = new T.Mesh(plane, new T.ShaderMaterial({vertexShader: DV, fragmentShader: DF, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: {bA: BR.a, bB: BR.b, m: {value: 0}, p: {value: 0}, h: {value: 1}, a: {value: 1}, ad: {value: 0}, t: this.uT, st: {value: 0}, lin: uLin, c: {value: new T.Color()}}})); d.frustumCulled = false; this.scene.add(d) }
-    const u = d.material.uniforms; u.m.value = o.m; u.p.value = 0; u.st.value = o.st || 0; u.h.value = o.m === 3 ? Math.min(.14, .5 / o.r) : o.h ?? 1; u.a.value = o.a ?? 1; u.ad.value = o.add ? (o.flip ? 4 : 6) : 0; u.c.value.copy(raw(o.c)); d.position.set(o.x, o.y ?? .05 + this.decals.length % 9 * .004, o.z); d.rotation.set(0, o.dir || 0, 0);
+    const u = d.material.uniforms; u.m.value = o.m; u.p.value = 0; u.st.value = o.st || 0; u.h.value = o.m === 3 ? Math.min(.14, .5 / o.r) : o.h ?? 1; u.a.value = (o.a ?? 1) * (o.add && (o.m === 3 || o.m === 6) ? Math.min(1, 2.4 / o.r) ** .6 : 1); /* große Lichtwellen schwächer, sonst verschwinden die Figuren darin */ u.ad.value = o.add ? (o.flip ? 4 : 6) : 0; u.c.value.copy(raw(o.c)); d.position.set(o.x, o.y ?? .05 + this.decals.length % 9 * .004, o.z); d.rotation.set(0, o.dir || 0, 0);
     if (o.m === 2) { d.scale.set(o.w, 1, o.l / 2); d.position.x += Math.sin(o.dir) * o.l / 2; d.position.z += Math.cos(o.dir) * o.l / 2 } else d.scale.set(o.r, 1, o.r);
-    d.renderOrder = o.m === 7 ? 1 : o.add ? 4 : 3; d.visible = true; const e = {d, t: 0, life: o.life, m: o.m, a: o.a ?? 1, ...(o.ex || {})}; this.decals.push(e); return e },
+    d.renderOrder = o.m === 7 ? 1 : o.add ? 4 : 3; d.visible = true; const e = {d, t: 0, life: o.life, m: o.m, a: u.a.value, ...(o.ex || {})}; this.decals.push(e); return e },
   drop(e) { const i = this.decals.indexOf(e); if (i >= 0) { this.decals.splice(i, 1); e.d.visible = false; (this.free ||= []).push(e.d) } },
   // ---------- Geschosse und Beute (Instanzen) ----------
   shot(n, x, y, z, ry, sc, col, rx = 0, rz = 0) { const m = this.shots[n]; if (m.n >= m.instanceMatrix.count) return; dummy.position.set(x, y + this.hy(x, z), z); dummy.rotation.set(rx, ry, rz, 'YXZ'); if (sc.length) dummy.scale.set(...sc); else dummy.scale.setScalar(sc); dummy.updateMatrix(); m.setMatrixAt(m.n, dummy.matrix); m.setColorAt(m.n++, tc.set(col)) },

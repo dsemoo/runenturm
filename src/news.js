@@ -1,5 +1,15 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '8.8', t: '26 neue Gegner in neun Türmen', l: [
+    ['Neu', 'Frost Spire: Eiswikinger mit Kristallen auf der Schulter und ein Frostwolf mit wilder Mähne'],
+    ['Neu', 'Jungle Temple: Platzpilz mit Lunte auf dem Hut und eine Gruftspinne mit Totenschädel auf dem Rücken'],
+    ['Neu', 'Volcano Maw: Lavadrache, der noch die Eierschale als Helm trägt, und ein roter Oger mit Wagenrad als Schulterpanzer'],
+    ['Neu', 'Coral Depths: Krabbe mit Schatztruhe, Sturmqualle, Anglerfisch-Krieger mit Dreizack und ein Seeigel als lebende Mine'],
+    ['Neu', 'Sugar Castle: fieses Gummibärchen, Lebkuchensoldat mit Keksschild, Zuckerbäcker mit Eistütenhut und ein bissiges Macaron'],
+    ['Neu', 'Cloudhold: Sturmharpyie, Engel aus Marmor mit goldgeflickten Rissen, Wolkenlamm mit Glocke und eine wütende Gewitterwolke'],
+    ['Neu', 'Clockwork Citadel: Dampfwächter mit Zahnradhammer, Drohne mit Greifarmen, Schachtelteufel auf der Feder und ein lebender Blitzturm'],
+    ['Neu', 'Lumberjack Lodge: Biber mit Sägeblatt-Axt, Holzfäller mit Baumstamm auf dem Rücken, wütender Baumstumpf und eine Sägewespe'],
+    ['Besser', 'Ultis und Explosionen blenden nicht mehr: Helden und Gegner bleiben mitten im Effekt gut zu sehen']]},
   {v: '8.7', t: 'Die letzten neun Bosse und neue Gegner in Moss Crypt', l: [
     ['Neu', 'Gnaw neu geformt: Rattenkönig mit Gabelkrone und Käsezepter, zwei kleine Rattenwachen sitzen ihm auf den Schultern'],
     ['Neu', 'Granite neu geformt: Wasserspeier mit leuchtendem Kirchenfenster in der Brust und einem Taubennest auf dem Kopf'],
