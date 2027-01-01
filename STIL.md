@@ -84,3 +84,8 @@ Porträtlicht (in `LICHT`): eine neutrale Aufhellung aus Blickrichtung, nur auf 
 - src/gear.js: 24 Teile, je Platz 3 Common, 2 Rare, 2 Epic, 1 Legendary. `st` ändert Werte, `pk` ist die Startrune. Ein Teil darf für sich höchstens 16 % Stärke bringen (gear_test.mjs).
 - Gezogen wird nur aus Truhen (`DROP`), nie Teile, die nichts mehr nützen. Im Tagesturm wirkt es nicht.
 - Symbole `g_<id>` in tools/ui/runen.py. Rahmenfarbe = Seltenheit (`RAR`).
+
+## Magie-Effekte (seit 9.1)
+- Bodenzeichen `m: 9` Portalstrudel, `m: 10` Boss-Aura (fx.js, `FX.decal`). Auren nie rein additiv: Auf hellen Böden wären sie unsichtbar. Warnflächen liegen immer darüber.
+- `FX.dome` zeichnet Schutzblasen, höchstens 4 in einem Aufruf. Blau = Schild, Gold = Support. `ward` voll, Bulwarks bereiter Block schwächer.
+- Treffer-Blitz bei Bossen höchstens alle 0,34 s (`blitz` in game.js).

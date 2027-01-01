@@ -46,7 +46,7 @@ class Points {
     this.m.visible = any; for (const k of ['position', 'col', 'size', 'sh']) this.g.attributes[k].needsUpdate = true }
 }
 
-// ein Shader für alle flachen Zeichen: 0 Kreis-Warnung, 1 Kegel, 2 Linie, 3 Welle, 4 Hieb, 5 Runenkreis, 6 Schein, 7 Flüssigkeit
+// ein Shader für alle flachen Zeichen: 0 Kreis-Warnung, 1 Kegel, 2 Linie, 3 Welle, 4 Hieb, 5 Runenkreis, 6 Schein, 7 Flüssigkeit, 8 Ring, 9 Portalwirbel, 10 Boss-Aura
 export const uLin = {value: 1}; // 1 = direkt auf den Schirm, 2.2 = ins HDR-Bild
 // Bogenbrücken: Zeichen am Boden legen sich über den Bogen (a: Mitte+Richtung, b: halbe Länge, Breite, Höhe)
 const BR = {a: {value: [0, 1, 2].map(() => new T.Vector4())}, b: {value: [0, 1, 2].map(() => new T.Vector3())}};
@@ -63,10 +63,15 @@ float th=.1+.55*smoothstep(.9,0.,tl),b=smoothstep(1.-th,1.-th*.35,r)*smoothstep(
 b*=.5+.75*n2(vec2(r0*30.,an*1.6+3.));if(st>1.5&&st<2.5){float y=fract((1.-r0)*5.2);b=smoothstep(.42,.1,abs(y-.3))*step(.42,r0)*smoothstep(1.,.97,r0);core=smoothstep(.13,.02,abs(y-.3))*step(.42,r0)*lit;}al=min(1.,(b*lit*1.35+core*.8)*(1.-p*p))*smoothstep(0.,.1,e);k=mix(c.gbr*.55+c*.45,c*1.5,smoothstep(1.-th,.93,r));k=mix(k,vec3(1.),core);}
 else if(m<5.5){if(r>1.)discard;float s=an+t*.6,s2=an-t*.9;al=smoothstep(.035,.0,abs(r-.95))+smoothstep(.02,.0,abs(r-.74))+step(.5,fract(s*3.8197))*step(.2,fract(s*3.8197*4.))*smoothstep(.07,.05,abs(r-.845))*.8;al+=smoothstep(.03,0.,abs(r*cos(mod(s2,2.0944)-1.0472)-.36))*step(r,.73)*.8+.1*(1.-r);}
 else if(m<6.5){al=pow(max(0.,1.-r),2.);}
+else if(m>9.5){if(r>1.)discard;float q=n2(vec2(an*2.5465+t*.5,r*3.-t*1.3))*.6+n2(vec2(an*5.093-t*.7,r*6.-t*2.2))*.4,i=smoothstep(.3,.52,r);al=i*(smoothstep(1.,.5,r+q*.55)*.9+smoothstep(.06,0.,abs(r-.5-q*.16))*.5)*(.6+.4*h);k=mix(c*.66,mix(c*1.25,vec3(1.,.95,.85),.3),smoothstep(.3,.62,q));al=max(min(al,1.)*.85,smoothstep(1.,.3,r)*.5);}
+else if(m>8.5){if(r>1.)discard;float s=an*3.+log(r+.06)*5.5+t*2.6,q=n2(vec2(r*7.-t,an*2.5465))*.5,b=smoothstep(.1,.95,sin(s)*.5+.5+q*.35)*smoothstep(.1,.45,r);k=mix(c*.16,c,b);k=mix(k,vec3(.45,.95,1.),smoothstep(.72,1.05,sin(s+.9)*.5+.5+q*.3)*smoothstep(.2,.6,r)*.8);k=mix(k,vec3(1.),smoothstep(.3,0.,r)*(.75+.25*sin(t*5.)));k+=c*smoothstep(.1,0.,abs(r-.9));al=smoothstep(1.,.9,r)*.95;}
 else if(m>7.5){float i=h+(1.-h)*p;if(r>1.||r<h)discard;al=.16+.3*step(r,i)+.65*smoothstep(.95,.985,r)+.65*smoothstep(h+.05,h+.015,r)+.35*smoothstep(i-.1,i,r)*step(r,i);}
 else{float q=n2(w.xz*1.4+t*vec2(.25,.12))*.6+n2(w.xz*3.1-t*vec2(.2,.35))*.4;float e=r+(q-.5)*.28;if(e>1.)discard;al=smoothstep(1.,.86,e)*.92;k=mix(c*.42,c*1.15,smoothstep(.35,.75,q));k=mix(k,vec3(1.,.96,.8),smoothstep(.72,.86,q)*.6);k=mix(k,c*.25,smoothstep(.82,.95,e)*.7);}
-if(m<2.5||m>7.5){float f=smoothstep(.7,.78,p),bl=step(.5,fract(p*13.));al+=f*(.14+.22*bl);k=mix(k,vec3(1.,.93,.7),f*bl*.75);}
+if(m<2.5||m>7.5&&m<8.5){float f=smoothstep(.7,.78,p),bl=step(.5,fract(p*13.));al+=f*(.14+.22*bl);k=mix(k,vec3(1.,.93,.7),f*bl*.75);}
 al*=a;if(lin>1.)k=pow(max(k,0.),vec3(lin))*(ad>.5?1.7:m>6.5?1.25:1.);gl_FragColor=vec4(k*al,al*(ad>.5?(m>4.5&&m<5.5?1.:0.):1.));}`;
+// Schutzblase: heller Rand, Waben stereografisch aus Blickrichtung, ein Lichtstreif läuft darüber
+const DOM = `varying vec3 n,e,c;uniform float t,lin;void main(){vec3 N=normalize(n);float f=1.-max(0.,dot(N,normalize(e)));vec2 p=N.xy/(1.+max(N.z,0.))*4.5,r=vec2(1.,1.7320508),h=r*.5,a=mod(p,r)-h,b=mod(p-h,r)-h,g=dot(a,a)<dot(b,b)?a:b;
+float w=smoothstep(.4,.49,max(abs(g.x),dot(abs(g),r*.5))),s=smoothstep(.22,0.,abs(fract(N.y*.35-N.x*.2-t*.45)-.5)),al=pow(f,2.6)*.95+w*(.1+.55*s)*(.35+f)+.05;vec3 k=mix(c,vec3(length(c)*.75),pow(f,5.)*.7+w*s*.3)*1.15;gl_FragColor=vec4(pow(max(k,0.),vec3(lin))*al*1.3,al*.3*length(c));}`;
 const plane = new T.PlaneGeometry(2, 2, 14, 14).rotateX(-Math.PI / 2); // lokale z zeigt nach +z
 { const p = plane.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, 0) }
 
@@ -80,6 +85,7 @@ export const FX = {
     const gm = new T.MeshStandardMaterial({vertexColors: false, emissive: 0xffffff, emissiveIntensity: 0, roughness: .4}); gm.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.55;') };
     const mk = (n, g, c) => { const m = this.shots[n] = new T.InstancedMesh(g, gm, c); m.n = 0; m.castShadow = false };
     mk('orb', G.I, 180); mk('arrow', arrowGeo(), 90); mk('axe', axeGeo(), 24); mk('raven', ravenGeo(), 60); mk('gem', G.d, 140); mk('heart', G.heart, 20); mk('blade', bladeGeo(), 60);
+    { const m = this.shots.dome = new T.InstancedMesh(G.S, new T.ShaderMaterial({vertexShader: 'varying vec3 n,e,c;void main(){n=normalize(mat3(viewMatrix)*normal);c=instanceColor;vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);e=normalize(-p.xyz);gl_Position=projectionMatrix*p;}', fragmentShader: DOM, transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: {t: this.uT, lin: uLin}}), 4); m.n = 0; m.renderOrder = 4 }
     for (const m of [this.deb, ...Object.values(this.shots)]) { m.setColorAt(0, tc.set(0xffffff)); m.count = 0; m.frustumCulled = false; scene.add(m) }
   },
   // ---------- Partikel ----------
@@ -102,7 +108,7 @@ export const FX = {
     let d = this.free?.pop(); if (!d) { d = new T.Mesh(plane, new T.ShaderMaterial({vertexShader: DV, fragmentShader: DF, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: {bA: BR.a, bB: BR.b, m: {value: 0}, p: {value: 0}, h: {value: 1}, a: {value: 1}, ad: {value: 0}, t: this.uT, st: {value: 0}, lin: uLin, c: {value: new T.Color()}}})); d.frustumCulled = false; this.scene.add(d) }
     const u = d.material.uniforms; u.m.value = o.m; u.p.value = 0; u.st.value = o.st || 0; u.h.value = o.m === 3 ? Math.min(.14, .5 / o.r) : o.h ?? 1; u.a.value = (o.a ?? 1) * (o.add && (o.m === 3 || o.m === 6) ? Math.min(1, 2.4 / o.r) ** .6 : 1); /* große Lichtwellen schwächer, sonst verschwinden die Figuren darin */ u.ad.value = o.add ? (o.flip ? 4 : 6) : 0; u.c.value.copy(raw(o.c)); d.position.set(o.x, o.y ?? .05 + this.decals.length % 9 * .004, o.z); d.rotation.set(0, o.dir || 0, 0);
     if (o.m === 2) { d.scale.set(o.w, 1, o.l / 2); d.position.x += Math.sin(o.dir) * o.l / 2; d.position.z += Math.cos(o.dir) * o.l / 2 } else d.scale.set(o.r, 1, o.r);
-    d.renderOrder = o.m === 7 ? 1 : o.add ? 4 : 3; d.visible = true; const e = {d, t: 0, life: o.life, m: o.m, a: u.a.value, ...(o.ex || {})}; this.decals.push(e); return e },
+    d.renderOrder = o.m === 7 || o.m > 8 ? 1 : o.add ? 4 : 3; d.visible = true; const e = {d, t: 0, life: o.life, m: o.m, a: u.a.value, ...(o.ex || {})}; this.decals.push(e); return e },
   drop(e) { const i = this.decals.indexOf(e); if (i >= 0) { this.decals.splice(i, 1); e.d.visible = false; (this.free ||= []).push(e.d) } },
   // ---------- Geschosse und Beute (Instanzen) ----------
   shot(n, x, y, z, ry, sc, col, rx = 0, rz = 0) { const m = this.shots[n]; if (m.n >= m.instanceMatrix.count) return; dummy.position.set(x, y + this.hy(x, z), z); dummy.rotation.set(rx, ry, rz, 'YXZ'); if (sc.length) dummy.scale.set(...sc); else dummy.scale.setScalar(sc); dummy.updateMatrix(); m.setMatrixAt(m.n, dummy.matrix); m.setColorAt(m.n++, tc.set(col)) },
@@ -113,6 +119,8 @@ export const FX = {
     let n = 0; for (let i = 0; i < 170; i++) { const d = this.db[i]; if (d.t > 0) { d.t -= dt; d.vy -= 20 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.z += d.vz * dt; if (d.y < .1) { d.y = .1; d.vy *= -.42; d.vx *= .6; d.vz *= .6; d.w *= .5 } d.r += d.w * dt; n = i + 1 } const s = d.t > 0 ? d.s * Math.min(1, d.t * 3) : 0; dummy.position.set(d.x || 0, d.y || 0, d.z || 0); dummy.rotation.set(d.r || 0, (d.r || 0) * .7, 0); dummy.scale.set(s * 1.5, s, s); dummy.updateMatrix(); this.deb.setMatrixAt(i, dummy.matrix) } this.deb.count = n; this.deb.instanceMatrix.needsUpdate = true;
     for (const e of [...this.decals]) { e.t += dt; const u = e.d.material.uniforms, p = Math.min(1, e.t / e.life); u.p.value = p; if (e.m === 6 || e.m === 5) u.a.value = e.a * Math.min(1, (1 - p) * (e.m === 5 ? 4 : 1), e.m === 5 ? e.t * 4 : 1); if (e.m === 7) u.a.value = Math.min(1, e.t * 3, (e.life - e.t) * 2); if (e.t >= e.life) this.drop(e) }
   },
+  // Schutzblase: Farbe mal Stärke, jedes Bild neu gemeldet wie die Geschosse
+  dome(x, y, z, s, col, a) { const m = this.shots.dome; if (m.n >= 4) return; this.shot('dome', x, y, z, 0, s, 0); m.setColorAt(m.n - 1, tc.set(col).multiplyScalar(a)) },
   flush() { for (const m of Object.values(this.shots)) { m.count = m.n; m.n = 0; if (m.count) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true } } },
   proj(cam, x, y, z) { tv.set(x, y, z).project(cam); return [(tv.x * .5 + .5) * this.W, (-tv.y * .5 + .5) * this.H, tv.z] },
   // 2D-Ebene: Zahlen und Balken

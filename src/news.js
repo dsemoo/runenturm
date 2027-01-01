@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.1', t: 'Portale, Schutzblasen und Boss-Auren', l: [
+    ['Neu', 'Portale sind jetzt echte Strudel, in die man hineinsehen kann'],
+    ['Neu', 'Schutzschilde umgeben deinen Helden als Blase aus leuchtenden Waben. Bei Bulwark siehst du daran, ob Shield Wall bereit ist'],
+    ['Neu', 'Jeder Boss trägt eine Aura in seiner Farbe. Wird er wütend, wächst sie'],
+    ['Besser', 'Bosse leuchten bei schnellen Treffern nicht mehr dauernd weiß auf'],
+    ['Besser', 'Frost Spire, Sugar Castle und Cloudhold sind weniger grell, Figuren und rote Flächen sind klarer zu sehen']]},
   {v: '9.0', t: 'Inventar: Waffen, Rüstungen und Relikte', l: [
     ['Neu', 'Inventar: 24 Teile für Waffe, Rüstung und Relikt in vier Seltenheiten. Du findest sie in Truhen, sie wirken bei allen Helden'],
     ['Neu', 'Seltene Teile geben dir eine Rune mit, die du ab der ersten Ebene hast, zum Beispiel Twin Blade oder Phoenix Egg'],
