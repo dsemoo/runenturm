@@ -1,5 +1,12 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '7.2', t: 'Howl, Hiss und Sunny neu modelliert', l: [
+    ['Grafik', 'Howl ist jetzt ein echter Sturmwolf: lange Schnauze, dicke Mähne, buschige Rute, offener Mantel mit leuchtendem Saum, rotes Stirnband und lange Klingen über beiden Fäusten'],
+    ['Grafik', 'Hiss ist jetzt eine königliche Kobra: aufgerollter Schuppenleib, gespreizte Haube mit Augenflecken, Goldkrone, Totenkopf-Schultern und Seelenfeuer in beiden Händen'],
+    ['Grafik', 'Sunny ist jetzt ein stolzer Löwenritter: flammende Mähne, Sonnenkrone, goldener Panzer, Umhang mit Goldsaum und ein Kolben, der wie eine Sonne strahlt'],
+    ['Neu', 'Neue Action-Bilder für Howl, Hiss und Sunny'],
+    ['Skins', 'Royal Gold und Starfire färben bei Sunny jetzt auch die Mähne'],
+  ]},
   {v: '7.1', t: 'Flurry und Volt neu modelliert', l: [
     ['Grafik', 'Flurry ist jetzt ein echter Schnee-Yeti: dickes Strähnenfell, geschwungene Eishörner, Schal, breites Grinsen und lange Eiskrallen an beiden Fäusten'],
     ['Grafik', 'Volt ist jetzt ein glatt gebauter Sturmroboter: Gesicht auf dem Bildschirm, leuchtender Reaktor in der Brust, Blitzspulen auf dem Rücken, schwere Stahlhandschuhe und ein Speer mit Blitzklinge'],
