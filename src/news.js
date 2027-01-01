@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '7.4', t: 'Die ersten drei Bosse neu modelliert', l: [
+    ['Grafik', 'Skullking: Totenschädel mit hoher Krone, brennendes Seelenfeuer hinter den Rippen, Dornenschultern, zerrissener Mantel mit Goldsaum und ein riesiges Runenschwert'],
+    ['Grafik', 'Widow: schwebende Geisterbraut mit leuchtenden Tränen, Rosenkranz, langem Schleier, zerfetztem Kleid und Seelenlaterne'],
+    ['Grafik', 'Goop: tropfender Schleimkönig mit riesigem Maul, Pranken, verschluckten Knochen und einer Krone, die im Schleim steckt'],
+  ]},
   {v: '7.3', t: 'Fuse und Cleave neu modelliert', l: [
     ['Grafik', 'Fuse: gleicher frecher Goblin, viel feiner modelliert, mit riesigen Segelohren, Hakennase, Goldzahn, Schutzbrille, Dynamitbündel auf dem Rücken und einem Totenkopf auf der Riesenbombe'],
     ['Grafik', 'Cleave: gleicher Wikinger, viel feiner modelliert, mit geflochtenem Bart, Zähnefletschen, Hörnerhelm, Pelzumhang, gekreuzten Riemen und einer Runen-Doppelaxt'],

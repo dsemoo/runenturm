@@ -22,7 +22,7 @@ light((2.2,-3.2,3.2),260,(1,.9,.78),1.6); light((-3,-2,1.6),70,(.7,.75,1),2.5); 
 w=bpy.data.worlds.new('w'); sc.world=w; w.node_tree.nodes['Background'].inputs[0].default_value=(.30,.28,.42,1); w.node_tree.nodes['Background'].inputs[1].default_value=.55
 sc.render.engine='CYCLES'; sc.cycles.samples=14; sc.cycles.use_denoising=True; sc.render.film_transparent=False; sc.view_settings.view_transform='Khronos PBR Neutral'
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera=cam
-VW=dict(kopfh=((.75,-3.0,1.75),(0,-.25,1.42),62,700,640),ganz=((2.2,-6.4,1.7),(0,-.3,.95),50,700,640),vorn=((1.5,-5.2,1.5),(0,-.1,.82),50,700,640),kopf=((.55,-2.6,1.45),(0,-.25,1.27),70,700,640),hinten=((-1.8,4.6,1.9),(0,0,.85),50,560,560),seite=((4.5,-1.6,1.2),(0,-.1,.85),50,560,560),hand=((2.4,-1.9,.9),(1.0,0,.62),75,560,560),spiel=((0,-4.4,5.2),(0,0,.7),50,560,560))
+VW=dict(boss=((2.2,-7.0,2.1),(0,-.2,1.32),50,760,760),bossk=((1.0,-4.4,2.3),(0,-.3,1.95),62,760,760),bossh=((-2.6,8.2,2.6),(0,.1,1.3),50,760,760),kopfh=((.75,-3.0,1.75),(0,-.25,1.42),62,700,640),ganz=((2.2,-6.4,1.7),(0,-.3,.95),50,700,640),vorn=((1.5,-5.2,1.5),(0,-.1,.82),50,700,640),kopf=((.55,-2.6,1.45),(0,-.25,1.27),70,700,640),hinten=((-1.8,4.6,1.9),(0,0,.85),50,560,560),seite=((4.5,-1.6,1.2),(0,-.1,.85),50,560,560),hand=((2.4,-1.9,.9),(1.0,0,.62),75,560,560),spiel=((0,-4.4,5.2),(0,0,.7),50,560,560))
 for n in views:
     l,a,fl,X,Y=VW[n]; cam.location=l; cam.data.lens=fl; cam.rotation_euler=(Vector(a)-Vector(l)).to_track_quat('-Z','Y').to_euler(); sc.render.resolution_x=X; sc.render.resolution_y=Y; sc.render.filepath=out.replace('.png','_'+n+'.png'); bpy.ops.render.render(write_still=True)
 print('fertig',round(time.time()-t0,1),'s')
