@@ -146,6 +146,7 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 
 ## Startbild (10.2)
 - Vier Stapel in `src/fig/<start|platz>/<a|b>_<hoch|quer>/`: a = Abend (7 bis 18 Uhr), b = Nacht. Je Ebene eine WebP, Lage in Prozent in `lage.json` (kommt beim Bauen in `index.html`).
+- Lebendes Licht (11.4): `pc.py start_a 1170 2532 96 feuer` rechnet Embers Flamme als Streifen mit 16 Bildern (`feuer.webp`, Lage im sechsten Feld von lage.json). `tools/welt/glut.py src/fig` schneidet Fenster und Laternen als Leuchtmasken aus (`glut_*.webp`), style.css `.e-glut` lässt sie flackern. Nach jedem neuen Rendern beide Schritte wiederholen.
 - Gerechnet mit `tools/welt/ebenen.py` (Szenen in `orte.py`, feine Modelle im privaten Modell-Repo, `pc.py` für die Grafikkarte). Reihenfolge der Ebenen = Reihenfolge der `marke()`-Aufrufe, hinten zuerst.
 - `#splash0` und `#splash1` zeigen Abend und Nacht zum Testen.
 

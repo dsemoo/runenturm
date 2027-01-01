@@ -32,8 +32,8 @@ STUFE=[]
 def bande(hoch,H):
     z=lambda x,y:float(H(np.array([x]),np.array([y]))[0])+.08
     # (Held, x, y, Höhe des Felsens, Drehung, Größe); hinten zuerst = Reihenfolge der Ebenen
-    L=[('mage',-.45,4.0,3.0,.12,1.15),('bjorn',1.25,3.2,1.9,-.15,1.1),('shield',-1.5,1.6,1.75,.25,1.0),('archer',1.55,1.2,.5,-.3,1.05),('brokk',.30,-.5,0,0,1.0)] if hoch else [('oskar',-.75,2.0,1.15,.1,1.0),('grimm',1.15,2.1,1.15,-.1,1.0),('mage',-3.75,1.3,.9,.3,1.05),('bjorn',3.3,1.0,.5,-.3,1.05),('shield',-2.55,.3,.25,.22,1.0),('archer',1.9,.1,0,-.25,1.05),('brokk',0,-.5,0,0,1.1)]
-    for i,x,y,h,a,s in L: marke(i,lambda:held(i,(x,y,z(x,y)+h),a,s,i=='brokk' or bool(__import__('os').environ.get('FEIN')))); STUFE.append((x,y,z(x,y),h))
+    L=[('mage',-.45,4.0,3.0,.12,1.15),('bjorn',1.25,3.2,1.9,-.15,1.1),('shield',-1.5,1.6,1.75,.25,1.0),('archer',1.55,1.2,.5,-.3,1.05),('brokk',.30,-.5,0,0,1.0)] if hoch else [('oskar',-.75,2.0,1.15,.1,1.0),('grimm',1.15,2.1,1.15,-.1,1.0),('mage',-2.94,1.3,1.42,.2,1.05),('bjorn',3.3,1.0,.5,-.3,1.05),('shield',-2.55,.3,.25,.22,1.0),('archer',1.9,.1,0,-.25,1.05),('brokk',0,-.5,0,0,1.1)]
+    for i,x,y,h,a,s in L: marke(i,lambda:held(i,(x,y,z(x,y)+h),a,s,i=='brokk' or bool(__import__('os').environ.get('FEIN')))); STUFE.append((-3.75,1.3,z(-3.75,1.3),.9) if i=='mage' and not hoch else (x,y,z(x,y),h)) # quer fliegt Ember neben dem Fels, sonst verdeckt der Speer das Gesicht
     q=Kit()
     for x,y,z0,h in STUFE:
         if h: q.fels((x,y,z0+h-.62),(1.0,.9,.7),hexc('#8f86a4'),c=26); q.fels((x-.5,y-.5,z0+h-1.05),(.7,.6,.55),hexc('#857c9a')); q.fels((x+.5,y-.45,z0+h-1.1),(.7,.6,.55),hexc('#857c9a')); q.box((x,y,z0+h-.12),(1.25,1.15,.2),'stein',rot(0,0,U(0,1)),.08,hexc('#a89fba'))

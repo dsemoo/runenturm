@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '11.4', t: 'Feuer und Licht', l: [
+    ['Neu', 'Embers Feuer lodert jetzt auf dem Startbild wirklich, in jeder Ansicht und zu jeder Tageszeit'],
+    ['Neu', 'In den Fenstern des Turms, in den Häusern und in den Laternen flackert das Licht, auf dem Startbild und auf dem Dorfplatz'],
+  ]},
   {v: '11.3', t: 'Alles kurz und klein', l: [
     ['Neu', 'In den drei Welten stehen jetzt rote Fässer, blaue Kisten und Tonkrüge, die du zerschlagen kannst: einfach durchlaufen, hineinrollen oder mit Angriffen treffen'],
     ['Neu', 'Jedes zerbrochene Stück lädt deine Spezialattacke ein wenig auf. Manchmal steckt ein kleines Herz darin'],
