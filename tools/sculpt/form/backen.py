@@ -51,11 +51,14 @@ for k,t in fg.S.items():
     if m=='stoff': a=noise(v,85); b=noise(v,12); h=.0009*a; ton=(.90+.10*b+.08*a)[:,None]
     if m=='haar': a=noise(v,34); h=.0010*a; ton=(.90+.18*a)[:,None]
     if m=='schuppen': # gleichmäßige Zellen auf der Fläche: gewölbte Schuppen mit dunklen Fugen
-        from scipy.spatial import cKDTree; G=.030; _,i0=np.unique(np.floor(v/G).astype(int),axis=0,return_index=True); P=v[i0]
+        from scipy.spatial import cKDTree; G=getattr(fg,'SCHUPPE',.030); _,i0=np.unique(np.floor(v/G).astype(int),axis=0,return_index=True); P=v[i0]
         for _ in range(6): i1=cKDTree(P).query(v)[1]; z1=np.bincount(i1,minlength=len(P))[:,None]; P=(np.stack([np.bincount(i1,v[:,j],len(P)) for j in range(3)],1)/np.maximum(z1,1))[z1[:,0]>0]
-        d2=cKDTree(P).query(v,2)[0]; a=np.clip((d2[:,1]-d2[:,0])/(G*.55),0,1); a=a*(2-a); h=.0034*a; ton=(.66+.40*a)[:,None]; ro=ro+.22*(1-a[:,None])
+        d2=cKDTree(P).query(v,2)[0]; a=np.clip((d2[:,1]-d2[:,0])/(G*.55),0,1); a=a*(2-a); h=.0034*G/.030*a; ton=(.66+.40*a)[:,None]; ro=ro+.22*(1-a[:,None])
+    if m=='stein': # verwitterter Fels: Flecken, Körnung, feine Risse an unregelmäßigen Zellen
+        from scipy.spatial import cKDTree; P=np.random.default_rng(3).uniform(v.min(0),v.max(0),(int(np.prod(np.ptp(v,0))/.21**3)+8,3)); j=v+.035*(np.stack([noise(v+i*3.7,16) for i in range(3)],1)-.5); d2=cKDTree(P).query(j,2)[0]
+        a=noise(v,7); b=noise(v,34); g=noise(v,95); riss=np.clip(1-(d2[:,1]-d2[:,0])/.016,0,1)*np.clip((noise(v,5)-.42)*6,0,1); h=.0065*b+.0028*g-.011*riss; ton=((.66+.38*a+.20*b+.10*g)*(1-.45*riss))[:,None]; ro=np.clip(ro+.16+.10*(g[:,None]-.5),0,.97)
     if m=='horn': a=noise(v,30); ton=(.90+.14*a)[:,None]; h=.0008*a
-    kante=np.clip((cu-5)/30,0,1); fuge=np.clip((-cu-5)/34,0,1); v2=v+n*h[:,None]; KS={'haut':(.14,.40),'leder':(.42,.50),'holz':(.45,.5),'eisen':(.75,.55),'gold':(.55,.65),'stoff':(.34,.45),'haar':(.40,.34),'horn':(.10,.35),'schuppen':(.20,.40)}.get(m,(0,0)); src=getattr(t,'src',None) or t.col
+    kante=np.clip((cu-5)/30,0,1); fuge=np.clip((-cu-5)/34,0,1); v2=v+n*h[:,None]; KS={'haut':(.14,.40),'leder':(.42,.50),'holz':(.45,.5),'eisen':(.75,.55),'gold':(.55,.65),'stoff':(.34,.45),'haar':(.40,.34),'horn':(.10,.35),'stein':(.55,.55),'schuppen':(.20,.40)}.get(m,(0,0)); src=getattr(t,'src',None) or t.col
     cols=[];fx=[]
     for s in SK:
         q=tausch(src,s) if s else None; bc=fg.hexc(t.col) if q is None else np.clip(q[0],0,1); mt=max(t.metal,q[1][1] if q is not None else 0); gl=max(t.glow,.12*q[1][0] if q is not None else 0); bc=bc*(1-min(1,q[1][0])*np.array([.42,.10,.12])) if q is not None and not t.glow else bc # leuchtende Skins gedämpft, sonst verschwinden die Formen

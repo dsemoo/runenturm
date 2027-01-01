@@ -181,9 +181,8 @@ def aufbau(sc,L,w):
         md=o.modifiers.new('g','SMOOTH'); md.factor=.5; md.iterations=3
 def kamera(sc,bx,hy,W,H):
     c=bpy.data.cameras.new('c'); c.type='ORTHO'; c.ortho_scale=2*max(bx,hy); o=bpy.data.objects.new('c',c); sc.collection.objects.link(o); o.location=(0,-9,0); o.rotation_euler=(pi/2,0,0); sc.camera=o; sc.render.resolution_x=W; sc.render.resolution_y=H; return o
-if __name__=='__main__':
-    out=sys.argv[1]
-    for n in sys.argv[2:]:
+def haupt(out,namen):
+    for n in namen:
         sc=szene(); L,w=SYMBOLE[n]()
         aufbau(sc,L,w); bpy.context.view_layer.update()
         # Symbol füllt das Quadrat
@@ -192,3 +191,4 @@ if __name__=='__main__':
             if o.type=='MESH': a=np.empty(len(o.data.vertices)*3,'f4'); o.data.vertices.foreach_get('co',a); mw=np.array(o.matrix_world); V_.append(a.reshape(-1,3)@mw[:3,:3].T+mw[:3,3])
         V_=np.concatenate(V_); lo,hi=V_.min(0),V_.max(0); s=max(hi[0]-lo[0],hi[2]-lo[2])/2*1.03; c=kamera(sc,s,s,256,256); c.location=((lo[0]+hi[0])/2,-9,(lo[2]+hi[2])/2)
         sc.render.filepath=f'{out}/{n}.png'; bpy.ops.render.render(write_still=True); print(n,round(time.time()-t0,1),'s',flush=True)
+if __name__=='__main__': haupt(sys.argv[1],sys.argv[2:])

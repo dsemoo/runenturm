@@ -2,7 +2,7 @@
 import numpy as np, sys, json, struct, os, shutil
 from scipy.spatial import cKDTree
 D='/tmp/claude-0/s/192687091805/scratchpad/sculpt/';O='/home/user/runenturm/src/fig/'
-K={k:i for i,k in enumerate('glatt haut leder holz eisen gold stoff haar horn schuppen glut auge'.split())}
+K={k:i for i,k in enumerate('glatt haut leder holz eisen gold stoff haar horn schuppen glut auge stein'.split())}
 def klassen(id):
     h=np.load(D+id+'_hi.npz'); m=np.load(D+id+'_m.npz'); A=np.array(json.load(open(D+id+'.json'))['A']).reshape(-1,4,4).transpose(0,2,1); v=h['v'][::3].astype(float)
     M=np.einsum('vb,bij->vij',h['w'][::3].astype(float),A); v=np.einsum('vij,vj->vi',np.linalg.inv(M),np.c_[v,np.ones(len(v))])[:,:3] # aus der Backhaltung in die Ruhehaltung

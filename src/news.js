@@ -1,5 +1,13 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '8.3', t: 'Drei neue Bosse und 83 Symbole', l: [
+    ['Neu', 'Emberaxe neu geformt: Schmiedestier mit Glutmähne, Ofenrost auf der Brust und glühender Doppelaxt'],
+    ['Neu', 'Ashwing neu geformt: Vulkandrache mit großen Schuppen, Lavarissen, zerrissenen Flügeln und Schlackekeule am Schwanz'],
+    ['Neu', 'Monolith neu geformt: zerborstene Wächterstatue mit Kristallkrone, goldenem Kern und kreisenden Runentafeln'],
+    ['Menü', '83 neue modellierte Symbole für alle Runen, zweiten Attacken, Ultimates, Rollen und Räume'],
+    ['Menü', 'Jede Ultimate hat jetzt ihr eigenes Symbol statt überall denselben Stern'],
+    ['Grafik', 'Neues Material Stein: matt, rissig und verwittert'],
+  ]},
   {v: '8.2', t: 'Triplemaw und Nightweb', l: [
     ['Neu', 'Triplemaw neu geformt: Löwe mit Flammenmähne, Ziegenkopf mit Glocke, Schlangenschwanz und zerrissener Drachenflügel'],
     ['Neu', 'Nightweb neu geformt: Spinnenkönigin mit Knochenkrone, Giftklauen, leuchtendem Netz und eingesponnenen Opfern'],

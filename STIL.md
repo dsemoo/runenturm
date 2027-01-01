@@ -59,10 +59,11 @@ Nach jeder Formänderung muss die Figur neu gebacken werden, sonst passen Netz u
 - Schrift: Lilita One für Knöpfe, Titel, Zahlen (mit Umriss `--ol`), Alegreya Sans für Fließtext, Grenze Gotisch nur für das Logo.
 - Flächen: Blauviolett (#4a4f94 bis #34376f), Umriss #140f20, Felder #191a3a. Kein Braun-Schwarz. Türkis = Splitter und Magie.
 - Symbole: modelliert in `tools/ui/ui3d.py` (Blender), mit Umriss gepackt von `atlas.py` nach `src/art/ico.webp`. Reihenfolge in `src/icons.js` und `atlas.py` muss gleich sein.
+- Runen, Attacken, Ultimates, Rollen und Räume: modelliert in `tools/ui/runen.py` (83 Stück), gepackt von `runenbogen.py` nach `src/art/sym.webp`. Namen und Reihenfolge stehen nur in `SYM` in `src/icons.js`. Neues Symbol: Funktion in `runen.py`, Name hinten an `SYM`, rendern, packen. Aufruf im Spiel: `sym('r_hp')`. Strichzeichnungen nur noch für reine Bedienzeichen (Pfeile, Ton, Vollbild).
 - Variablen in `.bt` heißen `--ba --bb --lp`, weil `--l --r --t --b` die Ränder des Bildschirms sind.
 
 ## Materialien der Figuren (src/stoffe.js)
-- Kein Shader für alles: zwölf Stoffe (glatt, haut, leder, holz, eisen, gold, stoff, haar, horn, schuppen, glut, auge) mit eigener Zeile in `STOFFE`. Jede Ecke einer Figur trägt ihre Klasse im vierten Byte der Normalen. Die Werte werden im Eckshader nachgeschlagen und laufen weich ineinander.
+- Kein Shader für alles: dreizehn Stoffe (glatt, haut, leder, holz, eisen, gold, stoff, haar, horn, schuppen, glut, auge, stein) mit eigener Zeile in `STOFFE`. Jede Ecke einer Figur trägt ihre Klasse im vierten Byte der Normalen. Die Werte werden im Eckshader nachgeschlagen und laufen weich ineinander.
 - Bausteine: `weich` (Licht läuft um Rundungen, Hautschimmer), `flaum` (Saum von Fell und Stoff), `spitz` (Spitzlicht, bei Haar als Band), `puls` (Runen atmen), `farbe` (Sättigung und Streuung). Neue Wirkung = neuer Baustein, nicht Sonderfälle im Hauptteil.
 - Feinabstimmung je Figur in `FIGUR`: farbe, rau, metall, relief, glanz, rand, leuchten, streu. Fehlende Werte kommen aus `BASIS`.
 - Farbe, Rauheit, Metall und Leuchten kommen weiter aus den gebackenen Texturen `_c`, `_n`, `_o`. Keine zusätzlichen Texturen je Stoff, keine zusätzlichen Zeichenaufrufe.

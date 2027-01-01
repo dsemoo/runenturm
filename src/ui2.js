@@ -3,7 +3,7 @@ import {HEROES, META, PERK, BIOMES, FOES, level} from './data.js';
 import {ROLES} from './roles.js';
 import * as RW from './rewards.js';
 import {PAGES, foe, stars, claimStar, open, NEED} from './codex.js';
-import {ico} from './icons.js';
+import {ico, sym} from './icons.js';
 import {sfx} from './audio.js';
 import {S, save} from './save.js';
 import {$, svg, PORT, toast} from './ui.js';
@@ -13,7 +13,7 @@ const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) 
 const nr = v => Math.round(v || 0).toLocaleString('de'), pick = l => l[Math.random() * l.length | 0], hex = v => '#' + v.toString(16).padStart(6, '0');
 const vis = id => !$(id).hidden, port = id => `<img src="${PORT[HX[id]]}" alt="">`;
 // Belohnung als [Bild, Titel, Text, Farbe]
-const view = w => w[0] === 'c' ? [ico('gem'), '+' + nr(w[1]), 'Runensplitter', '#3fe0ff'] : w[0] === 't' ? [ico('chest' + w[1]), RW.CHEST[w[1]].n, 'In „Truhen“ öffnen', RW.CHEST[w[1]].c] : w[0] === 'x' ? [port(w[1]), `+${nr(w[2])} XP`, HEROES[HX[w[1]]].name, HEROES[HX[w[1]]].col] : w[0] === 'h' ? [port(w[1]), HEROES[HX[w[1]]].name, 'Neuer Held!', '#ffb43a'] : (m => [svg(PERK[m.ic].ic, 'rune'), m.n, '+1 Stufe', '#c06bff'])(META.find(m => m.id === w[1]));
+const view = w => w[0] === 'c' ? [ico('gem'), '+' + nr(w[1]), 'Runensplitter', '#3fe0ff'] : w[0] === 't' ? [ico('chest' + w[1]), RW.CHEST[w[1]].n, 'In „Truhen“ öffnen', RW.CHEST[w[1]].c] : w[0] === 'x' ? [port(w[1]), `+${nr(w[2])} XP`, HEROES[HX[w[1]]].name, HEROES[HX[w[1]]].col] : w[0] === 'h' ? [port(w[1]), HEROES[HX[w[1]]].name, 'Neuer Held!', '#ffb43a'] : (m => [sym('r_' + m.ic, 'rune'), m.n, '+1 Stufe', '#c06bff'])(META.find(m => m.id === w[1]));
 
 // ---------- Belohnung zeigen ----------
 export function got(list, title, done) {
@@ -27,7 +27,7 @@ export function badges() { dayBtn(); const t = RW.todo(S, now()); for (const [k,
 // ---------- Shop ----------
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = s / 3600 | 0; return h ? `${h} Std. ${(s % 3600 / 60 | 0)} Min.` : `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}` };
 function deal(o, S) { if (o.k === 'u' && S.own.includes(o.id)) o.b = 1; const e = el('div', 'of pnl' + (o.b ? ' bo' : '')), h = HEROES[HX[o.id]], off = o.w > o.p ? Math.round((1 - o.p / o.w) * 100) : 0, m = o.k === 'r' && META.find(m => m.id === o.id), lv = h && level(S.xp[h.id]);
-  const [pic, t, d, c] = o.k === 'g' ? [ico('gift'), 'Tagesgeschenk', `${o.n} Splitter`, '#ff6a8a'] : o.k === 'r' ? [svg(PERK[m.ic].ic, 'rune'), m.n, m.d(1).replace(/\d+/, x => x) + ' mehr', '#c06bff'] : o.k === 'u' ? [port(o.id), h.name, `${ROLES[h.role].n} freischalten`, h.col] : [port(o.id), h.name, o.b ? `Jetzt Stufe ${lv}` : `Stufe ${lv} → ${Math.min(50, lv + o.n)}`, h.col];
+  const [pic, t, d, c] = o.k === 'g' ? [ico('gift'), 'Tagesgeschenk', `${o.n} Splitter`, '#ff6a8a'] : o.k === 'r' ? [sym('r_' + m.ic, 'rune'), m.n, m.d(1).replace(/\d+/, x => x) + ' mehr', '#c06bff'] : o.k === 'u' ? [port(o.id), h.name, `${ROLES[h.role].n} freischalten`, h.col] : [port(o.id), h.name, o.b ? `Jetzt Stufe ${lv}` : `Stufe ${lv} → ${Math.min(50, lv + o.n)}`, h.col];
   e.style.setProperty('--c', c); e.innerHTML = `<div class="pic">${pic}</div>`; if (off && !o.b) e.append(el('span', 'off', `-${off} %`)); if (o.k === 'l' && o.n > 1 && !o.b) e.append(el('span', 'x', `+${o.n}`)); e.append(el('b', '', t), el('small', '', d));
   const b = el('button', 'bt m ' + (o.b ? '' : S.coins >= o.p ? 'p' : '')); b.innerHTML = o.b ? 'Gekauft' : o.p ? `${ico('gem')}<b>${nr(o.p)}</b>${off ? `<s>${nr(o.w)}</s>` : ''}` : 'Gratis'; b.disabled = !!o.b || S.coins < o.p; b.onclick = () => { const l0 = lv; if (!RW.buy(S, o)) return sfx('nope'); save(); sfx('buy'); shop(); if (o.k === 'g') got([['c', o.n]], 'Bis morgen!'); else if (o.k === 'u') got([['h', o.id]], 'Willkommen im Team!'); else if (o.k === 'l') burst(h, l0, level(S.xp[h.id])); else got([['r', o.id]], 'Rune verstärkt!') }; e.append(b); return e }
 function burst(h, a, b) { got([['x', h.id, 0]], `Stufe ${a} → ${b}`); const e = $('gotL').firstChild; e.children[1].textContent = `Stufe ${b}`; e.children[2].textContent = `${h.name}: +${(b - a) * 2} % Leben und Schaden` }
@@ -110,6 +110,6 @@ export function day(fr, t) { const q = RW.daily(t), b = RW.dayBest(S, t), h = (p
   const row = (k, a, x) => { const e = el('div', 'dyl pnl'); e.innerHTML = k; const d = el('div'); d.append(el('b', '', a), el('small', '', x)); e.append(d); return e };
   const l = [{...b, n: S.name || 'Du', me: 1}, ...fr.filter(f => f.dy?.d === q.d && f.dy.p).map(f => ({...f.dy, n: f.n}))].sort((x, y) => y.p - x.p);
   $('dyr').replaceChildren(el('p', 'dyi', `Heute spielen alle dasselbe: ${h.name} auf Stufe ${RW.DAILY.lvl}, ohne Schmiede. Auch wenn dir der Held noch nicht gehört. Jede Ebene zählt 100 Punkte, jeder Gegner 1.`),
-    el('h3', '', 'Deine Startrunen'), ...[(() => { const g = el('div', 'dyg'); g.append(...q.runes.map(id => { const e = row(svg(PERK[id].ic), PERK[id].n, PERK[id].d(1)); e.classList.add('ru'); return e })); return g })()],
+    el('h3', '', 'Deine Startrunen'), ...[(() => { const g = el('div', 'dyg'); g.append(...q.runes.map(id => { const e = row(sym('r_' + id), PERK[id].n, PERK[id].d(1)); e.classList.add('ru'); return e })); return g })()],
     el('h3', '', 'Belohnung heute'), (() => { const g = el('div', 'dyg'); g.append(...RW.DAILY.pay.map(([f, p]) => { const e = row(ico(b.fl >= f ? 'check' : 'road'), `+${p} Ruhm`, `Ebene ${f} schaffen`); if (b.fl >= f) e.classList.add('ok'); return e })); return g })(),
     el('h3', '', 'Rangliste heute'), ...l.map((x, i) => { const e = el('div', 'dyp pnl' + (x.me ? ' me' : '')); e.append(el('em', '', i + 1), el('b', '', x.n), el('small', '', x.p ? `Ebene ${x.fl} geschafft` : 'Noch nicht angetreten'), el('strong', '', nr(x.p))); return e }), ...(l.length < 2 ? [el('p', 'hint', 'Deine Freunde erscheinen hier, sobald sie heute angetreten sind.')] : [])) }

@@ -18,12 +18,13 @@ export const STOFFE = {
   schuppen: {weich: 0.06, tiefe: 0.7, flaum: 0, glanz: 0.7, schaerfe: 46, straehne: 0, rand: 1.5, rau: -0.12},
   glut:     {weich: 0.2, tiefe: 0.6, flaum: 0, glanz: 0.3, schaerfe: 40, straehne: 0, rand: 1, rau: 0},
   auge:     {weich: 0.2, tiefe: 0, flaum: 0, glanz: 2.6, schaerfe: 240, straehne: 0, rand: 0.3, rau: -0.2},
+  stein:    {weich: 0.02, tiefe: 0.15, flaum: 0.05, glanz: 0.1, schaerfe: 12, straehne: 0, rand: 1, rau: 0.1},
 };
 // Abweichungen je Figur; was fehlt, kommt aus BASIS (streu: Farbunterschiede in der Fläche, 0 = aus)
 const BASIS = {farbe: 1.1, rau: 1, metall: 1, relief: 1, glanz: 1, rand: 1, leuchten: 1, streu: .06};
 export const FIGUR = {
   nia: {glanz: .8},   frost: {glanz: 1.5, rand: 1.3}, ooze: {glanz: 1.8, rand: 1.2}, grimm: {glanz: 1.2}, mage: {leuchten: 1.15},
-  bones: {glanz: .7}, mirror: {glanz: 1.6}, knight: {leuchten: 1.15},
+  bones: {glanz: .7}, mirror: {glanz: 1.6}, knight: {leuchten: 1.15}, golem: {leuchten: 2.6},
 };
 const K = {value: Object.values(STOFFE).flatMap(s => [new T.Vector4(s.weich, s.tiefe, s.flaum, s.glanz), new T.Vector4(s.schaerfe, s.straehne, s.rand, s.rau)])};
 export const figur = id => { const f = {...BASIS, ...FIGUR[id]}; return {f, u: {uK: K, uT: ZEIT, uF: {value: new T.Vector4(f.rau, f.metall, f.glanz, f.rand)}, uG: {value: new T.Vector3(f.leuchten, f.farbe, f.streu)}}} };
