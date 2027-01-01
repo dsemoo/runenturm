@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '7.3', t: 'Fuse und Cleave neu modelliert', l: [
+    ['Grafik', 'Fuse: gleicher frecher Goblin, viel feiner modelliert, mit riesigen Segelohren, Hakennase, Goldzahn, Schutzbrille, Dynamitbündel auf dem Rücken und einem Totenkopf auf der Riesenbombe'],
+    ['Grafik', 'Cleave: gleicher Wikinger, viel feiner modelliert, mit geflochtenem Bart, Zähnefletschen, Hörnerhelm, Pelzumhang, gekreuzten Riemen und einer Runen-Doppelaxt'],
+    ['Neu', 'Neue Action-Bilder für Fuse und Cleave'],
+    ['Grafik', 'Damit sind alle 16 Helden komplett neu modelliert'],
+  ]},
   {v: '7.2', t: 'Howl, Hiss und Sunny neu modelliert', l: [
     ['Grafik', 'Howl ist jetzt ein echter Sturmwolf: lange Schnauze, dicke Mähne, buschige Rute, offener Mantel mit leuchtendem Saum, rotes Stirnband und lange Klingen über beiden Fäusten'],
     ['Grafik', 'Hiss ist jetzt eine königliche Kobra: aufgerollter Schuppenleib, gespreizte Haube mit Augenflecken, Goldkrone, Totenkopf-Schultern und Seelenfeuer in beiden Händen'],
