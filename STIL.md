@@ -89,3 +89,7 @@ Porträtlicht (in `LICHT`): eine neutrale Aufhellung aus Blickrichtung, nur auf 
 - Bodenzeichen `m: 9` Portalstrudel, `m: 10` Boss-Aura (fx.js, `FX.decal`). Auren nie rein additiv: Auf hellen Böden wären sie unsichtbar. Warnflächen liegen immer darüber.
 - `FX.dome` zeichnet Schutzblasen, höchstens 4 in einem Aufruf. Blau = Schild, Gold = Support. `ward` voll, Bulwarks bereiter Block schwächer.
 - Treffer-Blitz bei Bossen höchstens alle 0,34 s (`blitz` in game.js).
+
+## Lobby und Angriffssymbole (seit 9.2)
+- Lobby-Karte `.sl`: Action-Figur `fig/<held>_a.webp`, `.me` ist die eigene Karte mit den Pfeilen. Je Spieler genau ein `<b>` (coop_test zählt sie).
+- Angriffssymbol `a_<held>` im Bogen `sym.webp`: 10 Spalten, 13 Zeilen. Neue Zeile = Zahl in runenbogen.py und `.sy` in style.css anpassen.

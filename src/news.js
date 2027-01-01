@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.2', t: 'Neue Koop-Lobby und Waffen-Symbole', l: [
+    ['Neu', 'Die Koop-Lobby zeigt jeden Spieler groß mit der Action-Figur seines Helden'],
+    ['Besser', 'Deinen Helden wechselst du in der Lobby direkt mit den Pfeilen an deiner Karte'],
+    ['Neu', 'Jeder Held hat ein eigenes Symbol für seinen Angriff: Thump den Hammer, Quill den Bogen, Hiss den Schwanz']]},
   {v: '9.1', t: 'Portale, Schutzblasen und Boss-Auren', l: [
     ['Neu', 'Portale sind jetzt echte Strudel, in die man hineinsehen kann'],
     ['Neu', 'Schutzschilde umgeben deinen Helden als Blase aus leuchtenden Waben. Bei Bulwark siehst du daran, ob Shield Wall bereit ist'],
