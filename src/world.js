@@ -28,7 +28,7 @@ export function mapOf(seed, tw, floor) { const r = rngOf(seed * 131 + tw * 17 + 
 const mapCache = new Map(), getMap = id => { if (!mapCache.has(id)) mapCache.set(id, buildMap(id)); return mapCache.get(id) };
 // Stimmung: unten hell und freundlich, nach oben dunkler
 const ls0 = T.LinearSRGBColorSpace, mixC = (a, b, t) => new T.Color().setHex(a, ls0).lerp(new T.Color().setHex(b, ls0), t).getHex(ls0);
-export function mood(th, floor, dark) { if (dark) { const c = mixC(th.sky, 0x04040c, .7); return {...th, sky: c, fog: c, sunI: th.sunI * .22, hemiI: th.hemiI * .3} } const d = Math.max(0, 1 - (floor - 1) / 13), t = {...th, sky: mixC(th.sky, th.day, .5 * d), fog: mixC(th.fog, th.day, .55 * d), sunI: th.sunI * (.94 + .22 * d), hemiI: th.hemiI * (.92 + .2 * d), floor: th.floor.map(c => mixC(c, floor > 10 ? th.sky : 0xffffff, floor > 10 ? .16 : .1 * d)), zeit: Math.min(2, Math.floor((floor - 1) / 5))};
+export function mood(th, floor, raum) { if (raum === 'blood') { const c = mixC(th.sky, 0x4a0a24, .72); return {...th, sky: c, fog: c, sun: mixC(th.sun ?? 0xffffff, 0xff6a92, .7), sunI: th.sunI * 1.0, hemiI: th.hemiI * .7, floor: th.floor.map(f => mixC(f, 0x4a2048, .55)), zeit: 2} } if (raum === 'dark') { const c = mixC(th.sky, 0x04040c, .7); return {...th, sky: c, fog: c, sunI: th.sunI * .22, hemiI: th.hemiI * .3} } const d = Math.max(0, 1 - (floor - 1) / 13), t = {...th, sky: mixC(th.sky, th.day, .5 * d), fog: mixC(th.fog, th.day, .55 * d), sunI: th.sunI * (.94 + .22 * d), hemiI: th.hemiI * (.92 + .2 * d), floor: th.floor.map(c => mixC(c, floor > 10 ? th.sky : 0xffffff, floor > 10 ? .16 : .1 * d)), zeit: Math.min(2, Math.floor((floor - 1) / 5))};
   // Je höher, desto später: 1-5 Tag, 6-10 Abendrot, 11-15 Nacht mit Sternen
   if (t.zeit === 1) { const c = th.floor[0], warm = (c >> 16) > (c & 255) * 1.35; // auf warmen Böden violett dämmern, sonst gehen rote Warnflächen unter
     return warm ? {...t, sun: mixC(th.sun, 0xff86d0, .55), sky: mixC(t.sky, 0x7a3ac0, .5), fog: mixC(t.fog, 0x5a2a90, .5), hemi: [mixC(th.hemi[0], 0x9a7af0, .6), mixC(th.hemi[1], 0x4a2a70, .5)]}
@@ -37,7 +37,7 @@ export function mood(th, floor, dark) { if (dark) { const c = mixC(th.sky, 0x040
   return t }
 
 export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
-  const r = rngOf(seed * 7919 + floor * 104729 + tw * 31), bi = tw % BIOMES.length, th = mood(BIOMES[bi], menu ? 1 : floor, !menu && roomOf(seed, floor, way) === 'dark'), boss = floor % 5 === 0 && !menu, gl = [], fl0 = menu ? 0 : floor - 1;
+  const r = rngOf(seed * 7919 + floor * 104729 + tw * 31), bi = tw % BIOMES.length, th = mood(BIOMES[bi], menu ? 1 : floor, !menu && roomOf(seed, floor, way)), boss = floor % 5 === 0 && !menu, gl = [], fl0 = menu ? 0 : floor - 1;
   let b = new Batch(); b.fein = 1;
   const A = getMap(menu ? 'klein' : mapOf(seed, bi, floor)), {rx, rz, inside, height, dist} = A, bd = boss && FOES.find(f => f.id === BIOMES[bi].bosses[floor / 5 - 1]); if (bd) th.torch = bd.c; // Lampen in der Farbe des Bosses
   let bz = A.mid.z; if (bd) while (inside(A.mid.x, bz)) bz -= .2;

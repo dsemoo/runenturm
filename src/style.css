@@ -349,3 +349,5 @@ body:has(#pause:not([hidden])) :is(#pick,#way){visibility:hidden}
 @media(orientation:portrait) and (max-width:360px){#flo{font-size:16px}}
 .pn{--c:#fff;font:400 11px Lilita,sans-serif}@media(orientation:landscape) and (max-width:700px){#perks{max-width:96px}#top{left:52.5%;width:30vw}#hud #combo{font-size:20px}}
 @media(orientation:landscape){#perks{max-width:150px}}@media(orientation:landscape) and (max-width:700px){#perks{max-width:96px}body:has(#hud:not([hidden])):not(:has(#pick:not([hidden]),#way:not([hidden]))) #toast{left:45%;max-width:36vw;padding:8px 12px;font-size:14px;line-height:1.2}}
+@media(orientation:landscape) and (min-width:700px){#cw{grid-template-columns:1fr 1.15fr 1fr;max-width:none}#ctr{display:block;order:1}#cw .box:last-child{order:2}#ctr .trio{margin:0 -14px;padding:0}#cw .box{align-content:center;height:auto;min-height:190px}}
+#qtabs button:has(.bd){padding-right:26px}

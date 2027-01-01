@@ -1,5 +1,14 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.9', t: 'Vier neue Räume', l: [
+    ['Neu', 'Overcharge: Die Luft knistert und deine Ultimate lädt von selbst'],
+    ['Neu', 'Blood Moon: Jeder Kill heilt dich, dafür schlagen Gegner ein Viertel härter zu'],
+    ['Neu', 'Rune Obelisk: Ein alter Obelisk schleudert Blitze auf deine Gegner'],
+    ['Neu', 'Cold Snap: Alle 8 Sekunden friert eine Kältewelle die Gegner kurz ein'],
+    ['Besser', 'Es gibt jetzt 16 Raumarten für 12 normale Ebenen. Kein Lauf zeigt dir mehr alle auf einmal'],
+    ['Besser', 'Im Koop-Menü stehen deine Helden jetzt auch im Querformat'],
+    ['Behoben', 'Bei den Aufgaben verdeckte die rote Zahl das Wort Erfolge'],
+  ]},
   {v: '9.8', t: 'Leichter fürs Handy', l: [
     ['Besser', 'In vollen Kämpfen muss dein Handy nur noch etwa halb so viele Figuren-Details berechnen. Das Aussehen bleibt gleich'],
     ['Besser', 'Im Menü und beim Auftritt der Bosse siehst du weiter jedes Detail'],
