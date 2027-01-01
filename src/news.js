@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '7.1', t: 'Flurry und Volt neu modelliert', l: [
+    ['Grafik', 'Flurry ist jetzt ein echter Schnee-Yeti: dickes Strähnenfell, geschwungene Eishörner, Schal, breites Grinsen und lange Eiskrallen an beiden Fäusten'],
+    ['Grafik', 'Volt ist jetzt ein glatt gebauter Sturmroboter: Gesicht auf dem Bildschirm, leuchtender Reaktor in der Brust, Blitzspulen auf dem Rücken, schwere Stahlhandschuhe und ein Speer mit Blitzklinge'],
+    ['Neu', 'Neue Action-Bilder für Flurry und Volt'],
+  ]},
   {v: '7.0', t: 'Skitter und Petal neu modelliert', l: [
     ['Grafik', 'Skitter ist komplett neu modelliert: Kapuze mit leuchtendem Saum, acht Augen, Giftzähne, Wurfmesser, gegliederte Beine mit zwei Klingen und leuchtende Zeichen auf dem Hinterleib'],
     ['Grafik', 'Petal ist komplett neu modelliert: große Schwalbenschwanzflügel mit Adern und Leuchtpunkten, gefiederte Fühler, Pelzkragen, Blätterkleid und aufgeblühte Blumen in den Händen'],
