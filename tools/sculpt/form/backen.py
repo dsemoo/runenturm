@@ -11,6 +11,7 @@ def tausch(src,k):
     C=np.array(d['skins'][k]['C']).reshape(-1,3); X=np.array(d['skins'][k]['X']).reshape(-1,2); ix=[np.arange(p['p0'],p['p1']) for p in d['parts'] if p['c']==src]
     if not ix: return None
     ix=np.concatenate(ix); return srgb(np.percentile(C[ix],85,axis=0)),X[ix].mean(0)
+assert any(tausch(getattr(t,'src',None) or t.col,'1') for t in fg.S.values()),'Skins färben nichts um: .src fehlt im Modell'
 _r=np.random.default_rng(3).random((32,32,32)).astype('f4')
 def noise(p,s): # weiches Rauschen 0..1
     q=p*s; i=np.floor(q).astype(int); f=q-i; f=f*f*(3-2*f); o=0

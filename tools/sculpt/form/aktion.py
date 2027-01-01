@@ -19,6 +19,13 @@ def stoff(m,art): # gemeinsame Oberfläche
     if art=='auge': B.inputs['Coat Weight'].default_value=1; B.inputs['Coat Roughness'].default_value=.02
     if art in('haar','stoff'): B.inputs['Sheen Weight'].default_value=.25
     return B
+def pfeil(d,M,sk): # Quill: Sehne bis zur Faust gespannt, Pfeil aufgelegt
+    BN=[b['n'] for b in d['bones']]; at=lambda b,*o:(M[BN.index(b)]@np.r_[np.array(d['bones'][BN.index(b)]['w'],float)+o,1])[:3]; J=lambda q:Vector((q[0],-q[2],q[1])); bpy.data.objects.remove(bpy.data.objects['sehne'])
+    def strang(P,r,c,gl=0,rr=None):
+        cu=bpy.data.curves.new('s','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=4; cu.use_fill_caps=True; sp=cu.splines.new('POLY'); sp.points.add(len(P)-1)
+        for i,q in enumerate(P): sp.points[i].co=(*J(q),1); sp.points[i].radius=rr[i] if rr else 1
+        m=bpy.data.materials.new('s'); B=stoff(m,'glatt'); k=(*hexc(c),1); B.inputs['Base Color'].default_value=k; B.inputs['Emission Color'].default_value=k; B.inputs['Emission Strength'].default_value=gl; B.inputs['Roughness'].default_value=.35; cu.materials.append(m); sc=bpy.context.scene; sc.collection.objects.link(bpy.data.objects.new('s',cu))
+    h=at('off',0,0,.05); g=at('wep',.055,.02,.04); u=(g-h)/np.linalg.norm(g-h); n=h-u*.03; strang([at('wep',0,.80,-.105),n,at('wep',0,-.80,-.105)],.0085,'#f2ecff',.3); z=g+u*.22; strang([n,z],.014,'#f0dcb0'); strang([z-u*.03,z,z+u*.045,z+u*.17],.05,'#35ffe0' if sk!='1' else '#ffd24a',.8,[.35,.9,.75,.01])
 def bild(id,sk):
     t0=time.time(); po=POSEN[id]; bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; d=json.load(open(O+id+'.json')); M=gelenke(d,po); s='' if sk=='0' else sk
     hi=O+id+'_hi.npz'
@@ -41,6 +48,7 @@ def bild(id,sk):
         def bi(fn,c):
             i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(fn); i.image.colorspace_settings.name='sRGB' if c else 'Non-Color'; i.interpolation='Cubic'; return i.outputs[0]
         c=bi(FIG+f'{id}_{s}c.webp',1); lk(c,B.inputs['Base Color']); sp=N.new('ShaderNodeSeparateColor'); lk(bi(FIG+f'{id}_{s}o.webp',0),sp.inputs[0]); lk(sp.outputs[1],B.inputs['Roughness']); lk(sp.outputs[2],B.inputs['Metallic']); nm=N.new('ShaderNodeNormalMap'); lk(bi(FIG+id+'_n.webp',0),nm.inputs['Color']); lk(nm.outputs[0],B.inputs['Normal']); lk(c,B.inputs['Emission Color']); mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=1.15; lk(sp.outputs[0],mu.inputs[0]); lk(mu.outputs[0],B.inputs['Emission Strength']); me.materials.append(m)
+    if id=='archer': pfeil(d,M,sk)
     G=np.c_[V[:,0],-V[:,2],V[:,1]]; hb=[b['n'] for b in d['bones']].index('head'); kp=(M[hb]@np.r_[np.array(d['bones'][hb]['w'])+[0,.25,.05],1])[:3]; ziel=Vector((kp[0]*.6,-kp[2]*.6,kp[1]*.80))
     a,e=np.radians(po.get('cam',(0,0))); D_=po.get('nah',3.3); cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera=cam; cam.location=ziel+Vector((math.sin(a)*math.cos(e),-math.cos(a)*math.cos(e),math.sin(e)))*D_; cam.rotation_euler=(ziel-cam.location).to_track_quat('-Z','Y').to_euler(); bpy.context.view_layer.update()
     im=np.array(cam.matrix_world.inverted()); q=(np.c_[G,np.ones(len(G))]@im.T)[:,:3]; q=q[G[:,2]>po.get('ab',.22)]; sx,sy=q[:,0]/-q[:,2],q[:,1]/-q[:,2]; x0,x1,y0,y1=sx.min(),sx.max(),sy.min(),sy.max(); br=max(x1-x0,(y1-y0))*1.03; cam.data.sensor_width=36; cam.data.lens=36/br; cam.data.shift_x=(x0+x1)/2/br; cam.data.shift_y=(y1+br*.012-br/2)/br

@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '6.8', t: 'Quill neu modelliert', l: [
+    ['Grafik', 'Quill ist komplett neu modelliert: kräftiger Rabenschnabel, Kehlbart, Federkamm, Schwungfedern an den Armen, Schwanzfächer und Köcher'],
+    ['Grafik', 'Neuer geschwungener Bogen mit Goldbeschlägen und leuchtenden Kristallen'],
+    ['Neu', 'Neues Action-Bild: Quill zielt mit gespanntem Bogen'],
+  ]},
   {v: '6.7', t: 'Ember neu modelliert', l: [
     ['Grafik', 'Ember ist komplett neu modelliert: gespannte Flügelhaut, geringelte Hörner mit Goldringen, Schlitzaugen, Zackenkamm und Krallen'],
     ['Grafik', 'Embers Feueratem besteht jetzt aus züngelnden Flammen, von Gelb bis Rot'],
