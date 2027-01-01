@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '6.5', t: 'Marrow, neu geformt', l: [
+    ['Neu', 'Marrow ist komplett neu modelliert: ein echter Stierschädel mit glühenden Augen und Rippen, hinter denen sein Seelenfeuer leuchtet'],
+    ['Grafik', 'Schwere Rüstung mit Goldkanten und Knochenstacheln, zerfetzter Umhang und ein schartiger Runen-Zweihänder'],
+    ['Gleich geblieben', 'Stärke, Tempo und Fähigkeiten von Marrow'],
+  ]},
   {v: '6.4', t: 'Bulwark, neu geformt', l: [
     ['Neu', 'Bulwark ist komplett neu modelliert: grimmiger Blick, echter Schnabel, Panzer aus einzelnen Platten mit goldenen Stacheln und ein gewickelter Schal'],
     ['Grafik', 'Seine Axt hat eine geschliffene Schneide mit leuchtender Rune, der Schild trägt dasselbe Plattenmuster wie sein Panzer'],
