@@ -1,5 +1,15 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.5', t: 'Fünf neue Bosse', l: [
+    ['Neu', 'Avalanche: ein Schneemammut mit riesigen Stoßzähnen wartet auf Ebene 10 im Frost Spire'],
+    ['Neu', 'Snapvine: eine gefräßige Fangpflanze auf lebenden Wurzeln, Ebene 5 im Jungle Temple'],
+    ['Neu', 'Cinderback: eine uralte Schildkröte mit Vulkan auf dem Panzer, Ebene 5 im Volcano Maw'],
+    ['Neu', 'Tempest: ein Sturmgeist mit Wirbelsturm statt Beinen, Ebene 5 auf der Storm Pinnacle'],
+    ['Neu', 'Noctis: eine Eule, die mit Sternen zaubert, Ebene 10 auf der Storm Pinnacle'],
+    ['Neu', 'Jeder der fünf hat eigene Angriffe, eine eigene Körpersprache und eine eigene Arena'],
+    ['Besser', 'Alle 45 Bosse sind jetzt verschieden. Goop, Widow, Shagfist und Triplemaw kommen nur noch in einem Turm vor'],
+    ['Behoben', 'Auf kleinen Handys überdeckten sich im Kampf Lebensbalken, Splitterzähler und Ebenenname'],
+  ]},
   {v: '9.4', t: 'Stufenaufstieg und neue Helden feiern', l: [
     ['Neu', 'Steigt dein Held auf, siehst du ihn groß im Strahlenkranz, mit allem, was er freischaltet'],
     ['Neu', 'Neue Helden bekommen beim Freischalten ihren eigenen Auftritt'],

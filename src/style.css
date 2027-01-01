@@ -340,3 +340,6 @@ body:has(#pause:not([hidden])) :is(#pick,#way){visibility:hidden}
 #hart{-webkit-mask:none;mask:none;filter:drop-shadow(0 8px 7px #0009)}
 @media(orientation:landscape){#menu>#act{top:calc(var(--t) + 44px)}}
 @media(orientation:portrait){#menu>#hs{left:0;padding-inline:var(--l)}}
+#flo{white-space:nowrap}
+@media(orientation:portrait) and (max-width:360px){#hud #tr [data-a=mute]{display:none}#flo{font-size:18px}}
+@media(orientation:landscape) and (max-width:700px){#hud #tr [data-a=full]{display:none}#hud .bar.hp{width:96px}#top{width:34vw}#flo{font-size:16px}}

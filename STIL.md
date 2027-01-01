@@ -103,3 +103,22 @@ Porträtlicht (in `LICHT`): eine neutrale Aufhellung aus Blickrichtung, nur auf 
 ## Heldenjubel (9.4)
 - `jubel(held, titel, text, kacheln, skin)` in `src/ui2.js` zeigt einen Helden auf dem ganzen Bildschirm: Stufenaufstieg (Laufende, Shop) und neuer Held. Farbe kommt aus `h.col`.
 - `aktion.py` rahmt die ganze Figur ein. Kein Action-Bild darf den Rand berühren.
+
+## Leistung, gemessen (9.4)
+Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Schatten und Nachbearbeitung:
+
+| Qualität | Kampf: Aufrufe (Mittel / max) | Kampf: Dreiecke (Mittel / max) | Boss: Aufrufe (max) | Boss: Dreiecke (max) |
+|---|---|---|---|---|
+| Normal | 72 / 87 | 511k / 824k | 50 | 386k |
+| Shader | 80 / 98 | 460k / 730k | 72 | 338k |
+| Ultra | 92 / 124 | 504k / 737k | 67 | 331k |
+
+- Grenze für neue Inhalte: höchstens 150 Zeichenaufrufe und 900k Dreiecke pro Bild.
+- Texturspeicher: höchstens 14 Figuren mit je drei Karten bleiben geladen (`MAX` in `src/sculpt.js`). Bei 768er-Karten sind das rund 140 MB. Nach sechs Türmen am Stück gemessen: die großen Karten wachsen nicht mit, nur winzige Knochentabellen (8×8 Pixel).
+- Nicht gemessen: Bildrate auf einem echten iPhone. Hier läuft nur Software-Grafik, deren Bildzeiten nichts über das Handy sagen.
+
+## Jeder Turm hat drei eigene Bosse (9.5)
+- 45 Bosse, keiner doppelt. Wer einen Turm baut, baut auch seine Bosse; `fig_test.mjs` prüft das.
+- Neu: `mammoth` Avalanche, `plant` Snapvine, `tortoise` Cinderback, `djinn` Tempest, `owl` Noctis. Modelle in `tools/sculpt/form/` unter dem Namen des Bosses.
+- Eigene Gelenke in `animate()`: Rüssel `tr`, `tr2`, `tr3` (Vierbeiner), Wirbelsturm `wirb`, `wirb2` (dreht statt Beinen), Kiefer `jaw` bei Schwebern (Fangpflanze klappt auf und schnappt zu).
+- Ansehen: `node tools/bosse.js <von> <bis> [Ebenen]` fotografiert Bosse im echten Kampf.
