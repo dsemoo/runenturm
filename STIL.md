@@ -117,6 +117,11 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 - Texturspeicher: höchstens 14 Figuren mit je drei Karten bleiben geladen (`MAX` in `src/sculpt.js`). Bei 768er-Karten sind das rund 140 MB. Nach sechs Türmen am Stück gemessen: die großen Karten wachsen nicht mit, nur winzige Knochentabellen (8×8 Pixel).
 - Nicht gemessen: Bildrate auf einem echten iPhone. Hier läuft nur Software-Grafik, deren Bildzeiten nichts über das Handy sagen.
 
+### Sparsame Fassung (9.8)
+- Jede Figur trägt in ihrer `.bin` eine zweite Dreiecksliste über dieselben Punkte (rund 22 %). Sie gilt für alle Schatten und ab sechs Körperhöhen Kamera-Abstand, also im Kampf. Menü und Boss-Auftritt zeigen die volle Fassung. Code: `sparsam()` in `src/sculpt.js`.
+- Qualität „Shader“ nachher, alle Figuren geladen: Kampf 224k im Mittel, 411k höchstens (vorher 460k / 730k). Boss höchstens 303k (vorher 338k).
+- Neue Figur: nach `pack.py` und `klassen.py` auch `tools/sculpt/fern.mjs <id>` laufen lassen. `fig_test.mjs` schlägt sonst an.
+
 ## Jeder Turm hat drei eigene Bosse (9.5)
 - 45 Bosse, keiner doppelt. Wer einen Turm baut, baut auch seine Bosse; `fig_test.mjs` prüft das.
 - Neu: `mammoth` Avalanche, `plant` Snapvine, `tortoise` Cinderback, `djinn` Tempest, `owl` Noctis. Modelle in `tools/sculpt/form/` unter dem Namen des Bosses.

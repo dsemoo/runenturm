@@ -7,7 +7,7 @@ for (const h of HEROES) { assert(FIG.has(h.rig), h.rig + ' ist nicht modelliert'
 for (const id of FIG) {
   const b = readFileSync(`src/fig/${id}.bin`), g = parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), r = rig(id), n = g.attributes.position.count, box = o => { o.computeBoundingBox(); return o.boundingBox }; kb += b.length / 1024;
   for (const k of 'cno') { assert(existsSync(`src/fig/${id}_${k}.webp`), id + '_' + k); kb += readFileSync(`src/fig/${id}_${k}.webp`).length / 1024 }
-  assert(n < 25000, `${id}: ${n} Punkte`); assert(Math.max(...g.index.array) < n, id + ' Index'); assert(g.index.count > 900, id + ' fast leer');
+  assert(n < 25000, `${id}: ${n} Punkte`); assert(Math.max(...g.index.array) < n, id + ' Index'); assert(g.index.count > 900, id + ' fast leer'); const u = g.userData; assert(u.voll + u.fern === g.index.count && u.fern > 300 && u.fern < u.voll * .4, id + ': sparsame Liste fehlt, tools/sculpt/fern.mjs laufen lassen');
   const S = g.attributes.skinIndex.array, W = g.attributes.skinWeight.array; for (let i = 0; i < S.length; i++) if (W[i]) assert(S[i] < r.bones.length, id + ' Knochen ' + S[i]);
   const K = new Set(g.attributes.stoff.array); assert(Math.max(...K) < 13, id + ' Materialklasse'); if (TON.has(id)) assert(K.size > 2, id + ': Materialklassen fehlen, tools/sculpt/klassen.py laufen lassen');
   const A = box(g), B = box(r.geo); for (const v of ['min', 'max']) for (const a of 'xyz') if (!NEU.has(`${id} ${v}.${a}`)) assert(Math.abs(A[v][a] - B[v][a]) < (TON.has(id) ? .6 : .16), `${id} ${v}.${a}: ${A[v][a].toFixed(2)} statt ${B[v][a].toFixed(2)}, neu backen`);

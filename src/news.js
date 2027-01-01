@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '9.8', t: 'Leichter fürs Handy', l: [
+    ['Besser', 'In vollen Kämpfen muss dein Handy nur noch etwa halb so viele Figuren-Details berechnen. Das Aussehen bleibt gleich'],
+    ['Besser', 'Im Menü und beim Auftritt der Bosse siehst du weiter jedes Detail'],
+  ]},
   {v: '9.7', t: 'Freie Sicht im Kampf', l: [
     ['Besser', 'Triplemaw hat jetzt ein richtiges Löwenfell mit Strähnen an Schultern, Flanken und Pfoten'],
     ['Behoben', 'Kurze Hinweise verdecken im Hochformat nicht mehr die Lebensleiste vom Boss'],
