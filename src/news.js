@@ -1,5 +1,11 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '6.6', t: 'Helden in Action', l: [
+    ['Neu', 'Im Hauptmenü zeigt sich jeder Held jetzt als Action-Bild: eigene Kampfpose, Leuchten in seiner Farbe, viel feinere Details'],
+    ['Neu', 'Auch Royal Gold und Starfire haben eigene Action-Bilder'],
+    ['Grafik', 'Alle Heldenporträts sind neu gerendert, passend zu den Action-Bildern'],
+    ['Menü', 'Hochkant steht der Held jetzt groß über seiner Infokarte'],
+  ]},
   {v: '6.5', t: 'Marrow, neu geformt', l: [
     ['Neu', 'Marrow ist komplett neu modelliert: ein echter Stierschädel mit glühenden Augen und Rippen, hinter denen sein Seelenfeuer leuchtet'],
     ['Grafik', 'Schwere Rüstung mit Goldkanten und Knochenstacheln, zerfetzter Umhang und ein schartiger Runen-Zweihänder'],

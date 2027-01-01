@@ -87,6 +87,14 @@ lo.hide_render=True; hi.data.color_attributes.new('AO','FLOAT_COLOR','POINT'); h
 hn=len(hi.data.vertices); g=lambda n:(lambda a:(hi.data.color_attributes[n].data.foreach_get('color',a),a.reshape(-1,4))[1])(np.empty(hn*4,'f4')); A=np.clip(g('AO')[:,:1],0,1)
 for s in SK:
     c=g('C'+s); em=g('F'+s)[:,:1]; f=(1-np.clip((A-.12)/.80,0,1))*(1-em)*.86; c[:,:3]=c[:,:3]*(1-f)+c[:,:3]*np.array(fg.SCHATTEN)*f; hi.data.color_attributes['C'+s].data.foreach_set('color',c.ravel())
+# Feines Netz samt Farben, Material und Gewichten für die Action-Bilder (aktion.py)
+fv=np.empty(hn*3,'f4'); hi.data.vertices.foreach_get('co',fv); fv=fv.reshape(-1,3); fv=np.stack([fv[:,0],fv[:,2],-fv[:,1]],1); ft=np.empty(len(hi.data.polygons)*3,'i4'); hi.data.polygons.foreach_get('vertices',ft); pt=np.empty(hn,'i4'); hi.data.attributes['teil'].data.foreach_get('value',pt); HW=np.zeros((hn,nb),'f4')
+for i,(k,t) in enumerate(fg.S.items()):
+    ix=np.nonzero(pt==i)[0]
+    for bn,x in t.bones(fv[ix]).items(): HW[ix,BN.index(bn)]+=x
+np.savez(O+ID+'_hi.npz',v=fv,f=ft.reshape(-1,3),t=pt,w=(HW/np.maximum(HW.sum(1,keepdims=True),1e-9)).astype('f2'),n=list(fg.S),s=[fg.STOFF.get(k,'auge' if k=='auge' else 'glut' if x.glow else 'glatt') for k,x in fg.S.items()],**{'C'+s:g('C'+s)[:,:3].astype('f2') for s in SK},**{'F'+s:g('F'+s)[:,:3].astype('f2') for s in SK}); say('fein gesichert')
+import os
+if os.environ.get('NURHI'): sys.exit()
 N=m0.node_tree.nodes; N.clear(); lk=m0.node_tree.links.new; out=N.new('ShaderNodeOutputMaterial'); E=N.new('ShaderNodeEmission'); vc=N.new('ShaderNodeVertexColor'); lk(vc.outputs[0],E.inputs[0]); lk(E.outputs[0],out.inputs[0]); B=N.new('ShaderNodeBsdfPrincipled')
 m1=bpy.data.materials.new('l'); m1.use_nodes=True; im_=m1.node_tree.nodes.new('ShaderNodeTexImage'); m1.node_tree.nodes.active=im_; lo.data.materials.clear(); lo.data.materials.append(m1)
 # Explosionszeichnung: jedes Teil rückt weit weg vom nächsten, damit die Strahlen beim Backen nur das eigene Teil treffen

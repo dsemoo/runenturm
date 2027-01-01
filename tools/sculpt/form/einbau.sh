@@ -1,7 +1,7 @@
 # einbau.sh <modell> <id> <Name> <Held-Index> <Turm1> <Turm2> : Werkzeuge sichern, bauen, Porträts, Figurentest, Spielbilder, Vergleichsbild <modell>_neu.jpg
 D=/tmp/claude-0/s/192687091805/scratchpad; cd /home/user/runenturm; export NODE_PATH=/opt/node22/lib/node_modules
 cp $D/form/{form,$1,backen,schau}.py $D/form/{alles,einbau,z}.sh $D/form/skelett.py tools/sculpt/form/; grep -q "TON = new Set(.*'$2'" fig_test.mjs || sed -i "s/\(TON = new Set(\[[^]]*\)\])/\1, '$2'])/" fig_test.mjs
-./build.sh; sh tools/portraits.sh; node fig_test.mjs 2>&1 | grep -E "OK|statt|Error"
+./build.sh; bash $D/form/bilder.sh $2; node fig_test.mjs 2>&1 | grep -E "OK|statt|Error"
 (timeout 200 node $D/refh.js $5 2 $4 $D/q/b1.png 3 | tail -1 | cut -c1-100) & (timeout 200 node $D/refh.js $6 2 $4 $D/q/b2.png 2 | tail -1 | cut -c1-100) & wait
 python3 -I - $1 $2 <<'PY'
 import sys; from PIL import Image,ImageDraw,ImageFont
