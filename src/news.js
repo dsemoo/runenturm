@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '6.4', t: 'Bulwark, neu geformt', l: [
+    ['Neu', 'Bulwark ist komplett neu modelliert: grimmiger Blick, echter Schnabel, Panzer aus einzelnen Platten mit goldenen Stacheln und ein gewickelter Schal'],
+    ['Grafik', 'Seine Axt hat eine geschliffene Schneide mit leuchtender Rune, der Schild trägt dasselbe Plattenmuster wie sein Panzer'],
+    ['Gleich geblieben', 'Stärke, Tempo und Fähigkeiten von Bulwark'],
+  ]},
   {v: '6.3', t: 'Bongo, neu geformt', l: [
     ['Neu', 'Bongo ist komplett neu modelliert: freches Grinsen mit echten Zähnen, riesige bandagierte Fäuste, Robe über einer Schulter und Gebetsperlen'],
     ['Grafik', 'Eigenes Studiolicht für alle Figuren: Gold und Eisen spiegeln, Gesichter haben mehr Tiefe'],

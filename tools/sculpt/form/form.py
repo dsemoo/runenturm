@@ -126,3 +126,26 @@ def augen(p,E,R,iris,blick=(-.06,-.10,1),pup=.27): # Iris mit Verlauf, dunkler R
     sd=np.sign(p[:,:1]); g=(p-E*np.c_[sd,np.ones((len(p),2))])/R; b=np.array(blick,float); b/=np.linalg.norm(b); d=np.arccos(np.clip(g@b,-1,1))[:,None]; ir=hexc(iris); st=lambda a,e:np.clip((d-a)/e,0,1)
     c=np.tile(hexc('#fff8ee'),(len(p),1)); c=c*(1-.28*np.clip((g[:,1:2]-.15)*1.6,0,1)); i=ir*(.62+.75*np.clip(.42-(g-b)[:,1:2]*1.1,0,1)); i=i*(1-st(.50,.06))+ir*.22*st(.50,.06); c=i*(1-st(.60,.03))+c*st(.60,.03); c=.03*(1-st(pup,.03))+c*st(pup,.03)
     l=np.array([.30,.34,1.]); l/=np.linalg.norm(l); k=np.clip((.13-np.arccos(np.clip(g@l,-1,1))[:,None])/.03,0,1); return c*(1-k)+k
+def mansch(c,U,N,r0,r1,h_,t,n=10): # Armschiene, kantig, um die Armrichtung U
+    c=V(*c)
+    def f(p):
+        q=p-c; y=q@U; a=np.arctan2(q[...,2],q@N); l=np.sqrt((q@N)**2+q[...,2]**2); k=2*pi/n; a=(a+k/2)%k-k/2; l=l*np.cos(a); rr=r0+(r1-r0)*(y/h_+1)/2; return smax(np.abs(l-rr)-t,np.abs(y)-h_,.012)
+    return custom(f,tuple(c),max(r0,r1)*1.1+h_)
+def bahn(a,w,y0,y1,out,rag,rx,rz,zc,t=.013): # hängende Stoff- oder Lederbahn, unten ausgefranst
+    c=V(np.sin(a)*rx,0,zc+np.cos(a)*rz); nx=V(np.sin(a)*.9,0,np.cos(a)); nx/=ln(nx); tx=V(nx[2],0,-nx[0])
+    def f(p):
+        q=p-c; x=q@tx; n=q@nx; y=p[...,1]; u=np.clip((y0-y)/(y0-y1),0,1.3); n=n-out*u**1.4+.012*np.cos(x*pi/w)*u-.012*u; e=y1+rag*(np.abs(((x/w*1.5+.2)%1)-.5)*2-.5)
+        return smax(smax(np.abs(n)-t,np.abs(x)-w*(1+.12*u),.018),np.maximum(e-y,y-y0),.018)*.8
+    return custom(f,(float(c[0]),(y0+y1)/2,float(c[2])),max(w,(y0-y1)/2)+out+.06)
+def faust(s,kr,H,U,N,g=1.): # Faust um einen Griff längs z: Handrücken, drei dicke Finger, Daumen; kr: Ton für Krallen
+    H=V(*H); h=lambda n,u,z:tuple(H+(N*n+U*u+V(0,0,z))*g); R=rot(0,0,float(np.arctan2(U[1],U[0])))
+    s.add(box(h(.062,-.03,0),(.092*g,.070*g,.140*g),.055*g,R),'fore*',.05).add(ell(h(.02,-.075,0),(.10*g,.09*g,.125*g),R),'fore*',.05)
+    for i,z in enumerate((-.100,0,.100)):
+        a=.004*(i==1); s.add(tube([h(.075+a,.02,z),h(.075+a,.085+a,z),h(.0,.135+a,z*.98),h(-.085,.105,z*.95),h(-.108,.03,z*.9)],[.056*g,.063*g,.060*g,.057*g,.047*g],12),'fore*',.016*g).add(ell(h(.092,.052,z),(.045*g,.045*g,.04*g)),'fore*',.022*g)
+        if kr is not None: kr.add(ell(h(-.146,.022,z*.9),(.026*g,.044*g,.034*g),R),'fore*',0)
+    s.add(tube([h(.045,-.085,.085),h(.030,-.045,.165),h(-.030,.015,.182),h(-.080,.055,.160)],[.058*g,.060*g,.056*g,.044*g],10),'fore*',.014*g)
+def platten(S,basis,h,fuge=.010,k=.030): # Schildkrötenplatten: Felder um die Saatpunkte S, gewölbt auf der Fläche basis(p)
+    S=np.array(S,F)
+    def f(p):
+        d=np.stack([ln((p-c)) for c in S],-1); d=np.partition(d,1,axis=-1); return smax(basis(p)-h,fuge-(d[...,1]-d[...,0])/2,k)
+    return f
