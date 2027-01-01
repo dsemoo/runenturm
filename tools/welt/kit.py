@@ -1,7 +1,7 @@
 # kit.py : Baukasten für Welten (Häuser, Türme, Felsen, Bäume, Wege). z = oben, Maße wie im Spiel (Held = 1,7 hoch). Alles numpy, ein Netz je Material.
 import math,numpy as np,bpy
 from mathutils import Vector
-rng=np.random.default_rng(7); pi=math.pi
+rng=np.random.default_rng(7); pi=math.pi; LEICHT=False # True: einfache Körper fürs Handy, Rundungen macht dann nur noch das Licht (karte.py)
 def seed(s):
     global rng; rng=np.random.default_rng(s)
 U=lambda a,b:float(rng.uniform(a,b))
@@ -22,7 +22,13 @@ class Kit:
             q=np.array([q],float); q=fn(q) if fn else q; s.licht.append((((q*sc)@M.T+pos)[0],e,c,r))
     # ---- Grundformen
     def box(s,pos,size,mat,M=None,r=None,tint=None,wob=.35,tap=0):
-        h=np.array(size,float)/2; r=min(h)*.45 if r is None else min(r,min(h)*.98); ax=[]
+        h=np.array(size,float)/2
+        if LEICHT:
+            if wob: U(0,1);U(0,1);U(0,1)
+            V=np.array([[x,y,z] for x in(-1,1) for y in(-1,1) for z in(-1,1)],float)*h; F=np.array([[0,1,3,2],[4,6,7,5],[0,4,5,1],[2,3,7,6],[0,2,6,4],[1,5,7,3]])
+            if tap: V[:,:2]*=(1-tap*(V[:,2:]/h[2]+1)/2)
+            V=V[F.ravel()]; s.add((V@M.T if M is not None else V)+pos,np.arange(24).reshape(6,4),mat,tint); return
+        r=min(h)*.45 if r is None else min(r,min(h)*.98); ax=[]
         for i in range(3):
             e=[0,.25*r,.6*r,r]; n=max(1,int((h[i]-r)*2/max(.5,r*3))); mid=np.linspace(-h[i]+r,h[i]-r,n+1); ax.append(np.unique(np.round(np.r_[[-h[i]+x for x in e],mid,[h[i]-x for x in e]],5)))
         V=[];F=[];o=0
@@ -36,11 +42,12 @@ class Kit:
         if wob: V+=np.c_[noise(V,2.2,U(0,99)),noise(V,2.2,U(0,99)),noise(V,2.2,U(0,99))]*r*wob
         s.add((V@M.T if M is not None else V)+pos,F,mat,tint)
     def dreh(s,pos,prof,mat,n=28,M=None,tint=None,wob=0): # Drehkörper: prof [(r,z)…]
+        if LEICHT: n=max(6,n//2)
         P=np.array(prof,float); a=np.arange(n)*2*pi/n; V=np.stack([np.outer(P[:,0],np.cos(a)),np.outer(P[:,0],np.sin(a)),np.repeat(P[:,1:],n,1)],-1).reshape(-1,3); g=np.arange(len(P)*n).reshape(len(P),n); h=np.roll(g,-1,1); F=np.c_[g[:-1].ravel(),h[:-1].ravel(),h[1:].ravel(),g[1:].ravel()]
         if wob: V+=np.c_[noise(V,1.3,U(0,99)),noise(V,1.3,U(0,99)),0*V[:,0]]*wob
         s.add((V@M.T if M is not None else V)+pos,F,mat,tint)
     def kugel(s,pos,rad,mat,sub=3,M=None,tint=None,wob=0,fr=1.5,cut=0,platt=0):
-        V,F=ico(sub); V=V.copy()
+        V,F=ico(max(1,sub-1) if LEICHT else sub); V=V.copy()
         if cut:
             N=rng.normal(size=(cut,3)); N/=np.linalg.norm(N,axis=1,keepdims=True); D=rng.uniform(.60,.84,cut); q=V@N.T; V*=np.minimum(1,(D/np.maximum(q,1e-6)).clip(0,1)).min(1)[:,None]
         if wob: V*=(1+wob*noise(V,fr,U(0,99)))[:,None]
@@ -48,6 +55,7 @@ class Kit:
             a=np.sort(rng.uniform(0,2*pi/6,6)*.7+np.arange(6)*2*pi/6); q=V[:,:2]@np.array([np.cos(a),np.sin(a)]); V[:,:2]*=np.minimum(1,(rng.uniform(.80,.95,6)/np.maximum(q,1e-6))).min(1)[:,None]; V[:,2]=np.where(V[:,2]>0,platt*np.tanh(V[:,2]/platt*1.2),V[:,2])
         V=V*np.array(rad if np.ndim(rad) else [rad]*3); s.add((V@M.T if M is not None else V)+pos,F,mat,tint)
     def rohr(s,P,r,mat,n=10,tint=None):
+        if LEICHT: n=max(4,n//2)
         P=np.array(P,float); r=np.broadcast_to(r,len(P)); T=np.gradient(P,axis=0); T/=np.linalg.norm(T,axis=1,keepdims=True)+1e-9; up=np.array([0,0,1.]) if abs(T[0,2])<.9 else np.array([1.,0,0]); V=[]
         for p,t,q in zip(P,T,r):
             x=np.cross(up,t); x/=np.linalg.norm(x)+1e-9; y=np.cross(t,x); up=y if abs(t@np.array([0,0,1]))>.9 else up; a=np.arange(n)*2*pi/n; V.append(p+q*(np.outer(np.cos(a),x)+np.outer(np.sin(a),y)))
@@ -55,6 +63,8 @@ class Kit:
     def fels(s,pos,rad,tint=None,mat='fels',c=None): s.kugel(pos,rad,mat,4,rot(U(0,.4),U(0,.4),U(0,6)),tint,.03,2.5,int(c or 18))
     def blatt(s,P,N,g,mat='laub',tints=None): # viele kleine gewölbte Blätter an Punkten P, Richtung N
         n=len(P); g=np.broadcast_to(g,n)*rng.uniform(.7,1.3,n); N=N+rng.normal(size=(n,3))*.45; N/=np.linalg.norm(N,axis=1,keepdims=True); a=rng.normal(size=(n,3)); X=np.cross(N,a); X/=np.linalg.norm(X,axis=1,keepdims=True); Y=np.cross(N,X)
+        if LEICHT: # jedes dritte Blatt, dafür größer und nur eine Raute
+            i=np.arange(0,n,3); G=g[i,None]*1.55; V=np.stack([P[i]+(X[i]*x+Y[i]*y+N[i]*z)*G for x,y,z in((0,-.9,-.1),(.52,.05,.06),(0,1,-.2),(-.52,.05,.06))],1).reshape(-1,3); t=tints if tints is not None else rng.uniform(.75,1.25,(n,1))*np.ones(3); s.p.setdefault(mat,[]).append((V,np.arange(len(V)).reshape(-1,4),np.repeat(t[i],4,0))); return
         L=[(0,-.9,-.1),(.5,-.1,.08),(0,0,.0),(-.5,-.1,.08),(.32,.55,-.02),(0,1,-.22),(-.32,.55,-.02)]; V=np.stack([P+(X*x+Y*y+N*z)*g[:,None] for x,y,z in L],1).reshape(-1,3); q=np.array([[0,1,2,2],[0,2,3,3],[1,4,5,2],[2,5,6,3]]); F=(np.arange(n)[:,None,None]*7+q).reshape(-1,4); t=tints if tints is not None else rng.uniform(.75,1.25,(n,1))*np.ones(3); s.p.setdefault(mat,[]).append((V,F,np.repeat(t,7,0)))
 def ico(sub,_c={}):
     if sub not in _c:
@@ -271,7 +281,7 @@ def stoffe():
             bv=N.new('ShaderNodeBevel'); bv.samples=3; bv.inputs[0].default_value=.045; ge=N.new('ShaderNodeNewGeometry'); d=N.new('ShaderNodeVectorMath'); d.operation='DOT_PRODUCT'; l(bv.outputs[0],d.inputs[0]); l(ge.outputs['Normal'],d.inputs[1]); r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=.97; r.inputs[2].default_value=.8; r.inputs[3].default_value=1; r.inputs[4].default_value=1+kante; l(d.outputs['Value'],r.inputs[0]); mu=N.new('ShaderNodeVectorMath'); mu.operation='SCALE'; l(out,mu.inputs[0]); l(r.outputs[0],mu.inputs['Scale']); out=mu.outputs[0]
             ao=N.new('ShaderNodeAmbientOcclusion'); ao.samples=4; ao.inputs['Distance'].default_value=.5; r=N.new('ShaderNodeMapRange'); r.inputs[1].default_value=.15; r.inputs[2].default_value=.8; r.inputs[3].default_value=.45; r.inputs[4].default_value=1; l(ao.outputs['AO'],r.inputs[0]); mu=N.new('ShaderNodeVectorMath'); mu.operation='SCALE'; l(out,mu.inputs[0]); l(r.outputs[0],mu.inputs['Scale']); out=mu.outputs[0]
         l(out,B.inputs['Base Color'])
-        if bump: n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=bs; n2.inputs['Detail'].default_value=4; l(mp.outputs[0],n2.inputs['Vector']); b=N.new('ShaderNodeBump'); b.inputs['Strength'].default_value=bump; b.inputs['Distance'].default_value=.05; l(n2.outputs[0],b.inputs['Height']); l(b.outputs[0],B.inputs['Normal'])
+        if bump: n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=bs; n2.inputs['Detail'].default_value=4; l(mp.outputs[0],n2.inputs['Vector']); b=N.new('ShaderNodeBump'); b.inputs['Strength'].default_value=bump; b.inputs['Distance'].default_value=.05; l(n2.outputs[0],b.inputs['Height']); LEICHT and kante and l(bv.outputs[0],b.inputs['Normal']); l(b.outputs[0],B.inputs['Normal'])
         if emi: B.inputs['Emission Color'].default_value=(*emi[0],1); B.inputs['Emission Strength'].default_value=emi[1]; B.inputs['Base Color'].default_value=(*emi[0],1)
         if sss: B.inputs['Subsurface Weight'].default_value=sss; B.inputs['Subsurface Radius'].default_value=(.2,.12,.08)
         if trans: # durchscheinendes Laub

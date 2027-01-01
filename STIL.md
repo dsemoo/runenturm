@@ -145,7 +145,7 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 - `size()` misst nach Start und Drehen mehrmals nach, weil iPhones die neue Größe verspätet melden. Gleiche Größe ändert nichts.
 
 ## Startbild (10.2)
-- Vier Stapel in `src/fig/start/<a|b>_<hoch|quer>/`: a = Abend (7 bis 18 Uhr), b = Nacht. Je Ebene eine WebP, Lage in Prozent in `lage.json` (kommt beim Bauen in `index.html`).
+- Vier Stapel in `src/fig/<start|platz>/<a|b>_<hoch|quer>/`: a = Abend (7 bis 18 Uhr), b = Nacht. Je Ebene eine WebP, Lage in Prozent in `lage.json` (kommt beim Bauen in `index.html`).
 - Gerechnet mit `tools/welt/ebenen.py` (Szenen in `orte.py`, feine Modelle im privaten Modell-Repo, `pc.py` für die Grafikkarte). Reihenfolge der Ebenen = Reihenfolge der `marke()`-Aufrufe, hinten zuerst.
 - `#splash0` und `#splash1` zeigen Abend und Nacht zum Testen.
 
@@ -153,3 +153,8 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 - `tools/logo/logo.py <Breite> <Proben>` rechnet das Logo (Skranji, freie Lizenz OFL liegt daneben) in Cycles: Abstandsfeld je Zeile wird zum Relief, Kristallkrone aus `tools/welt/kit.py`. Ergebnis als `src/art/logo.webp`, 1500 48 dauert gut eine Minute.
 - Startbild und Menü nutzen beide `.lg`. Bei neuer Bildgröße `aspect-ratio` anpassen.
 - `#sgo`: Umriss, Sockel, Goldrahmen, Fläche, Glanz und zwei Edelsteine, alles glattes CSS. Höhe über `--h`, sinkt 9 px ein.
+
+## Dorfplatz im Menü (10.4)
+- `#lob` liegt hinter allen Menüs, `stapel(el, 'platz')` aus `index.html` baut ihn genauso wie das Startbild. Lagen aller Stapel stehen in `src/fig/lage.json`.
+- Szenen `platz_a` (Abend) und `platz_b` (Nacht) in `tools/welt/orte.py`. Dorfbewohner rückt `style.css` je Format zurecht; wer gerade gewählt ist, steht nicht noch einmal im Bild.
+- Solange `#lob` zu sehen ist, wird kein 3D-Bild gerechnet. Turmauswahl, Truhen und Bestien nutzen weiter die 3D-Bühne.

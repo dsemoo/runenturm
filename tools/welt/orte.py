@@ -76,6 +76,20 @@ def lobby_a(g): # Dorfplatz im Abendlicht
     return dict(himmel=['#3f4aa8','#8a62b8','#f0809a','#ffb878','#ffe0a8'],horizont=.62,sonne=(.2,.36,1.1,'#ffc078'),wm=.05,wd='#a86aa8',wh='#ffd0a0',dunst=(10,60,.5),dunstf='#e09aa0',strahlen=.12,bloom=.7,tief='#3a1a6a',hell='#ffd890')
 def weltenturm_fern(): q=Kit(); weltenturm(q,(3.5,62,-3),1.0); bauen(q,bpy.context.scene)
 def lob(g): hoch=g['H']>g['W']; kamera((0,-7.4,2.1) if hoch else (0,-5.6,1.9),(0,6,2.75 if hoch else 2.2),60 if hoch else 46)
+def platz(g,nacht): # lobby_a als Ebenen: Himmel, Turm, Wolken, Platz und zwei Dorfbewohner einzeln
+    hoch=g['H']>g['W']; globals().update(g); import kit,bpy; echt=g['bauen']; D=None
+    def bau(k,s): nonlocal D; marke('mitte' if D is None else 'fern',lambda:echt(k,s)); D=k
+    globals().update(bauen=bau,held=lambda *a,**k:None,sonne=lambda *a,**k:None,flaeche=lambda *a,**k:None,welt=lambda *a,**k:None); P=lobby_a({**g,**{n:globals()[n] for n in('bauen','held','sonne','flaeche','welt')}}); globals().update(g)
+    w_=Kit(); seed(4)
+    for a,z,s in((-9,30,2.6),(-15,23,3.2),(16,26,2.8),(-3,38,2.2),(19,36,2.6),(-24,33,3),(28,29,3)): wolke(w_,(a,56,z),s)
+    marke('wolken',lambda:bauen(w_,bpy.context.scene)); marke('tilda',lambda:held('tilda',(-2.3,7.6,5.9) if hoch else (-1.95,4.6,3.7),.45,1.1 if not hoch else 1.3,True)); marke('gnome',lambda:held('gnome',(2.0,4.3,.1) if hoch else (2.1,3.3,.1),-.5,1.0,True))
+    if not nacht: sonne((-.55,.35,.55),4.6,(1,.66,.36)); sonne((.4,-.8,.6),1.5,(.85,.8,1)); flaeche((-4,-6,5),(0,2,1),260,(1,.85,.65),3); welt((.52,.44,.66),.8); return P
+    sonne((-.5,.4,.65),2.4,(.55,.62,1)); sonne((.4,-.8,.6),.5,(.6,.65,1)); flaeche((-4,-6,5),(0,2,1),200,(1,.74,.45),3); welt((.16,.15,.42),.9)
+    return dict(himmel=['#0c0a3a','#1c1a6a','#3f2f9a','#7a4ac0','#b070d8'],horizont=.66,sterne=1.6,mond=(.17 if hoch else .36,.25 if hoch else .2,.06 if hoch else .09),sonne=(.5,.6,.4,'#a060ff'),wm=-.05,wa=.5,wd='#2a2470',wh='#8a78d8',dunst=(12,70,.5),dunstf='#4a35a0',dsonne=.3,bloom=1.0,tief='#1a1a7a',hell='#ffd0a0',ex=1.25,sat=1.15)
+@ort
+def platz_a(g): return platz(g,False)
+@ort
+def platz_b(g): return platz(g,True)
 @ort
 def lobby_b(g): # Terrasse hoch über den Wolken am Turm
     globals().update(g); k=Kit(); seed(8); pl=lambda x,y:np.hypot(x,y-1)<6.3

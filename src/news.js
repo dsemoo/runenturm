@@ -1,5 +1,12 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '10.4', t: 'Der Dorfplatz', l: [
+    ['Neu', 'Hinter deinem Helden liegt jetzt ein ganzer Dorfplatz mit Fachwerkhäusern, Brunnen, Marktstand und dem großen Turm, tagsüber bei Abendsonne und nachts mit Laternen und Sternen'],
+    ['Neu', 'Petal flattert über den Dächern, und im Querformat bewacht Rivet den Marktstand'],
+    ['Besser', 'Das Menü schont den Akku, weil dort nicht mehr ständig in 3D gerechnet wird'],
+    ['Besser', 'Der Hinweis, das Handy quer zu drehen, ist weg: Hochkant und quer sind jetzt gleich gut'],
+    ['Weg', 'Das alte Lager mit dem Portal im Menü ist durch den Dorfplatz ersetzt'],
+  ]},
   {v: '10.3', t: 'Neues Logo', l: [
     ['Neu', 'Komplett neu modelliertes Logo: RUNE mit leuchtenden Fugen, TOWER aus Gold mit Portal im O und einer Krone aus Kristallen'],
     ['Besser', 'Der Start-Knopf hat jetzt einen Goldrahmen, Lichtkante, Glanz und zwei Edelsteine und lässt sich tiefer eindrücken'],
