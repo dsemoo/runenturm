@@ -122,9 +122,9 @@ hexc=lambda c:np.array([int(c[i:i+2],16)/255 for i in (1,3,5)])
 def blob(p,c,r,sym=True):
     q=p.copy(); q[:,0]=np.abs(q[:,0]) if sym else q[:,0]; return np.exp(-((((q-np.array(c))/np.array(r))**2).sum(1)))[:,None]
 lay=lambda c,f,k:c*(1-f)+c*np.array(k)*f # Lasur: Farbe c mit Faktor k abtönen
-def augen(p,E,R,iris,blick=(-.06,-.10,1),pup=.27): # Iris mit Verlauf, dunkler Ring, Pupille, Glanzpunkt
+def augen(p,E,R,iris,blick=(-.06,-.10,1),pup=.27,weiss='#fff8ee',schlitz=0): # Iris mit Verlauf, dunkler Ring, Pupille, Glanzpunkt
     sd=np.sign(p[:,:1]); g=(p-E*np.c_[sd,np.ones((len(p),2))])/R; b=np.array(blick,float); b/=np.linalg.norm(b); d=np.arccos(np.clip(g@b,-1,1))[:,None]; ir=hexc(iris); st=lambda a,e:np.clip((d-a)/e,0,1)
-    c=np.tile(hexc('#fff8ee'),(len(p),1)); c=c*(1-.28*np.clip((g[:,1:2]-.15)*1.6,0,1)); i=ir*(.62+.75*np.clip(.42-(g-b)[:,1:2]*1.1,0,1)); i=i*(1-st(.50,.06))+ir*.22*st(.50,.06); c=i*(1-st(.60,.03))+c*st(.60,.03); c=.03*(1-st(pup,.03))+c*st(pup,.03)
+    c=np.tile(hexc(weiss),(len(p),1)); c=c*(1-.28*np.clip((g[:,1:2]-.15)*1.6,0,1)); i=ir*(.62+.75*np.clip(.42-(g-b)[:,1:2]*1.1,0,1)); i=i*(1-st(.50,.06))+ir*.22*st(.50,.06); c=i*(1-st(.60,.03))+c*st(.60,.03); d=np.sqrt(((g-b)[:,:1]*schlitz)**2+((g-b)[:,1:2]*.62)**2) if schlitz else d; c=.03*(1-st(pup,.03))+c*st(pup,.03)
     l=np.array([.30,.34,1.]); l/=np.linalg.norm(l); k=np.clip((.13-np.arccos(np.clip(g@l,-1,1))[:,None])/.03,0,1); return c*(1-k)+k
 def mansch(c,U,N,r0,r1,h_,t,n=10): # Armschiene, kantig, um die Armrichtung U
     c=V(*c)
@@ -149,3 +149,15 @@ def platten(S,basis,h,fuge=.010,k=.030): # Schildkrötenplatten: Felder um die S
     def f(p):
         d=np.stack([ln((p-c)) for c in S],-1); d=np.partition(d,1,axis=-1); return smax(basis(p)-h,fuge-(d[...,1]-d[...,0])/2,k)
     return f
+def poly2(x,y,P): # vorzeichenrichtiger Abstand zu einem Vieleck in der Ebene
+    P=np.array(P,F); d=np.full(x.shape,9.,F); s=np.ones(x.shape,F); j=len(P)-1
+    for i in range(len(P)):
+        ex,ey=P[j]-P[i]; wx,wy=x-P[i][0],y-P[i][1]; h=np.clip((wx*ex+wy*ey)/(ex*ex+ey*ey),0,1); d=np.minimum(d,(wx-ex*h)**2+(wy-ey*h)**2); a=y>=P[i][1]; b=y<P[j][1]; c=ex*wy>ey*wx; s=np.where((a&b&c)|(~a&~b&~c),-s,s); j=i
+    return s*np.sqrt(d)
+def klaue(s,kr,H,U,N,g=1.,n=3,kl=1.): # offene Hand: Ballen, gespreizte Finger mit zwei Gliedern, Daumen; kr: Ton für Krallen
+    H=V(*H); h=lambda n_,u,z:tuple(H+(N*n_+U*u+V(0,0,z))*g); R=rot(0,0,float(np.arctan2(U[1],U[0]))); s.add(ell(h(0,.035,.005),(.100*g,.066*g,.112*g),R),'fore*',.05)
+    for z in np.linspace(-1,1,n):
+        zz=z*.078; q=[h(.022,.075,zz),h(.048,.150,zz*1.35),h(.016,.222,zz*1.55),h(-.030,.262,zz*1.6)]; s.add(tube(q,[.046*g,.044*g,.040*g,.034*g],10),'fore*',.018*g).add(ell(h(.052,.150,zz*1.35),(.040*g,.040*g,.036*g)),'fore*',.014*g)
+        if kr is not None: kr.add(tube([h(-.022,.255,zz*1.6),h(-.056,.296,zz*1.65),h(-.110,.312,zz*1.65)],[.029*g,.023*g,.003],8),'fore*',0)
+    q=[h(-.02,.020,.085),h(-.045,.070,.150),h(-.065,.135,.165)]; s.add(tube(q,[.045*g,.042*g,.034*g],9),'fore*',.018*g)
+    if kr is not None: kr.add(tube([h(-.062,.130,.165),h(-.085,.170,.168),h(-.125,.192,.160)],[.028*g,.021*g,.003],8),'fore*',0)

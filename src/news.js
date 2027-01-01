@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '6.7', t: 'Ember neu modelliert', l: [
+    ['Grafik', 'Ember ist komplett neu modelliert: gespannte Flügelhaut, geringelte Hörner mit Goldringen, Schlitzaugen, Zackenkamm und Krallen'],
+    ['Grafik', 'Embers Feueratem besteht jetzt aus züngelnden Flammen, von Gelb bis Rot'],
+    ['Neu', 'Neues Action-Bild: Ember speit Feuer'],
+  ]},
   {v: '6.6', t: 'Helden in Action', l: [
     ['Neu', 'Im Hauptmenü zeigt sich jeder Held jetzt als Action-Bild: eigene Kampfpose, Leuchten in seiner Farbe, viel feinere Details'],
     ['Neu', 'Auch Royal Gold und Starfire haben eigene Action-Bilder'],
