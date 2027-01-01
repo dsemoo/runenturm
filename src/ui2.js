@@ -7,6 +7,8 @@ import {ico} from './icons.js';
 import {sfx} from './audio.js';
 import {S, save} from './save.js';
 import {$, svg, PORT, toast} from './ui.js';
+import {preload} from './sculpt.js';
+import {rig} from './models.js';
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e }, now = () => Date.now(), HX = Object.fromEntries(HEROES.map((h, i) => [h.id, i]));
 const nr = v => Math.round(v || 0).toLocaleString('de'), pick = l => l[Math.random() * l.length | 0], hex = v => '#' + v.toString(16).padStart(6, '0');
 const vis = id => !$(id).hidden, port = id => `<img src="${PORT[HX[id]]}" alt="">`;
@@ -103,7 +105,7 @@ export function prof() {
 // ---------- Tagesturm ----------
 const left = t => { const m = Math.max(0, (RW.midnight(t) - t) / 6e4 | 0); return m > 59 ? `noch ${m / 60 | 0} Std.` : `noch ${m} Min.` };
 let dyK = ''; function dayBtn() { const t = now(), q = RW.daily(t), b = RW.dayBest(S, t), h = HEROES[q.hero], k = [q.d, b.p, left(t)].join(); if (k === dyK) return; dyK = k; const e = $('dyb'); e.style.setProperty('--c', hex(BIOMES[q.tw].torch)); e.innerHTML = port(h.id); const d = el('div'); d.append(el('b', '', 'Tagesturm'), el('small', '', b.p ? `${nr(b.p)} Punkte · ${left(t)}` : `Heute: ${h.name.split(' ')[0]} · ${left(t)}`)); e.append(d); if (!b.n) e.append(el('i', 'bd', '!')) }
-export function day(fr, t) { const q = RW.daily(t), b = RW.dayBest(S, t), h = HEROES[q.hero], th = BIOMES[q.tw], c = $('dyh'); $('dyt').textContent = `Morgen wartet ein neuer. ${left(t)[0].toUpperCase() + left(t).slice(1)}`;
+export function day(fr, t) { const q = RW.daily(t), b = RW.dayBest(S, t), h = (preload(rig(HEROES[q.hero].rig)), HEROES[q.hero]), th = BIOMES[q.tw], c = $('dyh'); $('dyt').textContent = `Morgen wartet ein neuer. ${left(t)[0].toUpperCase() + left(t).slice(1)}`;
   c.style.setProperty('--c', hex(th.torch)); c.innerHTML = `<div class="pfp">${port(h.id)}</div><b class="pfr"></b><small></small><button class="bt p" data-a="dgo">Antreten</button>`; c.children[1].textContent = h.name; c.children[2].textContent = th.n;
   const row = (k, a, x) => { const e = el('div', 'dyl pnl'); e.innerHTML = k; const d = el('div'); d.append(el('b', '', a), el('small', '', x)); e.append(d); return e };
   const l = [{...b, n: S.name || 'Du', me: 1}, ...fr.filter(f => f.dy?.d === q.d && f.dy.p).map(f => ({...f.dy, n: f.n}))].sort((x, y) => y.p - x.p);

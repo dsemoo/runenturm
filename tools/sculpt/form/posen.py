@@ -1,7 +1,7 @@
 # Action-Haltungen für die Menübilder: Gelenk -> Drehung (x,y,z) in Radiant, wie im Spiel. Arm x- = nach vorn heben, z+ = links nach außen, Ellenbogen x- = anwinkeln, Kopf x- = hoch, hip y+ = dreht zur eigenen Linken
 # cam: (seitlich, Höhe) in Grad, nah: Kameraabstand (kleiner = mehr Tiefe), ab: unterhalb dieser Höhe darf das Bild abschneiden, pw: Ausschnitt des Porträts
 P=dict(
- gnome=dict(hip=(.05,.45,-.10),body=(.12,.25,0),head=(-.05,-.50,.14),armR=(-.95,.25,-.45),foreR=(-.35,0,0),wep=(1.05,-.35,0),armL=(-1.9,0,.75),foreL=(-.9,0,0),legL=(-.6,0,.15),shinL=(.5,0,0),legR=(.5,0,-.2),cam=(16,0)),
+gnome=dict(hip=(.10,.40,-.16),body=(.14,.20,-.06),head=(-.12,-.42,.20),armR=(-.95,.05,-.62),foreR=(-.35,0,0),wep=(1.00,-.28,0),armL=(-2.1,0,.70),foreL=(-.9,0,0),legL=(-.85,0,.22),shinL=(.75,0,0),legR=(.45,0,-.28),shinR=(.25,0,0),cam=(14,-3)),
  shield=dict(wep=(.35,.1,0),hip=(.10,.50,.06),body=(.14,.30,0),head=(-.12,-.60,.08),armL=(-1.25,.1,.30),foreL=(-.65,0,0),armR=(-1.95,0,-.85),foreR=(-.35,0,0),legL=(-.7,0,.1),shinL=(.6,0,0),legR=(.5,0,-.2),cam=(6,-2)),
  mage=dict(hip=(.15,.20,.10),body=(.15,.10,0),head=(-.42,.42,-.12),armL=(-.7,0,1.35),foreL=(-.6,0,0),armR=(-.5,0,-1.35),foreR=(-.7,0,0),wingL=(0,-.35,.35),wingR=(0,.35,-.35),legL=(-.9,0,.25),shinL=(1.0,0,0),legR=(.2,0,-.25),shinR=(.9,0,0),tl=(.1,-.9,0),tl2=(.3,-.6,0),cam=(-4,0)),
  knight=dict(wep=(-.10,-.35,0),hip=(.08,-.45,-.05),body=(.20,-.30,.05),head=(-.14,.60,-.08),armR=(-2.15,0,-.85),foreR=(-.35,0,0),armL=(-1.15,-.1,.40),foreL=(-.55,0,0),legL=(-.65,0,.15),shinL=(.5,0,0),legR=(.5,0,-.2),cape=(.60,0,.25),cape2=(.45,0,.2),cam=(-6,-5)),

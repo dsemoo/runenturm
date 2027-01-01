@@ -1,5 +1,18 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '7.0', t: 'Skitter und Petal neu modelliert', l: [
+    ['Grafik', 'Skitter ist komplett neu modelliert: Kapuze mit leuchtendem Saum, acht Augen, Giftzähne, Wurfmesser, gegliederte Beine mit zwei Klingen und leuchtende Zeichen auf dem Hinterleib'],
+    ['Grafik', 'Petal ist komplett neu modelliert: große Schwalbenschwanzflügel mit Adern und Leuchtpunkten, gefiederte Fühler, Pelzkragen, Blätterkleid und aufgeblühte Blumen in den Händen'],
+    ['Neu', 'Neue Action-Bilder für Skitter und Petal'],
+    ['Koop', 'Die Figuren deiner Mitspieler laden schon in der Lobby und sind beim Start sofort scharf'],
+    ['Behoben', 'Auch im Tagesturm ist der Held von Anfang an fertig geladen'],
+  ]},
+  {v: '6.9', t: 'Rivet neu modelliert', l: [
+    ['Grafik', 'Rivet ist komplett neu modelliert: Knubbelnase, geflochtener Bart, schiefe Zipfelmütze mit Messingglocke, Schutzbrille und Stahlkappenstiefel'],
+    ['Grafik', 'Neue Nietenbüchse mit Zahnrädern und Druckleitungen, dazu ein Dampfkessel auf dem Rücken'],
+    ['Neu', 'Neues Action-Bild: Rivet legt an'],
+    ['Behoben', 'Beim Start eines Turms war kurz noch die alte, einfache Heldenfigur zu sehen'],
+  ]},
   {v: '6.8', t: 'Quill neu modelliert', l: [
     ['Grafik', 'Quill ist komplett neu modelliert: kräftiger Rabenschnabel, Kehlbart, Federkamm, Schwungfedern an den Armen, Schwanzfächer und Köcher'],
     ['Grafik', 'Neuer geschwungener Bogen mit Goldbeschlägen und leuchtenden Kristallen'],
