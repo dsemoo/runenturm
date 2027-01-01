@@ -1,5 +1,10 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '11.1', t: 'Der Bergpfad', l: [
+    ['Neu', 'Zweite Welt zum Hochklettern: vier Felsinseln hoch über einem See. Unten wächst Gras, oben liegt Schnee. Du findest sie dreimal in Frost Spire: bei Tag, in der Abendsonne und nachts'],
+    ['Neu', 'Echtes fließendes Wasser: ein Bach, zwei Wasserfälle mit Gischt und ein See mit Schaum am Ufer'],
+    ['Neu', 'Bunte Fahnen über den Treppen, eine Berghütte, ein Wachturm und Schneehasen'],
+  ]},
   {v: '11.0', t: 'Das Dorf am Hang', l: [
     ['Neu', 'Die erste richtige Welt: ein Dorf mit drei Höhen, Treppen, Fachwerkhäusern, Brunnen, Marktständen und Laternen. Du läufst wirklich bergauf, und die Kamera geht mit'],
     ['Neu', 'Der Aufstieg in Moss Crypt beginnt jetzt in diesem Dorf am Fuß des Turms. In Gable Town kommt es dreimal vor: bei Tag, in der Abendsonne und nachts'],

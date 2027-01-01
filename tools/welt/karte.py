@@ -10,24 +10,32 @@ O=(os.environ.get('RT_MODELLE') or '/tmp/claude-0/s/192687091805/scratchpad/welt
 PHI=math.atan2(.81*23-.6,.6*23+.3); BL=np.array([0,-math.cos(PHI),math.sin(PHI)]); AUF=np.array([0,math.sin(PHI),math.cos(PHI)]) # Richtung zur Kamera, oben im Bild
 SKAL=1.6 # hellster speicherbarer Wert
 # ---- Dörfer: geben Höhe, Wege, Treppen und Körper zurück
+def lauf(a,b,x,y): e=np.array([b[0]-a[0],b[1]-a[1]]); L=math.hypot(*e); e=e/L; return (x-a[0])*e[0]+(y-a[1])*e[1],(y-a[1])*e[0]-(x-a[0])*e[1],L # Meter entlang, Meter quer, Länge
+def form(hh,T): # Gelände mit Treppen: Höhe zum Laufen, Gelände unter den Stufen, Maske ohne Pflaster
+    def stufen(x,y):
+        for a,b,w in T: s,v,L=lauf(a,b,x,y); yield a,b,np.abs(v)-w/2,s,L
+    def Hh(x,y): # Absätze vor und hinter jeder Treppe eben, auch wenn die Klippe schräg läuft
+        h=hh(x,y)
+        for a,b,m,s,L in stufen(x,y): m=m<.15; h=np.where(m&(s>=L)&(s<L+1.3),b[2],np.where(m&(s<=0)&(s>-1.2),a[2],h))
+        return h
+    def grund(x,y):
+        h=Hh(x,y)
+        for a,b,m,s,L in stufen(x,y): h=np.where((m<1.6)&(s>-.3)&(s<L),np.minimum(h,a[2]+(b[2]-a[2])*np.clip(s/L,0,1)+np.maximum(m,0)*1.5),h); h=np.where((m<-.02)&(s>.12)&(s<L+.2),a[2]+(b[2]-a[2])*np.minimum(s/L,1)-.3,h)
+        return h
+    return Hh,grund,lambda x,y:np.any([(m<.15)&(s>-.12)&(s<L+1.02) for _,_,m,s,L in stufen(x,y)],0)
+def stiege(k,T,tint): # Treppe mit Geländerpfosten, oben eine Plattenreihe als Abschluss
+    for a,b,w in T:
+        treppe(k,a,b,w,tint,True); an=math.atan2(b[1]-a[1],b[0]-a[0]); M=rot(0,0,an)
+        for i in range(4): k.box(np.array(b)+M@np.array([.48,(i-1.5)*w/4,-.09]),(1.0,w/4*.97,.42),'stein',M,.065,hexc(tint)*U(.85,1.15))
 def dorf1():
     g,o=1.25,-3.5; X=lambda x:x/g; Y=lambda y:(y-o)/g; w_=lambda p:(p[0]*g,p[1]*g+o,*p[2:]) # Entwurf in kleinem Maß, hier auf Spielgröße
     hh=lambda x,y:1.5*sm(y-.35*x,4.6,5.1)+1.6*sm(y+.3*x,10.4,10.9)+.9*sm(x-.1*y,6.9,7.3)*(1-sm(y,4,5))
     we=lambda x,y:(np.hypot(x,(y+.6))<5.6+.3*np.sin(np.arctan2(y,x)*5))|((np.abs(x+.6-.1*y)<1.6)&(y>2)&(y<12))|((np.abs(y-7.4+.1*x)<1.9)&(np.abs(x)<7.5))|((np.abs(y+.5)<1.5)&(np.abs(x)<8.2))|(np.hypot(x-.6,(y-13.6)*1.2)<3.6); weg=lambda x,y:we(X(x),Y(y))
     T=[(w_(a),w_(b),3.4) for a,b in(((-.75,3.6,0),(-.45,5.6,1.5)),((.2,9.4,1.5),(.45,11.6,3.1)))]
-    def stufen(x,y): # je Treppe: Maske und Lage entlang der Treppe, 0 unten, 1 oben
-        for a,b,w in T: t=(y-a[1])/(b[1]-a[1]); yield a,b,np.abs(x-(a[0]+(b[0]-a[0])*t))<w/2+.15,t
-    def Hh(x,y): # Absätze vor und hinter jeder Treppe eben, auch wenn die Klippe schräg läuft
-        h=hh(X(x),Y(y))
-        for a,b,m,t in stufen(x,y): h=np.where(m&(t>=1)&(t<1.55),b[2],np.where(m&(t<=0)&(t>-.5),a[2],h))
-        return h
-    def grund(x,y): # unter den Stufen liegt das Gelände tiefer
-        h=Hh(x,y)
-        for a,b,m,t in stufen(x,y): h=np.where(m&(t>.05)&(t<1.14),a[2]+(b[2]-a[2])*np.minimum(t,1)-.3,h)
-        return h
+    Hh,grund,ohne=form(lambda x,y:hh(X(x),Y(y)),T)
     z=lambda x,y:float(Hh(np.array([x]),np.array([y]))[0]); k=Kit(); klippen(k,Hh,-21,21,-18,31,34000,'#948a9e',.66)
     k.p={m:[q for q in l if not any(abs(q[0][:,0].mean()-(a[0]+b[0])/2)<w/2+.4 and a[1]-.9<q[0][:,1].mean()<b[1]+1.3 for a,b,w in T)] for m,l in k.p.items()} # keine Felsen auf den Treppen
-    for a,b,w in T: treppe(k,a,b,w,'#b8aca0',True); [k.box((b[0]+(i-1.5)*w/4,b[1]+.48,b[2]-.15),(w/4*.97,1.0,.42),'stein',None,.065,hexc('#b8aca0')*U(.85,1.15)) for i in range(4)] # oben eine Plattenreihe als Abschluss
+    stiege(k,T,'#b8aca0')
     H=[];R=[] # Hindernisse (x,y,Radius), Schornsteine
     def welt(t,x,y,r,a=0,s=1,dz=0):
         k.nimm(t,rot(0,0,a),(x,y,z(x,y)+dz),s); H.append((x,y,r))
@@ -51,19 +59,76 @@ def dorf1():
         x=U(-19,19);y=U(-17,29)
         if frei(x,y,.5): k.nimm(busch(U(.3,.6),bl=['#ff5a8a','#ffd23a','#b07aff',None][int(U(0,4))]),None,(x,y,z(x,y)))
     for x,y in((-2.6,3.1),(1.3,3.2),(-1.9,9.0),(2.5,9.1),(3.6,-5.2),(-4.2,-5.0)): x,y=x*g,y*g+o; k.box((x,y,z(x,y)+1.05),(.16,.16,2.2),'holz',None,.05,hexc('#6a4226')); laterne(k,(x,y,z(x,y)+2.32),8,g=1.5); H.append((x,y,.25))
-    return dict(H=Hh,grund=grund,ohne=lambda x,y:np.any([m&(t>-.05)&(t<1.42) for _,_,m,t in stufen(x,y)],0),weg=weg,T=T,k=k,hind=H,rauch=R,start=(0,-7.5),mitte=(0,-4),feld=(-14,14,-13.5,22),weit=(-20,20,-17,30),boden=('#5a9a34','#8cc444','#a08a64','#7a7084'),stein='#c0ae90')
+    return dict(H=Hh,grund=grund,ohne=ohne,weg=weg,T=T,k=k,hind=H,rauch=R,start=(0,-7.5),mitte=(0,-4),feld=(-14,14,-13.5,22),weit=(-20,20,-17,30),boden=('#5a9a34','#8cc444','#a08a64','#7a7084'),stein='#c0ae90')
+def berg1(): # Bergpfad: vier Felsinseln über einem See, zwei Wasserfälle, oben Schnee
+    I=[(0,-8,7.7,5.7,0.),(6.3,2.7,6.7,4.5,1.9),(-5.4,9.,7.8,4.7,3.9),(4.6,15.9,6.3,4.2,5.8)]; T=[((2.6,-3.6,0),(4.2,-.1,1.9),3.3),((2.4,4.9,1.9),(-1.5,7.6,3.9),3.2),((-1.9,12.1,3.9),(1.0,14.7,5.8),3.2)]; SEE=-4.6
+    ab=lambda x,y,a,b,rx,ry:np.hypot((x-a)/rx,(y-b)/ry)+.05*np.sin(np.arctan2(y-b,x-a)*5+a)
+    bett=lambda x,y:(1-sm(np.abs(x+8.6-.25*np.sin(y*.9)),1.0,1.45))*(1-sm(y,15.,15.6)) # Bachbett auf der dritten Insel
+    def hh(x,y):
+        h=-6.+0*x
+        for a,b,rx,ry,z in I: h=np.maximum(h,-6+(z+6)*(1-sm(ab(x,y,a,b,rx,ry),.97,1.12)))
+        r=np.maximum(sm(np.abs(x),12.5,15.5),sm(y,15.2-.0*x,16.4)*(1-(1-sm(np.abs(x-4.4),6.2,7.6))*(1-sm(y,20.2,21.2)))); r=np.where((y<15.2)&(np.abs(x)<12.5),0,r)
+        h=np.maximum(h,-6+(np.clip(1.5+.62*(y+9),0,18)+1.5*np.sin(x*.7)*np.cos(y*.5))*r)
+        return np.where((y>3)&(y<14.9),h-bett(x,y)*np.clip(h-3.15,0,.75),h)
+    Hh,grund,ohne=form(hh,T); z=lambda x,y:float(Hh(np.array([x]),np.array([y]))[0]); k=Kit(); nah=lambda x,y,z:np.any([(ab(x,y,a,b,rx,ry)<1.16)&(z>h-1.5) for a,b,rx,ry,h in I],0)&(z>-2); klippen(k,grund,-21,21,-18,31,40000,'#a897a8',.68,maske=nah); klippen(k,grund,-21,21,-18,31,40000,'#8a7ea6',1.5,.62,maske=lambda x,y,z:~nah(x,y,z),sub=3,form=(.9,1.05,1.7),cut=9)
+    def stoert(q): # kein Fels darf auf Treppe, Weg oder im Bach stehen
+        c=q.mean(0); top=q[:,2].max()
+        for a,b,w in T:
+            s,v,L=lauf(a,b,c[0],c[1])
+            if abs(v)<w/2+.2 and -.6<s<L+1 and top>a[2]+(b[2]-a[2])*np.clip(s/L,0,1)+.12: return True
+        return abs(c[0]+8.6)<1.3 and 3.2<c[1]<14.8 and top>3.3
+    k.p={m:[q for q in l if not stoert(q[0])] for m,l in k.p.items()}
+    for a,b,w in T: # Stützfelsen an den Flanken, wo es neben der Treppe tief hinuntergeht
+        e=np.array([b[0]-a[0],b[1]-a[1]]); L=math.hypot(*e); e=e/L
+        for s in np.arange(-.2,L+1.6,.75):
+            for v in(-1,1):
+                q=v*(w/2+.62); x,y=a[0]+e[0]*s-e[1]*q,a[1]+e[1]*s+e[0]*q; l=a[2]+(b[2]-a[2])*np.clip(s/L,0,1); t=grund(x+np.array([0,.5,-.5,0,0]),y+np.array([0,0,0,.5,-.5])).min()
+                for i,d in enumerate((.62,1.7,2.9,4.2)):
+                    if t<l-d-.1: k.kugel((x+U(-.1,.1),y+U(-.1,.1),l-d+U(-.12,.05)),(U(.6,.78),U(.6,.78),U(.66,.8) if i==0 else 1.),'fels',4 if i==0 else 3,rot(U(-.2,.2),U(-.2,.2),U(0,6)),hexc('#a897a8')*U(.75,1.2),.025,2.5,16)
+    sch=lambda x,y:np.clip((y+.8*noise(np.c_[x,y,0*x],.8)-4.)/7,0,1)
+    platz=lambda x,y:np.any([ab(x,y,a,b,rx,ry)<.78 for a,b,rx,ry,_ in I],0)&(np.abs(x+8.6)>1.7); weg=lambda x,y:(np.any([ab(x,y,a,b,rx,ry)<.94 for a,b,rx,ry,_ in I],0))&~((bett(x,y)>.02)&(y>3))
+    for i,(v,f,c) in enumerate(k.p['fels']): n=v-v.mean(0); n=n[:,2]/np.linalg.norm(n,axis=1); t=(sch(v[:,0],v[:,1])*np.clip((n-.45)/.2,0,1)*(v[:,2]>0))[:,None]; k.p['fels'][i]=(v,f,np.broadcast_to(c,(len(v),3))*(1-t)+np.array([.86,.93,1.05])*t) # Schneehauben
+    stiege(k,T[:2],'#c4b3a6'); stiege(k,T[2:],'#c8c4dc'); H=[];R=[]
+    def welt(t,x,y,r,a=0,s=1,dz=0):
+        k.nimm(t,rot(0,0,a),(x,y,z(x,y)+dz),s); H.append((x,y,r))
+        if getattr(t,'rauch',None): q=rot(0,0,a)@np.array(t.rauch)*s; R.append((x+q[0],y+q[1],z(x,y)+q[2]))
+    welt(haus(2.8,2.4,1,'#3f7fb0',laden='#8a3a5a',licht=5),9.9,4.5,2.0,-.7,1.2,-.05); welt(haus(3,2.5,2,'#7a4ab0',laden='#2f7f8a',schild=True,licht=5),-5.3,12.4,2.1,.15,1.15,-.05); welt(rundturm(1.5,4.6,'#4a4fb8',3),8.2,17.3,2.,0,1.1,-.05); welt(haus(2.7,2.3,1,'#c8452e',laden='#4a6a2f',licht=5),3.6,18.6,2.,.05,1.15,-.05)
+    welt(stand('#3f8f6a','#fff0d0',2.2),-5.2,-6.6,1.2,1.2,1.05); 
+    for x,y in((-5.6,-8.6),(8.6,.4),(-6.3,6.2),(-.1,17.2)): welt(fass(),x,y,.45,0,1,.03)
+    for x,y,s in((5.3,-9.2,.8),(5.1,-10.1,.55),(4.9,5.6,.7),(-5.4,5.7,.55),(7.9,14.2,.7)): welt(kiste(s),x,y,s*.6,U(0,1),1,.03)
+    def wimpel(a,b): # Gebetsfahnen zwischen zwei Masten
+        a,b=np.array(a),np.array(b)
+        for p in(a,b): k.box((p[0],p[1],p[2]-1.45),(.15,.15,3.1),'holz',None,.05,hexc('#6a4226')); H.append((p[0],p[1],.25))
+        P=[a+(b-a)*t-np.array([0,0,.75*4*t*(1-t)]) for t in np.linspace(0,1,15)]; k.rohr(P,.022,'holz',6,hexc('#4a3226')); M=rot(0,0,math.atan2(b[1]-a[1],b[0]-a[0]))
+        for i in range(1,14): k.box(P[i]-[0,0,.21],(.27,.025,.38),'stoff',M@rot(U(-.25,.25),0,0),.01,hexc(['#e8483a','#ffc83a','#3fa8e0','#5ab84a','#fff0d8'][i%5]))
+    wimpel((.2,-3.7,2.9),(5.9,-4.6,2.9)); wimpel((-2.9,5.6,6.7),(.9,9.,6.7)); wimpel((-.3,15.9,8.6),(2.5,13.,8.6))
+    for p in([(-6.3,-10.6,0),(-4.6,-12.1,0),(-2.2,-13.,0)],[(11.9,2.,1.9),(11.,.6,1.9),(9.2,-.5,1.9)]): k.nimm(zaun(p))
+    for x,y in((-2.2,-3.3),(6.5,-6.6),(1.1,2.4),(10.8,1.4),(-4.,5.4),(-6.8,9.6),(1.2,13.2),(8.7,13.9)): k.box((x,y,z(x,y)+1.05),(.16,.16,2.2),'holz',None,.05,hexc('#6a4226')); laterne(k,(x,y,z(x,y)+2.32),8,g=1.5); H.append((x,y,.25))
+    frei=lambda x,y,d:not any(weg(np.array([x+d*math.cos(a)]),np.array([y+d*math.sin(a)]))[0] for a in np.arange(0,6.3,.5)) and all(math.hypot(x-a,y-b)>r+d*.7 for a,b,r in H) and np.ptp([z(x+a,y+b) for a,b in((.4,0),(-.4,0),(0,.4),(0,-.4))])<1.2 and z(x,y)>SEE+1 and abs(x+8.6)>2.2
+    def nadel(x,y): s=sch(np.array([x]),np.array([y]))[0]>.45; welt(tanne(U(3,4.8),U(1.2,1.6),('#1f6a4a','#6fb85a') if not s else('#1f5a6a','#5fa8a8'),s),x,y,.7,0,1,-.05)
+    for x,y in((-6.5,-7.),(6.7,-8.2),(-5.,-11.4),(11.6,3.1),(-12.1,8.8),(-12.,11.),(-11.4,6.8),(9.6,15.6)): nadel(x,y)
+    K.GROB=1.6
+    for _ in range(900):
+        x=U(-20,20);y=U(-8,30)
+        if len(H)<90 and frei(x,y,1.): nadel(x,y)
+    K.GROB=1
+    for x,y,s in((-3.5,-12.3,.4),(4.4,-12.2,.45),(-6.6,-5.,.4),(6.3,-5.2,.35),(1.6,1.,.35),(8.4,-.7,.4),(3.2,6.4,.35)): k.nimm(busch(s,bl=['#ff5a8a','#ffd23a','#b07aff'][int(U(0,3))]),None,(x,y,z(x,y)))
+    bach=lambda l:[(-8.6+.25*math.sin(y*.9),y,h) for y,h in l]
+    W=[dict(P=bach([(16.6,10.2),(15.7,10.1),(15.2,9.5),(14.95,7.5),(14.75,5.5),(14.6,3.75)]),w=1.25),dict(P=bach([(y,3.68) for y in(14.9,14,13,12,11,10,9,8,7,6,5.2)]+[(4.7,3.6),(4.3,3.1),(4.05,1.9),(3.9,0),(3.8,-2.2),(3.75,SEE-.1)]),w=1.15)]
+    return dict(H=Hh,grund=grund,ohne=ohne,weg=weg,platz=platz,T=T,k=k,hind=H,rauch=R,wasser=W,see=SEE,gischt=[(-8.6,14.4,3.9),(-8.6,3.4,SEE+.2)],schnee=sch,start=(0,-10.2),mitte=(0,-7.8),feld=(-14,14,-14.5,22),weit=(-20,20,-17,30),boden=('#5a9a44','#8cc44a','#a08a64','#7a7490'),stein='#cbb79c')
 SONNE=(-.55,-.25,.62) # wie die Sonne im Spiel, damit die Schatten der Figuren passen
 LICHT=[((1,.86,.64),5.,(.52,.62,.95),.8,.7),((1,.60,.38),4.0,(.46,.40,.72),.62,1.6),((.42,.55,1),1.25,(.16,.20,.46),.45,3.)] # Tag, Abend, Nacht: Sonne, Stärke, Himmel, Stärke, Lampen
 # ---- Laufplan: Raster mit 25 cm, daraus Abstand zum Rand und Höhe im Halbmeterraster von maps.js
 def plan(D):
     W,G,f=21,.5,2; n=int(W*2/G)*f+1; a=np.linspace(-W,W,n); X,Y=np.meshgrid(a,a,indexing='ij'); H=D['H'](X,Y); e=.15; S=np.hypot(D['H'](X+e,Y)-D['H'](X-e,Y),D['H'](X,Y+e)-D['H'](X,Y-e))/2/e; frei=D['weg'](X,Y)&(S<.5); frei&=edt(S<.9)*G/f>.15
-    for p,q,w in D['T']: t=np.clip((Y-p[1])/(q[1]-p[1]),0,1); m=(np.abs(X-(p[0]+(q[0]-p[0])*t))<w/2-.05)&(Y>p[1]-.5)&(Y<q[1]+.5); H=np.where(m,p[2]+(q[2]-p[2])*t,H); frei|=m
+    frei&=np.abs(D['grund'](X,Y)-H)<.12
+    for p,q,w in D['T']: l,v,L=lauf(p,q,X,Y); m=(np.abs(v)<w/2-.05)&(l>-.5)&(l<L+.5); H=np.where(m,p[2]+(q[2]-p[2])*np.clip(l/L,0,1),H); frei|=m
     for x,y,r in D['hind']: frei&=np.hypot(X-x,Y-y)>r
-    l,_=label(frei); i=lambda v:int(round((v+W)*f/G)); frei=l==l[i(D['start'][0]),i(D['start'][1])]; assert frei.sum()>1000,'Startplatz nicht frei'
+    en=edt(frei)*G/f>.7; l,_=label(en); i=lambda v:int(round((v+W)*f/G)); en=l==l[i(D['start'][0]),i(D['start'][1])]; frei&=edt(~en)*G/f<.95; assert frei.sum()>1000,'Startplatz nicht frei'
     i=edt(~frei,return_distances=False,return_indices=True); H=H[i[0],i[1]] # neben dem Weg gilt die Höhe des nächsten Wegs, sonst kippt der Rand an den Klippen
     global FERN; fe=edt(~frei)*G/f; FERN=lambda x,y:fe[np.clip(np.round((x+W)*f/G).astype(int),0,n-1),np.clip(np.round((y+W)*f/G).astype(int),0,n-1)] # Meter bis zum Weg
     d=(edt(~frei)-edt(frei))*G/f; d=np.where(d>0,d-.125,d+.125); b=lambda A,s:base64.b64encode(np.clip(np.round(A[::f,::-1][:,::f].T*s),-127,127).astype('i1').tobytes()).decode() # Zeilen = z im Spiel (−y)
-    Image.fromarray((np.dstack([frei*200,np.clip(H*60,0,255),0*H])[:,::-1].transpose(1,0,2)).astype('u1')).save(O+'plan.png'); sag('begehbar',round(float(frei.sum())*(G/f)**2),'m²'); return dict(d=b(d,20),h=b(H,20),start=[D['start'][0],-D['start'][1]],mid=[D['mitte'][0],-D['mitte'][1]])
+    Image.fromarray((np.dstack([frei*200,np.clip(H*60,0,255),0*H])[:,::-1].transpose(1,0,2)).astype('u1')).save(O+'plan.png'); sag('begehbar',round(float(frei.sum())*(G/f)**2),'m²'); P={q:[[round(float(v),2) for v in(p[0],p[2],-p[1])] for p in D.get(q,[])] for q in('rauch','gischt')}; return dict(**P,d=b(d,20),h=b(H,20),start=[D['start'][0],-D['start'][1]],mid=[D['mitte'][0],-D['mitte'][1]])
 # ---- Körper: unsichtbare Flächen weg, Flächen packen
 def sammeln(k,mats):
     V=[];F=[];C=[];M=[];S=[];o=0;st=0
@@ -82,8 +147,9 @@ def sichtbar(V,F,N,alle,doppelt): # von irgendeiner Stelle der Spielkamera aus z
             for p in P[i]:
                 if B.ray_cast(Vector(p+n),v)[0] is None: ok[i]=True; break
     w=np.max([N@r for r in R],0)>.02
-    for _ in range(0 if doppelt else 3): e=np.zeros(len(V),bool); e[F[ok]]=True; ok|=e[F].any(1)&w # Nachbarn sichtbarer Flächen bleiben, sonst reißen runde Körper an der Kante auf
-    return ok
+    gr=np.linalg.norm(V[F[:,2]]-V[F[:,0]],axis=1); w&=m[:,2]>D.get('see',-99)-.5
+    for r in range(0 if doppelt else 3): e=np.zeros(len(V),bool); e[F[ok]]=True; ok|=e[F].any(1)&w&(gr<.5/(r+.3)) # Nachbarn sichtbarer Flächen bleiben, sonst reißen runde Körper an der Kante auf
+    return ok&(m[:,2]>D.get('see',-99)-.5)
 def packen(V,F,S,N,mats,B): # jede Kastenseite ein Rechteck, runde Teile aus Blickrichtung; liefert Ecken je Fläche
     inseln=[]
     o=np.argsort(S,kind='stable'); g=np.split(o,np.nonzero(np.diff(S[o]))[0]+1)
@@ -94,7 +160,7 @@ def packen(V,F,S,N,mats,B): # jede Kastenseite ein Rechteck, runde Teile aus Bli
             q=np.asarray(q)
             if kasten: p=V[F[q[0]]]; u=p[1]-p[0]; u/=max(np.linalg.norm(u),1e-9); w=np.cross(N[q[0]],u)
             else: r=N[q].mean(0); r/=max(np.linalg.norm(r),1e-9); u=np.cross([0,0,1],r); u=u/np.linalg.norm(u) if np.linalg.norm(u)>.05 else np.array([1.,0,0]); w=np.cross(r,u)
-            p=V[F[q]].reshape(-1,3); a=np.c_[p@u,p@w]; a=(a-a.min(0))*np.clip(1-(FERN(*p.mean(0)[:2])-2.5)/12,.38,1); gr=a.max(0) # Fernes bekommt weniger Bildpunkte
+            p=V[F[q]].reshape(-1,3); a=np.c_[p@u,p@w]; a=(a-a.min(0))*np.clip(1-(FERN(*p.mean(0)[:2])-2.5)/12,.38,1)*(.8 if mats[q[0]]=='fels' else 1); gr=a.max(0) # Fernes bekommt weniger Bildpunkte
             if gr[1]>gr[0]: a=a[:,::-1]; gr=gr[::-1]
             inseln.append((gr,q,a))
     G=np.array([i[0] for i in inseln]); R=np.argsort(-G[:,1]); rand=2
@@ -106,6 +172,7 @@ def packen(V,F,S,N,mats,B): # jede Kastenseite ein Rechteck, runde Teile aus Bli
             if setzen: gr,q,a=inseln[i]; UV[q]=((a*d+[x+rand,y+rand])/B).reshape(-1,4,2)
             x+=b;h=max(h,hh)
         return y+h
+    am=np.array([mats[i[1][0]] for i in inseln]); fl=G.prod(1); sag('Platz',{m:round(float(fl[am==m].sum())) for m in np.unique(am)})
     lo,hi=10.,130.
     for _ in range(14): m=(lo+hi)/2; lo,hi=(m,hi) if legen(m)<=B else (lo,m)
     UV=np.zeros((len(F),4,2)); legen(lo,True); sag('Punkte je Meter',round(lo),'Inseln',len(inseln)); return UV
@@ -121,14 +188,26 @@ ecken=lambda F:F[:,[0,1,2,0,2,3]].reshape(-1,6)
 def schreib(f,teile,idx): # Kopf: Zahl der Ecken, Zahl der Indizes; dann Felder hintereinander
     open(O+f,'wb').write(np.array([len(teile[0]),idx.size],'u4').tobytes()+b''.join(t.tobytes() for t in teile)+idx.astype('u4').tobytes())
 spiel=lambda V:np.c_[V[:,0],V[:,2],-V[:,1]].astype('f4')
-bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; K.LEICHT=True; stoffe(); seed(21); D={'dorf1':dorf1}[name](); P=plan(D); x0,x1,y0,y1=D['feld']; k=D['k']
+bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; K.LEICHT=True; stoffe(); seed(21); D={'dorf1':dorf1,'berg1':berg1}[name](); platz=D.get('platz',D['weg']); schnee=D.get('schnee'); P=plan(D); x0,x1,y0,y1=D['feld']; k=D['k']
 WEICH=('laub','gras','bluete','frucht','flamme'); hart=[m for m in k.p if m not in WEICH]; V,F,C,M,S=sammeln(k,hart); A=sammeln(k,list(k.p)); N=normalen(V,F); sag('Flächen',len(F))
-b=Kit(); FB=boden(D['boden'][0],D['boden'][1],D['boden'][2],D['weg'],D['boden'][3],D['H']); K.LEICHT=False
-g_=Kit(); gelaende(g_,D['grund'],FB,D['weit'][0]-2,D['weit'][1]+2,D['weit'][2]-2,D['weit'][3]+2,.16); gv,gf,_=g_.p['boden'][0]; pf=lambda x,y:D['weg'](x,y)&~D['ohne'](x,y)&(np.hypot(D['H'](x+.3,y)-D['H'](x-.3,y),D['H'](x,y+.3)-D['H'](x,y-.3))<.2); pflaster(g_,D['H'],pf,-13,13,-13,20,.58,D['stein'],.1); gras(g_,D['H'],lambda x,y:~D['weg'](x,y),*D['weit'],190000,.2)
+b=Kit(); FB=boden(D['boden'][0],D['boden'][1],D['boden'][2],platz,D['boden'][3],D['H']); K.LEICHT=False; FB1=FB; FB=lambda x,y,z:np.where(((D['ohne'](x,y)&(np.abs(z-D['H'](x,y))>.1))|(z<-1.2))[:,None],hexc(D['boden'][3])*.9,FB1(x,y,z)) # unter Treppen und tief unten Fels statt Wiese
+if schnee:
+    FB0=FB
+    def FB(x,y,z): e=.15; t=(schnee(x,y)*(z>0)*np.clip(1.3-np.hypot(D['H'](x+e,y)-D['H'](x-e,y),D['H'](x,y+e)-D['H'](x,y-e))/.3,0,1))[:,None]; return FB0(x,y,z)*(1-t)+np.array([.84,.91,1.])*t
+g_=Kit(); gelaende(g_,D['grund'],FB,D['weit'][0]-2,D['weit'][1]+2,D['weit'][2]-2,D['weit'][3]+2,.16); gv,gf,_=g_.p['boden'][0]; pf=lambda x,y:platz(x,y)&~D['ohne'](x,y)&(np.hypot(D['H'](x+.3,y)-D['H'](x-.3,y),D['H'](x,y+.3)-D['H'](x,y-.3))<.2); pflaster(g_,D['H'],pf,-13,13,-13,20,.58,D['stein'],.1); gras(g_,D['H'],lambda x,y:~platz(x,y)&(D['H'](x,y)>-3)&~D['ohne'](x,y)&((schnee(x,y)<.35) if schnee else True),*D['weit'],190000,.2)
 alle=(np.concatenate([A[0],gv]),np.concatenate([A[1],gf+len(A[0])])); ok=sichtbar(V,F,N,A,False); sag('sichtbar (ohne Boden: der ist im Spiel gröber)',int(ok.sum())); V2,F2,C2,M2,S2,N2=V,F[ok],C,M[ok],S[ok],N[ok]
 B=int(3584*AN); UV=packen(V2,F2,S2,N2,M2,B); ob=netz('koerper',V2,F2,C2,M2,UV)
 # der Rest bleibt für Schatten und Licht stehen, ist aber selbst nicht zu sehen
 rest=netz('rest',V,F[~ok],C,M[~ok]); l=sammeln(k,[m for m in k.p if m in WEICH]); ln=normalen(l[0],l[1]); lo=sichtbar(l[0],l[1],ln,alle,True); u,inv=np.unique(l[1][lo],return_inverse=True); lv,lf,lm=l[0][u],inv.reshape(-1,4),l[3][lo]; laub=netz('laub',lv,lf,l[2][u],lm); sag('Laub',len(lf)); g_.licht=k.licht; vor=set(bpy.data.objects); bauen(g_,sc); bo=[o for o in set(bpy.data.objects)-vor if o.type=='MESH']
+# Wasser bewegt sich im Spiel (welt.js); gebacken wird nur, wie viel Licht darauf fällt. farbe: Licht rgb, a = Schaum am Ufer; uv.x > 2 heißt See
+def wasser():
+    V=[];F=[];U_=[];S=[];o=0
+    for w in D['wasser']:
+        P=np.array(w['P']); P=np.concatenate([P[i]+(P[i+1]-P[i])*np.linspace(0,1,5)[:-1,None] for i in range(len(P)-1)]+[P[-1:]]); l=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]; q=np.linspace(-1,1,9); n=len(q)
+        t=np.gradient(P,axis=0); t=t/np.linalg.norm(t,axis=1,keepdims=True); fall=np.clip(-t[:,2],0,1); woelb=np.cross([1.,0,0],t); woelb*=np.where(woelb@BL<0,-1,1)[:,None]
+        for i in range(len(P)): V.append(P[i]+np.c_[q*w['w']*(1+.15*fall[i]),0*q,0*q]+woelb[i]*((1-q*q)*.22*fall[i])[:,None]); U_.append(np.c_[q,np.full(n,l[i])]); S.append(np.full(n,fall[i]))
+        g=o+np.arange(len(P)*n).reshape(-1,n); F.append(np.c_[g[1:,:-1].ravel(),g[1:,1:].ravel(),g[:-1,1:].ravel(),g[:-1,:-1].ravel()]); o+=len(P)*n
+    x0,x1,y0,y1=D['weit']; st=.5; X,Y=np.meshgrid(np.arange(x0,x1+st,st),np.arange(y0,y1+st,st),indexing='ij'); nass=D['grund'](X,Y)<D['see']; d=edt(nass)*st; n,m=X.shape; g=np.arange(n*m).reshape(n,m); k_=nass[:-1,:-1]|nass[1:,:-1]|nass[1:,1:]|nass[:-1,1:]; V.append(np.c_[X.ravel(),Y.ravel(),np.full(n*m,D['see'])]); U_.append(np.c_[X.ravel()+100,Y.ravel()]); S.append(np.exp(-d.ravel()/.8)); F.append(o+np.c_[g[:-1,:-1][k_],g[1:,:-1][k_],g[1:,1:][k_],g[:-1,1:][k_]]); V=np.concatenate(V); F=np.concatenate(F); u,iv=np.unique(F,return_inverse=True); return V[u],iv.reshape(-1,4),np.concatenate(U_)[u],np.concatenate(S)[u]
 c,e,hc,he,lf_=LICHT[ZEIT]; L=bpy.data.lights.new('s','SUN'); L.energy=e; L.color=c; L.angle=.05; q=bpy.data.objects.new('s',L); q.rotation_euler=(-Vector(SONNE)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(q); w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; n=w.node_tree.nodes['Background']; n.inputs[0].default_value=(*hc,1); n.inputs[1].default_value=he
 for q in bpy.data.lights:
     if q.type=='POINT': q.energy*=lf_
@@ -139,8 +218,13 @@ if os.environ.get('RT_GPU'):
     sc.cycles.device='GPU'
 sc.render.engine='CYCLES'; cy=sc.cycles; cy.samples=SP; cy.max_bounces=5; cy.diffuse_bounces=3; cy.glossy_bounces=2; cy.transparent_max_bounces=8; cy.sample_clamp_indirect=4; cy.use_denoising=False
 cam=bpy.data.objects.new('c',bpy.data.cameras.new('c')); sc.collection.objects.link(cam); sc.camera=cam; cam.rotation_euler=Vector(-BL).to_track_quat('-Z','Y').to_euler(); cam.data.type='ORTHO'; cam.data.clip_end=200; cam.data.sensor_fit='HORIZONTAL'
+if 'wasser' in D: wv,wf,wu,ws=wasser(); wo=netz('wasser',wv,wf,np.ones((len(wv),3))*.8,np.full(len(wf),'putz')); wo.visible_shadow=False
+if 'schau' in sys.argv: # Vorschau aus der Spielkamera: je Stelle ein Bild
+    cam.data.type='PERSP'; cam.data.sensor_fit='VERTICAL'; cam.data.angle=math.radians(40); sc.render.resolution_x=390; sc.render.resolution_y=844; cy.samples=SP; cy.use_denoising=True
+    for i,(x,y) in enumerate([D['start'],*[((a[0]+b[0])/2,(a[1]+b[1])/2) for a,b,_ in D['T']],(D['T'][-1][1][0]+2,D['T'][-1][1][1]+2)]): cam.location=Vector((x,y-.6*23,D['H'](np.array([x]),np.array([y]))[0]*(i in(0,4))+((D['T'][i-1][0][2]+D['T'][i-1][1][2])/2 if 0<i<4 else 0)+.81*23)); sc.render.filepath=O+f'schau_{i}.png'; bpy.ops.render.render(write_still=True)
+    sag('Vorschau'); os._exit(0)
 # ---- Boden fotografieren: Körper werfen Schatten, verdecken aber nichts
-for o in(ob,rest,laub): o.visible_camera=False
+for o in(ob,rest,laub,*([wo] if 'wasser' in D else [])): o.visible_camera=False
 cy.samples=min(SP,128); cy.use_denoising=True; cy.denoiser='OPENIMAGEDENOISE'; im=sc.render.image_settings; im.file_format='OPEN_EXR'; im.color_mode='RGBA'; im.color_depth='16'
 def foto(nm,f,RX,st,loch=None):
     x0,x1,y0,y1=f; m=np.array([(x0+x1)/2,(y0+y1)/2,1.]); BX=x1-x0; BY=(y1-y0)*math.sin(PHI)+3.5*math.cos(PHI); RX=int(RX*AN); RY=int(RX*BY/BX); cam.data.ortho_scale=BX; cam.location=Vector(m+BL*60); sc.render.resolution_x=RX; sc.render.resolution_y=RY; sc.render.filepath=O+'b.exr'; bpy.ops.render.render(write_still=True); i=bpy.data.images.load(O+'b.exr'); i.colorspace_settings.name='Non-Color'; a=np.empty(RX*RY*4,'f4'); i.pixels.foreach_get(a); bpy.data.images.remove(i); os.remove(O+'b.exr'); bild(a.reshape(RY,RX,4)[::-1,:,:3],f'{nm}_{ZEIT}.webp')
@@ -155,4 +239,5 @@ for mt in ob.data.materials: t=mt.node_tree.nodes.new('ShaderNodeTexImage'); t.i
 def waehl(o): [q.select_set(False) for q in bpy.data.objects]; o.select_set(True); bpy.context.view_layer.objects.active=o
 waehl(ob); bk=sc.render.bake; bk.margin=2; bk.use_clear=True; bk.view_from='ACTIVE_CAMERA'; bpy.ops.object.bake(type='COMBINED'); a=np.empty(B*B*4,'f4'); im_.pixels.foreach_get(a); bild(a.reshape(B,B,4)[::-1,:,:3],f'koerper_{ZEIT}.webp'); sag('Körper',B)
 waehl(laub); at=laub.data.color_attributes.new('B','FLOAT_COLOR','POINT'); laub.data.color_attributes.active_color=at; bpy.ops.object.bake(type='COMBINED',target='VERTEX_COLORS'); a=np.empty(len(lv)*4,'f4'); at.data.foreach_get('color',a); a=(srgb((a.reshape(-1,4)[:,:3]/SKAL).clip(0,1))*255).astype('u1'); schwank=np.isin(lm,('laub','gras')); w=np.zeros(len(lv),'u1'); w[np.unique(lf[schwank])]=255; schreib('laub.bin',[spiel(lv)],ecken(lf)); open(O+f'laub_{ZEIT}.bin','wb').write(np.c_[a,w].tobytes()); sag('Laub gebacken')
-t=F2[:,2]==F2[:,3]; E=F2.reshape(-1); pos=V2[E]; uv=UV.reshape(-1,2); idx=np.arange(len(E)).reshape(-1,4); tr=np.r_[idx[:,[0,1,2]],idx[~t][:,[0,2,3]]]; R=np.c_[np.round(pos,3),np.round(uv,5)]; u,iv=np.unique(R,axis=0,return_inverse=True); schreib('netz.bin',[spiel(u[:,:3]),u[:,3:].astype('f4')],iv.ravel()[tr]); P['gl']=[[round(float(v),2) for v in(p[0],p[2],-p[1])] for p,*_ in k.licht]; P['rauch']=[[round(float(v),2) for v in(p[0],p[2],-p[1])] for p in D['rauch']]; json.dump(P,open(O+'plan.json','w')); sag('fertig, Ecken',len(u),'Dreiecke',len(tr))
+if 'wasser' in D: wo.visible_camera=True; waehl(wo); at=wo.data.color_attributes.new('B','FLOAT_COLOR','POINT'); wo.data.color_attributes.active_color=at; bpy.ops.object.bake(type='COMBINED',target='VERTEX_COLORS'); a=np.empty(len(wv)*4,'f4'); at.data.foreach_get('color',a); schreib('wasser.bin',[spiel(wv),wu.astype('f4')],wf[:,[0,1,2,0,2,3]]); open(O+f'wasser_{ZEIT}.bin','wb').write((np.c_[srgb((a.reshape(-1,4)[:,:3]/SKAL).clip(0,1)),ws]*255).astype('u1').tobytes()); sag('Wasser',len(wv))
+t=F2[:,2]==F2[:,3]; E=F2.reshape(-1); pos=V2[E]; uv=UV.reshape(-1,2); idx=np.arange(len(E)).reshape(-1,4); tr=np.r_[idx[:,[0,1,2]],idx[~t][:,[0,2,3]]]; R=np.c_[np.round(pos,3),np.round(uv,5)]; u,iv=np.unique(R,axis=0,return_inverse=True); schreib('netz.bin',[spiel(u[:,:3]),u[:,3:].astype('f4')],iv.ravel()[tr]); P['gl']=[[round(float(v),2) for v in(p[0],p[2],-p[1])] for p,*_ in k.licht]; json.dump(P,open(O+'plan.json','w')); sag('fertig, Ecken',len(u),'Dreiecke',len(tr))

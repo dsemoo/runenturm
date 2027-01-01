@@ -167,3 +167,6 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 - `src/welt.js` lädt und zeichnet in Kacheln von 7 m. Im Spiel kommen nur die Schatten der Figuren dazu. Was zwischen Kamera und Held steht, wird ausgestanzt. Ohne Netz bleibt ein einfacher Boden stehen.
 - Sonne beim Backen und im Spiel müssen gleich stehen (`SONNE` in karte.py, `sun.position` in main.js). Himmel und Figurenlicht: `STIMMUNG` in welt.js, Farbprofil `dorf0` bis `dorf2` in themes.js.
 - Welche Ebene welche Welt hat: `WELTEN` in world.js. Mechaniken stehen bisher nur auf dem untersten Platz.
+- Wasser (11.1): `D['wasser']` (Linien mit Breite) und `D['see']` (Höhe). Gebacken wird nur das Licht je Ecke, `wasser()` in welt.js lässt es fließen; farbe.a ist Gefälle oder Ufernähe, uv.x über 50 heißt See. `gischt` in plan.json sprüht Nebel.
+- `karte.py <Karte> 48 1 0 schau` rendert in einer Minute fünf Vorschaubilder aus der Spielkamera. Immer zuerst ansehen, dann backen. Alle drei Tageszeiten müssen mit demselben Stand gebacken werden, weil sie sich die Netze teilen.
+- Je Welt in maps.js: `nass` (hat Wasser), `life` (Kleintiere), `fog` (Dunst für Tag, Abend, Nacht).

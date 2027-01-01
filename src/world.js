@@ -25,8 +25,8 @@ const SWAY = {palm: .045, pine: .03, acacia: .035, cloudtree: .03, coral: .05, h
 const RINGS = {}, RING = (a, c) => RINGS[a] ||= new T.RingGeometry(a, c, 48).rotateX(-H), ROOF = G.p.clone().rotateY(Math.PI / 4), PLAIN = Object.keys(MAPS).filter(k => k !== 'klein' && !BOSSMAPS.includes(k) && !MAPS[k].welt);
 const FAV = {crypt: ['gassen', 'kreuz', 'schnecke'], frost: ['bogen', 'halbmond', 'ufer'], wood: ['turm', 'treppe', 'pfote'], forge: ['ring', 'zahnrad', 'acht'], star: ['stern', 'ring', 'drei'], sea: ['auge', 'halbmond', 'kette'], candy: ['herz', 'bluete', 'waben'], sky: ['drei', 'kette', 'bogen'], tech: ['zahnrad', 'acht', 'hafen'], timber: ['ufer', 'steg', 'treppe'], cloth: ['herz', 'sanduhr', 'steg'], beast: ['pfote', 'schnecke', 'halbmond'], city: ['gassen', 'hafen', 'turm'], desert: ['sanduhr', 'auge', 'kreuz'], void: ['stern', 'acht', 'drei']};
 // Ebenen mit gebackener Welt, unabhängig vom Startwert: der Aufstieg beginnt im Dorf am Fuß des Turms, Gable Town ist selbst eines
-const RAUCH = [0xf0ece4, 0xd8b0a0, 0x6a74a0].map(c => new T.Color(c));
-const WELTEN = {crypt: {1: 'dorf1'}, city: {1: 'dorf1', 7: 'dorf1', 12: 'dorf1'}};
+const GISCHT = [0xf4fbff, 0xe8d0e0, 0x9ab4e8].map(c => new T.Color(c)), RAUCH = [0xf0ece4, 0xd8b0a0, 0x6a74a0].map(c => new T.Color(c));
+const WELTEN = {crypt: {1: 'dorf1'}, frost: {1: 'berg1', 7: 'berg1', 12: 'berg1'}, city: {1: 'dorf1', 7: 'dorf1', 12: 'dorf1'}};
 const shuf = (l, r, w = () => 0) => l.map(k => [r() + w(k), k]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
 export function mapOf(seed, tw, floor) { const w = WELTEN[BIOMES[tw].id]?.[floor]; if (w) return w; const r = rngOf(seed * 131 + tw * 17 + 5), f = FAV[BIOMES[tw].id]; return floor % 5 === 0 ? shuf(BOSSMAPS, r)[(floor / 5 - 1) % 6] : shuf(PLAIN, r, k => f.includes(k) ? -.45 : 0)[(floor - 1 - (floor / 5 | 0)) % PLAIN.length] }
 // lädt eine gebackene Welt schon vorher, damit sie beim Betreten steht
@@ -45,7 +45,7 @@ export function mood(th, floor, raum) { if (raum === 'blood') { const c = mixC(t
 export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
   const r = rngOf(seed * 7919 + floor * 104729 + tw * 31), bi = tw % BIOMES.length, th = mood(BIOMES[bi], menu ? 1 : floor, !menu && roomOf(seed, floor, way)), boss = floor % 5 === 0 && !menu, gl = [], fl0 = menu ? 0 : floor - 1;
   let b = new Batch(); b.fein = 1;
-  const A = getMap(menu ? 'klein' : mapOf(seed, bi, floor)), {rx, rz, inside, height, dist} = A, bd = boss && FOES.find(f => f.id === BIOMES[bi].bosses[floor / 5 - 1]); if (bd) th.torch = bd.c; if (A.welt) Object.assign(th, STIMMUNG[th.zeit ?? 2], {gr: 'dorf' + th.zeit, floor: [0x707070, 0x666666, 0x7a7a7a, 0x606060]}); // Lampen in der Farbe des Bosses
+  const A = getMap(menu ? 'klein' : mapOf(seed, bi, floor)), {rx, rz, inside, height, dist} = A, bd = boss && FOES.find(f => f.id === BIOMES[bi].bosses[floor / 5 - 1]); if (bd) th.torch = bd.c; if (A.welt) Object.assign(th, STIMMUNG[th.zeit ?? 2], {gr: 'dorf' + th.zeit, ...(A.m.fog && {fog: A.m.fog[th.zeit ?? 2]}), floor: [0x707070, 0x666666, 0x7a7a7a, 0x606060]}); // Lampen in der Farbe des Bosses
   let bz = A.mid.z; if (bd) while (inside(A.mid.x, bz)) bz -= .2;
   const at = (x, z, ry, f, y = 0, s = 1) => { b.xf = new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), ry), new T.Vector3(s, s, s)); const g0 = gl.length; f(); b.sw = null; for (let i = g0; i < gl.length; i++) { const q = gl[i], c = C(ry), n = S(ry); [q[0], q[1], q[2]] = [x + (q[0] * c + q[2] * n) * s, y + q[1] * s, z + (q[2] * c - q[0] * n) * s]; q[4] *= s } b.xf = null };
   // ---- Boden: Grundfläche aus der Randlinie, darauf die Platten des Turms
@@ -106,8 +106,8 @@ export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
     clamp(o, q) { A.clamp(o, q); for (const p of obs) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz), m = p.r + q * .8; if (d < m) { const k = d > .001 ? m / d : 0; o.x = p.x + (k ? dx * k : m); o.z = p.z + dz * k } } },
     spot(q = 1) { for (let i = 0; i < 80; i++) { const x = (Math.random() - .5) * 2 * rx, z = (Math.random() - .5) * 2 * rz; if (inside(x, z, q + .4) && obs.every(o => Math.hypot(o.x - x, o.z - z) > o.r + q)) return [x, z] } return [A.mid.x, A.mid.z] },
     dispose() { const w = g.children.find(o => o.isGroup && o.userData.welt); if (w) { g.remove(w); w.userData.weg?.() } scene.remove(g); res.life.dispose(); FX.setBridges([]); g.traverse(o => { o.geometry?.dispose(); if (o.isPoints || o === lm) o.material.dispose() }); for (const h of hz) h.dec && FX.drop(h.dec); for (const p of pads) { FX.drop(p.dec); FX.drop(p.dec2) } }};
-  res.life = mkLife(res, A.welt ? 'city' : th.id, boss); g.add(res.life.g);
-  if (A.welt) { const t0 = res.life.tick; let u = 0; res.life.tick = (dt, wer) => { t0(dt, wer); if ((u -= dt) < 0) { u = .45; for (const [x, y, z] of A.welt.rauch) if (Math.abs(x - wer[0].x) < 14) FX.smoke.add(x, y - FX.hy(x, z), z, .25, .8, -.15, 2.6, .8, RAUCH[th.zeit], {gr: 2, a: .2, dr: .2}) } } } // Rauch aus den Schornsteinen
+  res.life = mkLife(res, A.welt ? A.m.life || 'city' : th.id, boss); g.add(res.life.g);
+  if (A.welt) { const t0 = res.life.tick; let u = 0; res.life.tick = (dt, wer) => { t0(dt, wer); if ((u -= dt) < 0) { u = .45; for (const [x, y, z] of A.welt.rauch) if (Math.abs(x - wer[0].x) < 14) FX.smoke.add(x, y - FX.hy(x, z), z, .25, .8, -.15, 2.6, .8, RAUCH[th.zeit], {gr: 2, a: .2, dr: .2}); for (const [x, y, z] of A.welt.gischt || []) for (let i = 0; i < 3; i++) { const a = x + (Math.random() - .5) * 2.6, c = z + Math.random() * .6; FX.smoke.add(a, y - FX.hy(a, c), c, .3, .5, .25, 1.5, .55, GISCHT[th.zeit], {gr: 1.6, a: .3, dr: .5}) } } } } // Rauch aus den Schornsteinen
   return res;
 }
 

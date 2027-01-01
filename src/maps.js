@@ -8,7 +8,8 @@ const one = q => { const [k, a, b, c, d, e = 0, f = .6] = q;
   if (k === 'f') { const n = e, o = q[6] || 0; return (x, z) => (hyp(x - a, z - b) - c * (1 + d * C(Math.atan2(x - a, z - b) * n + o))) * .82 }
   if (k === 'g') { const L = hyp(c - a, d - b), ux = (c - a) / L, uz = (d - b) / L, mx = (a + c) / 2, mz = (b + d) / 2; return (x, z) => { const u = Math.abs((x - mx) * ux + (z - mz) * uz) - L / 2, v = Math.abs((x - mx) * uz - (z - mz) * ux) - e; return hyp(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0) } } };
 import DORF1 from './fig/dorf1/plan.json' with {type: 'json'};
-const PLAN = {dorf1: DORF1}; // gebackene Welten: Abstand zum Rand und Höhe als Raster (tools/welt/karte.py)
+import BERG1 from './fig/berg1/plan.json' with {type: 'json'};
+const PLAN = {dorf1: DORF1, berg1: BERG1}; // gebackene Welten: Abstand zum Rand und Höhe als Raster (tools/welt/karte.py)
 // Jede Karte: n Name, add/cut Formen, pads [x,z,zx,zz,Art] (Art 0 kurz, 1 mittel, 2 weit), mid = Mitte belegt (kein Hindernis dorthin)
 export const MAPS = {
   ring: {n: 'Rundgang', add: [['c', 0, 0, 12.5]], cut: [['c', 0, -1.6, 4.3]], pads: [[0, 4.4, 0, -7.6, 1]]},
@@ -35,6 +36,7 @@ export const MAPS = {
   kette: {n: 'Perlenkette', add: [['c', -9.6, 4.6, 4.6], ['c', 0, 6.4, 5], ['c', 9.6, 4.6, 4.6], ['c', 7.8, -5.6, 4.8], ['c', -7.8, -5.6, 4.8], ['b', -5, 5.6, 2.4, 1.9], ['b', 5, 5.6, 2.4, 1.9], ['g', -8.9, .8, -8.4, -1.8, 1.7, .7], ['g', 8.9, .8, 8.4, -1.8, 1.7, .7], ['g', -3.8, -6, 3.8, -6, 1.7, 1.3]], pads: [[0, 2.6, -5, -3.6, 1], [5, -3.6, 0, 2.6, 1]]},
   arena: {n: 'Runde Arena', add: [['c', 0, 0, 12]], pads: []}, okt: {n: 'Achteck', add: [['f', 0, 0, 12, .035, 8, 0]], pads: []}, kelch: {n: 'Kelch', add: [['f', 0, 0, 11.8, .1, 4, .785]], pads: []}, krone: {n: 'Krone', add: [['f', 0, 0, 11.6, .08, 12, 0]], pads: []}, platz: {n: 'Platz', add: [['b', 0, 0, 12.5, 10.5, 0, 3]], pads: []}, dreieck: {n: 'Dreipass', add: [['f', 0, -.6, 11.4, .13, 3, 3.14]], pads: []}, klein: {n: 'Hof', add: [['f', 0, 0, 7, .04, 8, 0]], pads: []},
   dorf1: {n: 'Dorf am Hang', welt: 1, solid: 1, add: [], cut: [], pads: []},
+  berg1: {n: 'Bergpfad', welt: 1, nass: 1, life: 'frost', fog: [0xa4c4e4, 0x9a78a8, 0x1c2a5c], solid: 1, add: [], cut: [], pads: []},
 };
 export const BOSSMAPS = ['arena', 'okt', 'kelch', 'krone', 'platz', 'dreieck'];
 

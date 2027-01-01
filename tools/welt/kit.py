@@ -245,12 +245,12 @@ def brunnen():
 # ---- Gelände: Höhenfunktion H(x,y), Farbfunktion, dazu Felsen an Steilstellen, Pflaster, Gras
 def gelaende(k,H,F,x0,x1,y0,y1,st=.16,mat='boden'):
     X,Y=np.meshgrid(np.arange(x0,x1+st,st),np.arange(y0,y1+st,st),indexing='ij'); n,m=X.shape; x,y=X.ravel(),Y.ravel(); z=H(x,y)+.035*noise(np.c_[x,y,0*x],1.9); g=np.arange(n*m).reshape(n,m); q=np.c_[g[:-1,:-1].ravel(),g[1:,:-1].ravel(),g[1:,1:].ravel(),g[:-1,1:].ravel()]; k.p.setdefault(mat,[]).append((np.c_[x,y,z],q,F(x,y,z)))
-def klippen(k,H,x0,x1,y0,y1,n=9000,tint='#8a7f94',gr=.55,s=1.,schwelle=1.4,top=None):
-    x=rng.uniform(x0,x1,n);y=rng.uniform(y0,y1,n); e=.15; gx=(H(x+e,y)-H(x-e,y))/2/e; gy=(H(x,y+e)-H(x,y-e))/2/e; S=np.hypot(gx,gy); i=np.nonzero(S>schwelle)[0]; z=H(x,y); gt=[]
+def klippen(k,H,x0,x1,y0,y1,n=9000,tint='#8a7f94',gr=.55,s=1.,schwelle=1.4,maske=None,sub=4,form=(.75,1.05,1.1),cut=20):
+    x=rng.uniform(x0,x1,n);y=rng.uniform(y0,y1,n); e=.15; gx=(H(x+e,y)-H(x-e,y))/2/e; gy=(H(x,y+e)-H(x,y-e))/2/e; S=np.hypot(gx,gy); z=H(x,y); i=np.nonzero((S>schwelle)&(True if maske is None else maske(x,y,z)))[0]; gt=[]
     for j in i: # Abstand halten
         p=np.array([x[j],y[j],z[j]])
         if gt and (np.linalg.norm(np.array(gt)-p,axis=1)<gr*s).any(): continue
-        gt.append(p); a=math.atan2(gy[j],gx[j]); g=U(.75,1.5)*gr*s; k.kugel(p-np.array([math.cos(a),math.sin(a),0])*(-.18),(g*.75,g*1.05,g*1.1),'fels',4,rot(U(-.2,.2),U(-.2,.2),a),hexc(tint)*U(.66,1.25)*np.array([U(.95,1.06),1,U(.95,1.08)]),.025,2.5,20)
+        gt.append(p); a=math.atan2(gy[j],gx[j]); g=U(.75,1.5)*gr*s; k.kugel(p-np.array([math.cos(a),math.sin(a),0])*(-.18),tuple(g*q for q in form),'fels',sub,rot(U(-.2,.2),U(-.2,.2),a),hexc(tint)*U(.66,1.25)*np.array([U(.95,1.06),1,U(.95,1.08)]),.025,2.5,cut)
 def pflaster(k,H,mask,x0,x1,y0,y1,d=.5,tint='#b3a894',h=.1):
     i=0; y=y0
     while y<y1:
