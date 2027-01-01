@@ -1,5 +1,20 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '8.7', t: 'Die letzten neun Bosse und neue Gegner in Moss Crypt', l: [
+    ['Neu', 'Gnaw neu geformt: Rattenkönig mit Gabelkrone und Käsezepter, zwei kleine Rattenwachen sitzen ihm auf den Schultern'],
+    ['Neu', 'Granite neu geformt: Wasserspeier mit leuchtendem Kirchenfenster in der Brust und einem Taubennest auf dem Kopf'],
+    ['Neu', 'Moneybags neu geformt: dicker Kater mit Zylinder, Monokel, Giftstein-Stock und Geldsack'],
+    ['Neu', 'Venomsting neu geformt: Skorpion mit Giftampulle im Stachel, Goldreifen und steckengebliebenem Pfeil'],
+    ['Neu', 'Goldhood neu geformt: Kobra mit ausgebreitetem Nackenschild, auf dem zwei Augen starren'],
+    ['Neu', 'Pharaoh neu geformt: Mumie mit gesprungener Goldmaske, Sonnenstab und gestreiftem Kopftuch'],
+    ['Neu', 'Reflector neu geformt: Ritter mit Spiegel als Gesicht, Scherben auf den Schultern und Spiegelschild'],
+    ['Neu', 'Devourer neu geformt: Sternenwurm mit rundem Schlund, auf seinem Rücken steckt noch ein verschluckter Turm'],
+    ['Neu', 'Runeheart neu geformt: der Endboss ist jetzt ein wütendes Herz in Dornenwurzeln mit Krone und Runenring'],
+    ['Neu', 'Moss Crypt hat neue Gegner: Skelettkrieger mit Sargdeckel-Schild, Knochenschütze mit Blattkapuze und Rabe, Runenjünger mit Kerzen auf den Schultern'],
+    ['Neu', 'Der Goblin ist jetzt ein Grabräuber mit Schneckenhaus-Hut, Kerze, Brotmesser und Gabel'],
+    ['Neu', 'Der Giftschütze ist jetzt eine Kröte mit Hexenhut, Blasrohr und blubberndem Kessel auf dem Rücken'],
+    ['Besser', 'Petals Ulti blendet nicht mehr: Petal bleibt in der Mitte sichtbar, dazu rosa Blüten']
+  ]},
   {v: '8.6', t: 'Sägewerk, Kissenburg und Gehege: neun neue Bosse', l: [
     ['Neu', 'Tusker neu geformt: zotteliges Urwildschwein mit Borstenkamm, Goldzahn und steckengebliebener Axt'],
     ['Neu', 'Sawmaster neu geformt: wütender Biber im Holzfällerhemd mit zwei Kreissägen und Goldzahn'],
