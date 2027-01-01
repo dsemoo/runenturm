@@ -36,8 +36,10 @@ def tube(P,r,n=14,flat=None,groove=0,gn=5,up=(0,1,0),tw=0):
     """geschwungener Strang. r: Radien an den Stützpunkten; flat=(Richtung, Faktor) drückt ihn flach; groove: Rillen längs"""
     C=curve(P,n); rr=np.interp(np.linspace(0,1,n),np.linspace(0,1,len(r)),r).astype(F); S=None; fd=None
     if flat: fd=V(*flat[0]); fd/=ln(fd); fk=flat[1]
-    c=(C.min(0)+C.max(0))/2; R=float(ln(C-c).max()+rr.max())
+    c=(C.min(0)+C.max(0))/2; R=float(ln(C-c).max()+rr.max()); u=C[-1]-C[0]; u=u/(float(u@u)+1e-9); ab=lambda q:ln(q-C[0]-np.clip((q-C[0])@u,0,1)[...,None]*(C[-1]-C[0])); dick=float(ab(C).max()+rr.max())
     def f(p):
+        if p.ndim==4: # im Gitter nur nahe Punkte genau rechnen, weiter weg reicht die Schranke
+            d0=ab(p)-dick; m=d0<.18; d0[m]=f(p[m]); return d0
         best=None
         for i in range(n-1):
             a,b=C[i],C[i+1]; ba=b-a; L=float(ba@ba)+1e-9; q=p-a; h=np.clip(q@ba/L,0,1); w=q-h[...,None]*ba
@@ -96,12 +98,25 @@ class Ton:
             if t=='+': lo=np.minimum(lo,c-R-.02); hi=np.maximum(hi,c+R+.02)
         if s.sym: lo[0]=-vox*2.5
         if getattr(s,'zb',None): lo[2],hi[2]=s.zb
-        n=np.ceil((hi-lo)/vox).astype(int)+1; g=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*vox for i in range(3)],indexing='ij'),-1).astype(F)
+        n=np.ceil((hi-lo)/vox).astype(int)+1
+        if not s.sym and not getattr(s,'zb',None) and n.prod()>2e7: return s.bloecke(lo,n,vox)
+        g=np.stack(np.meshgrid(*[lo[i]+np.arange(n[i])*vox for i in range(3)],indexing='ij'),-1).astype(F)
         d=s.field(g,lo,vox)
         if s.sym: # halbe Figur rechnen und spiegeln: Ebene liegt bei x=0 zwischen den Punkten
             r=d[3:][::-1]; d=np.concatenate([r,d[3:]],0); lo=lo.copy(); lo[0]=.5*vox-(len(r))*vox
         d=np.pad(d,1,constant_values=.05); v,f,_,_=marching_cubes(d,0.); v=(v-1)*vox+lo
         return v.astype(F),f
+    def bloecke(s,lo,n,vox,B=64):
+        """Große Figuren (Flügel) in Würfeln rechnen: nur wo Formen sind. Randpunkte benachbarter Würfel sind gleich und werden verschweißt"""
+        A=[(c-R-k-.05-lo,c+R+k+.05-lo) for t,(f,c,R),k,b in s.o if t=='+']; A0=np.array([a for a,_ in A])/vox; A1=np.array([b for _,b in A])/vox; VS=[]; FS=[]; m=0
+        for i in np.ndindex(*[int(np.ceil(x/B)) for x in n]):
+            o=np.array(i)*B
+            if not ((A1>o)&(A0<o+B)).all(1).any(): continue
+            l=lo+o*vox; d=s.field(np.stack(np.meshgrid(*[lo[j]+(o[j]+np.arange(B+1))*vox for j in range(3)],indexing='ij'),-1).astype(F),l,vox)
+            if d.min()>=0 or d.max()<=0: continue
+            v,f,_,_=marching_cubes(d,0.); VS.append(v.astype(float)+o); FS.append(f+m); m+=len(v)
+        v=np.concatenate(VS); f=np.concatenate(FS); _,a,b=np.unique(np.round(v*1e3).astype(np.int64),axis=0,return_index=True,return_inverse=True); f=b.reshape(-1)[f]; f=f[(f[:,0]!=f[:,1])&(f[:,1]!=f[:,2])&(f[:,2]!=f[:,0])]
+        return (v[a]*vox+lo).astype(F),f
 # ---------- Bausteine für alle Figuren ----------
 pi=np.pi
 def ring(y,rx,rz,h_,t,zc=.03,ty=0): # umlaufendes Band mit runden Kanten
@@ -162,3 +177,15 @@ def klaue(s,kr,H,U,N,g=1.,n=3,kl=1.): # offene Hand: Ballen, gespreizte Finger m
         if kr is not None: kr.add(tube([h(-.022,.255,zz*1.6),h(-.056,.296,zz*1.65),h(-.110,.312,zz*1.65)],[.029*g,.023*g,.003],8),'fore*',0)
     q=[h(-.02,.020,.085),h(-.045,.070,.150),h(-.065,.135,.165)]; s.add(tube(q,[.045*g,.042*g,.034*g],9),'fore*',.018*g)
     if kr is not None: kr.add(tube([h(-.062,.130,.165),h(-.085,.170,.168),h(-.125,.192,.160)],[.028*g,.021*g,.003],8),'fore*',0)
+def zyl(c,ax,r0,r1,h,rd=.012): # Kegelstumpf um eine Achse, Kanten gerundet; h: halbe Höhe
+    c=V(*c); ax=V(*ax); ax=ax/ln(ax)
+    def f(p): q=p-c; y=q@ax; l=ln(q-y[...,None]*ax); return smax(l-(r0+(r1-r0)*np.clip(y/h*.5+.5,0,1)),np.abs(y)-h,rd)
+    return custom(f,tuple(c),float(np.hypot(max(r0,r1),h)))
+def zahnrad(c,ax,r,h,n,t=.10,loch=0,sp=0): # Zahnrad: n Zähne der Tiefe t·r, Loch in der Mitte, sp Speichen
+    c=V(*c); ax=V(*ax); ax=ax/ln(ax); u=np.cross(ax,V(.13,1,.07) if abs(ax[1])<.9 else V(1,0,.1)); u=u/ln(u); v=np.cross(ax,u)
+    def f(p):
+        q=p-c; y=q@ax; x=q@u; z=q@v; l=np.hypot(x,z); a=np.arctan2(z,x); d=(l-r*(1-t*.5+t*.5*np.clip(np.cos(a*n)*3,-1,1)))*.8
+        if loch: d=smax(d,loch-l,.008)
+        if sp: w=np.abs(((a*sp/(2*pi))%1)-.5)*2*pi/sp*l; d=smax(d,-np.maximum(np.maximum(.075*r+.01-(pi/sp*l-w),l-r*(1-t)*.80),max(loch*1.6,r*.26)-l),.012)
+        return smax(d,np.abs(y)-h,.010)
+    return custom(f,tuple(c),float(np.hypot(r,h)))

@@ -13,6 +13,7 @@ export const POSE = {
   // tierisch
   monkey: {c: 1.3, kn: .6, hu: .6, ax: -.35, ar: .3, el: .3, bo: 2.2, tw: .8, ro: 1.2}, ape: {c: .8, kn: .55, hu: .55, ax: -.2, ar: .3, el: .35, bo: 1.4, ro: 1.8, br: 3}, beaver: {c: 1.3, st: .7, kn: .25, hu: .14, ro: 3, tw: .5}, fishman: {c: .95, kn: .4, hu: .3, ar: .4, ro: 2.2}, plush: {c: 1, hp: 1, hu: .05, el: -.4, tw: .4}, bear: {c: .7, st: .7, ro: 3, ar: .4, hu: .1, br: 2},
   // Gebäck, Maschinen, Schweber
+  stamper: {fest: 1}, clock: {uhr: 1}, // fest: Ofenglut pulsiert nur · uhr: Zahnrad und Zeiger laufen in der Scheibenebene
   ginger1: {c: 1, st: .55, ar: .45, el: .45, ro: 4}, ginger: {c: .75, st: .55, ar: .4, el: .3, ro: 3.6}, cane: {c: 1, st: .7, hu: -.08, bo: 2}, cherub: {c: .8, st: .15, fl: .22, bo: .2}, bot: {c: 1, st: .8, el: -.4, qz: 9}, bomber: {c: 1.15, st: .65, hu: -.1, ro: 3, ar: .2}, mayor: {c: .85, st: .65, hu: -.1, ro: 2.4, ar: .15},
   // Helden
   kaz: {c: 1.3, kn: .35, hu: .24, bo: 1.5, tw: .8}, gnome: {c: 1.2, ro: 1.6, bo: 1.2}, shield: {c: .8, st: .9, kn: .22, hu: .12, ro: 1.8, br: 1.5}, knight: {c: .9, hu: .14, ar: .15, jt: .3, ro: 1, br: 1.8}, brokk: {c: .8, kn: .25, hu: .2, ar: .2, ro: 1.8, br: 2}, oskar: {c: .85, kn: .22, hu: .18, ar: .2, ro: 1.8, br: 2}, tilda: {c: .9, st: .3, fl: .14, bo: .3}, rurik: {c: 1, qz: 12, el: -.1}, yuki: {c: 1.2, st: 1.15, kn: .32, hu: .28, bo: 1.3}, freya: {hu: -.05, ar: .1, br: 1.4}, zara: {c: 1.25, kn: .18, hu: .22, bo: 1.8, ro: 1, tw: .4}, bjorn: {c: .92, kn: .16, hu: .1, ar: .14, ro: 1.4, br: 2.2}, archer: {c: 1.1, kn: .14, hu: .1, tw: .7},

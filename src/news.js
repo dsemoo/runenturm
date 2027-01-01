@@ -1,5 +1,13 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '8.5', t: 'Himmel und Uhrwerk: sechs neue Bosse', l: [
+    ['Neu', 'Thunderhorn neu geformt: Gewitterwidder aus Wolkenwolle mit Schneckenhörnern, Sturmglocke und Blitzableiter im Rücken'],
+    ['Neu', 'Dawnfire neu geformt: Sonnenvogel mit Flammenkrone, goldenem Federpanzer und glühendem Sonnenherz'],
+    ['Neu', 'Stormclaw neu geformt: Sturmgreif mit Federkragen, Königsharnisch und blauen Schwingenspitzen'],
+    ['Neu', 'Boiler neu geformt: wütender Kessel mit Ofenmaul, Messingschnurrbart und Ventilnase'],
+    ['Neu', 'Arachnex neu geformt: Uhrwerkspinne mit gesprungener Porzellanmaske, Glaskuppel und Aufziehschlüssel'],
+    ['Neu', 'Midnight neu geformt: lebende Standuhr mit Glockenarm, Zahnradrücken und gefangenem Zeitgeist'],
+  ]},
   {v: '8.4', t: 'Sechs neue Bosse und neue Endbildschirme', l: [
     ['Neu', 'Spikebelly neu geformt: mürrischer Kugelfisch mit zweifarbigen Stacheln, Korallen und abgebrochener Harpune'],
     ['Neu', 'Deepwing neu geformt: Riesenrochen mit leuchtenden Sternbildern auf den Schwingen und goldenem Rückenpanzer'],
