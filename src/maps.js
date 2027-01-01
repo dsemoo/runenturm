@@ -56,6 +56,12 @@ function contour(f) {
   return loops.map(l => { const L = [0]; for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length]; L.push(L[i] + hyp(b[0] - a[0], b[1] - a[1])) } const tot = L[l.length], c = Math.max(8, Math.round(tot / .75)), o = []; let i = 0; for (let k = 0; k < c; k++) { const u = k / c * tot; while (L[i + 1] < u) i++; const a = l[i], b = l[(i + 1) % l.length], t = (u - L[i]) / (L[i + 1] - L[i] || 1); o.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]) } return o });
 }
 const gitter = s => Float32Array.from(atob(s), c => (c.charCodeAt(0) << 24 >> 24) / 20), lies = (D, x, z) => { const u = cl((x + W) / G, 0, N - 1.001), w = cl((z + W) / G, 0, N - 1.001), i = u | 0, j = w | 0, a = u - i, b = w - j, k = j * N + i; return (D[k] * (1 - a) + D[k + 1] * a) * (1 - b) + (D[k + N] * (1 - a) + D[k + N + 1] * a) * b };
+// Plätze für Fässer, Kisten und Krüge: am Rand, auf ebenem Grund, in Grüppchen; auf allen Geräten gleich. Stege sind zu schmal und bleiben frei
+export function stellen(A, r) { const o = [], W = 8, eben = (x, z) => { const h = A.height(x, z); return [[.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => Math.abs(A.height(x + a, z + b) - h) < .04) };
+  const ok = (x, z) => A.inside(x, z, .4) && !A.inside(x, z, 1.25) && eben(x, z) && Math.hypot(x - A.start.x, z - A.start.z) > 3.5 && A.m.pads.every(p => Math.hypot(p[0] - x, p[1] - z) > 2) && Array.from({length: W}, (_, i) => i / W * 6.283).some(a => A.inside(x + Math.cos(a) * 1.5, z + Math.sin(a) * 1.5, 1.9));
+  for (let i = 0, k = 0; i < 900 && k < 5; i++) { const x = (r() - .5) * 40, z = (r() - .5) * 40; if (!ok(x, z) || o.some(p => Math.hypot(p.x - x, p.z - z) < 4.5)) continue; k++; o.push({x, z, k: r() * 3 | 0});
+    for (let j = 0, n = 0; j < 12 && n < 1 + k % 2; j++) { const a = r() * 6.283, u = x + Math.cos(a), v = z + Math.sin(a); if (ok(u, v) && o.every(p => Math.hypot(p.x - u, p.z - v) > .95)) { n++; o.push({x: u, z: v, k: r() * 3 | 0}) } } }
+  return o }
 export function buildMap(id) {
   const m = MAPS[id], welt = m.welt && PLAN[id], WD = welt && gitter(welt.d), WH = welt && gitter(welt.h), A = m.add.map(one), K = (m.cut || []).map(one), f = welt ? (x, z) => lies(WD, x, z) : (x, z) => { let d = 99; for (const a of A) d = Math.min(d, a(x, z)); for (const k of K) d = Math.max(d, -k(x, z)); return d };
   const f0 = (x, z) => { let d = 99; A.forEach((a, i) => { if (m.add[i][0] !== 'g') d = Math.min(d, a(x, z)) }); for (const k of K) d = Math.max(d, -k(x, z)); return d };

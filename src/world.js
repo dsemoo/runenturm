@@ -12,10 +12,10 @@ export const WEATHER = {bubbles: ['Blasen', 170, -1.6, .5, .3, 0, 0xc8fbff, .4, 
 const H = Math.PI / 2, M = {m: 1}, S = Math.sin, C = Math.cos;
 
 import {PROPS, EDGE, FLOOR} from './props.js';
-import {buildMap, MAPS, BOSSMAPS} from './maps.js';
+import {buildMap, MAPS, BOSSMAPS, stellen} from './maps.js';
 import {mkMech, mkPad, INFO, isLine, PADC} from './mech.js';
 import {mkLife} from './life.js';
-import {ladeWelt, STIMMUNG} from './welt.js';
+import {ladeWelt, ladeDinge, STIMMUNG} from './welt.js';
 import {lair} from './lair.js';
 import {FOES} from './data.js';
 // Was im Wind schwankt und wie stark
@@ -106,6 +106,7 @@ export function buildArena(scene, floor, seed, menu, tw = 0, way = 0) {
     clamp(o, q) { A.clamp(o, q); for (const p of obs) { const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz), m = p.r + q * .8; if (d < m) { const k = d > .001 ? m / d : 0; o.x = p.x + (k ? dx * k : m); o.z = p.z + dz * k } } },
     spot(q = 1) { for (let i = 0; i < 80; i++) { const x = (Math.random() - .5) * 2 * rx, z = (Math.random() - .5) * 2 * rz; if (inside(x, z, q + .4) && obs.every(o => Math.hypot(o.x - x, o.z - z) > o.r + q)) return [x, z] } return [A.mid.x, A.mid.z] },
     dispose() { const w = g.children.find(o => o.isGroup && o.userData.welt); if (w) { g.remove(w); w.userData.weg?.() } scene.remove(g); res.life.dispose(); FX.setBridges([]); g.traverse(o => { o.geometry?.dispose(); if (o.isPoints || o === lm) o.material.dispose() }); for (const h of hz) h.dec && FX.drop(h.dec); for (const p of pads) { FX.drop(p.dec); FX.drop(p.dec2) } }};
+  if (A.welt) ladeDinge(th.zeit).then(D => { if (!D) return; if (!g.parent) return D.weg(); const weg = res.dispose; res.dispose = () => { weg(); D.weg() }; res.dinge = stellen(A, rngOf(seed * 53 + floor * 389 + tw)).map(o => { const q = D.bau(o.k); q.position.set(o.x, height(o.x, o.z), o.z); g.add(q); return {...o, g: q} }) });
   res.life = mkLife(res, A.welt ? A.m.life || 'city' : th.id, boss); g.add(res.life.g);
   if (A.welt) { const t0 = res.life.tick; let u = 0; res.life.tick = (dt, wer) => { t0(dt, wer); if ((u -= dt) < 0) { u = .45; for (const [x, y, z] of A.welt.rauch) if (Math.abs(x - wer[0].x) < 14) FX.smoke.add(x, y - FX.hy(x, z), z, .25, .8, -.15, 2.6, .8, RAUCH[th.zeit], {gr: 2, a: .2, dr: .2}); for (const [x, y, z] of A.welt.gischt || []) for (let i = 0; i < 3; i++) { const a = x + (Math.random() - .5) * 2.6, c = z + Math.random() * .6; FX.smoke.add(a, y - FX.hy(a, c), c, .3, .5, .25, 1.5, .55, GISCHT[th.zeit], {gr: 1.6, a: .3, dr: .5}) } } } } // Rauch aus den Schornsteinen
   return res;

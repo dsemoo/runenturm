@@ -201,21 +201,21 @@ def busch(r=.5,c=('#3f8a34','#86c244'),bl=None):
     if bl:
         for _ in range(12): a=U(0,6.3); k.kugel((math.cos(a)*r*U(.2,.9),math.sin(a)*r*U(.2,.9),r*U(.6,1.1)),.055,'bluete',2,None,hexc(bl)*U(.8,1.2))
     return k
-def fass(g=1.):
+def fass(g=1.,f='#96602f',e='#4a4858',em='eisen'):
     k=Kit(); n=12
     for i in range(n):
         a=i/n*2*pi; 
-        for z0,z1,r0,r1 in((0,.3,.3,.36),(.3,.6,.36,.36),(.6,.9,.36,.3)): m=(r0+r1)/2; k.box((m*math.cos(a),m*math.sin(a),(z0+z1)/2),(.06,2*pi*m/n*.95,z1-z0+.02),'holz',rot(0,0,a)@rot(0,math.atan2(r1-r0,z1-z0),0),.02,hexc('#96602f')*U(.95,1.05)*(.85+.3*((i*7)%5)/5),.2)
-    for z in(.14,.45,.76): k.dreh((0,0,z),[(.33,-.04),(.395 if z==.45 else .365,-.04),(.395 if z==.45 else .365,.04),(.33,.04)],'eisen',24,tint=hexc('#4a4858'))
+        for z0,z1,r0,r1 in((0,.3,.3,.36),(.3,.6,.36,.36),(.6,.9,.36,.3)): m=(r0+r1)/2; k.box((m*math.cos(a),m*math.sin(a),(z0+z1)/2),(.06,2*pi*m/n*.95,z1-z0+.02),'holz',rot(0,0,a)@rot(0,math.atan2(r1-r0,z1-z0),0),.02,hexc(f)*U(.95,1.05)*(.85+.3*((i*7)%5)/5),.2)
+    for z in(.14,.45,.76): k.dreh((0,0,z),[(.33,-.04),(.395 if z==.45 else .365,-.04),(.395 if z==.45 else .365,.04),(.33,.04)],em,24,tint=hexc(e))
     k.dreh((0,0,.84),[(.0,0),(.29,0)],'holz',16,tint=hexc('#7a4c28')); o=Kit(); o.nimm(k,sc=g); return o
-def kiste(g=.7):
+def kiste(g=.7,f='#a8703a',e='#6a4226'):
     k=Kit(); h=g/2
     for a in range(4):
         M=rot(0,0,a*pi/2)
-        for i in range(4): k.box(M@np.array([0,-h,g*(i+.5)/4]),(g,.06,g/4*.94),'holz',M,.02,hexc('#a8703a')*U(.8,1.15))
-        for x in(-1,1): k.box(M@np.array([x*(h-.04),-h-.03,h]),(.11,.07,g*1.02),'holz',M,.025,hexc('#6a4226'))
-        k.box(M@np.array([0,-h-.03,h]),(.1,.06,g*1.2),'holz',M@rot(0,.78,0),.02,hexc('#6a4226'))
-    for i in range(4): k.box((g*(i+.5)/4-h,0,g),(g/4*.94,g,.07),'holz',None,.02,hexc('#a8703a')*U(.8,1.15))
+        for i in range(4): k.box(M@np.array([0,-h,g*(i+.5)/4]),(g,.06,g/4*.94),'holz',M,.02,hexc(f)*U(.8,1.15))
+        for x in(-1,1): k.box(M@np.array([x*(h-.04),-h-.03,h]),(.11,.07,g*1.02),'holz',M,.025,hexc(e))
+        k.box(M@np.array([0,-h-.03,h]),(.1,.06,g*1.2),'holz',M@rot(0,.78,0),.02,hexc(e))
+    for i in range(4): k.box((g*(i+.5)/4-h,0,g),(g/4*.94,g,.07),'holz',None,.02,hexc(f)*U(.8,1.15))
     return k
 def stand(c1='#d8432e',c2='#fff0d0',w=2.4,ware=('#ff8a2e','#d8432e','#8cc63e')):
     k=Kit(); hz=hexc('#7a4c28')

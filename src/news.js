@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '11.3', t: 'Alles kurz und klein', l: [
+    ['Neu', 'In den drei Welten stehen jetzt rote Fässer, blaue Kisten und Tonkrüge, die du zerschlagen kannst: einfach durchlaufen, hineinrollen oder mit Angriffen treffen'],
+    ['Neu', 'Jedes zerbrochene Stück lädt deine Spezialattacke ein wenig auf. Manchmal steckt ein kleines Herz darin'],
+  ]},
   {v: '11.2', t: 'Die Hafenstadt', l: [
     ['Neu', 'Dritte Welt: eine Hafenstadt auf Steininseln, verbunden durch Holzbrücken, mit Leuchtturm, Marktständen und bunten Häusern. Du findest sie dreimal in Coral Depths: bei Tag, in der Abendsonne und nachts'],
     ['Neu', 'Segelboote liegen an den Kaimauern, darunter bewegt sich das Meer mit Schaum am Ufer'],

@@ -183,6 +183,13 @@ def hafen1(): # Hafenstadt: vier gemauerte Kais, Holzstege und Brücken über de
         x,y=U(-20,20),U(-16,20)
         if all(d4(x,y,a,b,rx+1.6,ry+1.6)>1 for a,b,rx,ry,_ in I) and all(math.hypot(x-a,y-b)>r+2 for a,b,r in H) and abs(x)>8: k.fels((x,y,SEE-.15),(U(.5,1.2),U(.5,1.2),U(.4,1.)),hexc('#9a8698')*U(.8,1.2))
     return dict(H=Hh,grund=grund,ohne=lambda x,y:0*x>1,weg=weg,T=T,B=B,k=k,hind=H,rauch=R,wasser=[],see=SEE,kai=.1,gras=False,platz=lambda x,y:np.any([d4(x,y,a,b,rx-1.02,ry-1.02)<1 for a,b,rx,ry,_ in I],0),start=(0,-9.),mitte=(0,-6.8),blick=[(0,-9,0),(-5,-.5,.4),(0,5.5,1.5),(6,6,1.5),(2,15.4,2.4)],feld=(-14,14,-14.5,22),weit=(-20,20,-17,30),boden=('#8a7860','#9a8668','#8a7860','#8a7a78'),stein='#cfb594')
+def dinge(): # zerbrechliche Dinge, je eins in der Mitte einer 7-m-Kachel von netz() in welt.js: Fass, Kiste, Krug
+    k=Kit(); o=lambda x,y:0*(x+y); k.nimm(fass(1.05,'#c8402e','#ffc44a','gold'),rot(0,0,.3),(-3.5,-3.5,0)); k.nimm(kiste(.82,'#3f8fa8','#ffc44a'),rot(0,0,.35),(3.5,-3.5,.03))
+    k.dreh((10.5,-3.5,0),[(0,0),(.2,0),(.34,.16),(.4,.38),(.36,.6),(.2,.78),(.17,.86),(.25,.95),(.25,1.),(.16,1.),(.1,.86),(0,.8)],'lack',28,tint=hexc('#d8703a'))
+    for z_,r in((.3,.392),(.46,.398),(.86,.175)): k.dreh((10.5,-3.5,z_),[(r-.03,-.05),(r+.018,-.04),(r+.018,.04),(r-.03,.05)],'lack',28,tint=hexc('#2fb0b8'))
+    for a in(.5,.5+pi): k.rohr([(10.5+math.cos(a)*q,-3.5+math.sin(a)*q,h) for q,h in((.2,.86),(.42,.84),(.46,.66),(.36,.58))],.045,'lack',8,hexc('#2fb0b8'))
+    k.box((0,0,-5),(1,1,1),'fels'); k.blatt(np.array([[0,0,-5.]]),np.array([[0,0,1.]]),.1,'laub',np.array([[.1,.3,.1]])) # vergraben: die Backstrecke braucht von beidem etwas
+    return dict(H=o,grund=o,ohne=lambda x,y:0*x>1,weg=lambda x,y:0*x<1,T=[],k=k,hind=[],gras=False,rund=True,dicht=330,bild=1024,start=(0,-7),mitte=(0,-5),blick=[(0,-3.5,0)],feld=(-14,14,-14.5,22),weit=(-20,20,-17,30),boden=('#8a7860','#9a8668','#8a7860','#8a7a78'),stein='#cfb594')
 SONNE=(-.55,-.25,.62) # wie die Sonne im Spiel, damit die Schatten der Figuren passen
 LICHT=[((1,.86,.64),5.,(.52,.62,.95),.8,.7),((1,.60,.38),4.0,(.46,.40,.72),.62,1.6),((.42,.55,1),1.25,(.16,.20,.46),.45,3.)] # Tag, Abend, Nacht: Sonne, Stärke, Himmel, Stärke, Lampen
 # ---- Laufplan: Raster mit 25 cm, daraus Abstand zum Rand und Höhe im Halbmeterraster von maps.js
@@ -241,7 +248,7 @@ def packen(V,F,S,N,mats,B): # jede Kastenseite ein Rechteck, runde Teile aus Bli
             x+=b;h=max(h,hh)
         return y+h
     am=np.array([mats[i[1][0]] for i in inseln]); fl=G.prod(1); sag('Platz',{m:round(float(fl[am==m].sum())) for m in np.unique(am)})
-    lo,hi=10.,130.
+    lo,hi=10.,D.get('dicht',130.)
     for _ in range(14): m=(lo+hi)/2; lo,hi=(m,hi) if legen(m)<=B else (lo,m)
     UV=np.zeros((len(F),4,2)); legen(lo,True); sag('Punkte je Meter',round(lo),'Inseln',len(inseln)); return UV
 def netz(nm,V,F,C,mats,UV=None):
@@ -256,17 +263,17 @@ ecken=lambda F:F[:,[0,1,2,0,2,3]].reshape(-1,6)
 def schreib(f,teile,idx): # Kopf: Zahl der Ecken, Zahl der Indizes; dann Felder hintereinander
     open(O+f,'wb').write(np.array([len(teile[0]),idx.size],'u4').tobytes()+b''.join(t.tobytes() for t in teile)+idx.astype('u4').tobytes())
 spiel=lambda V:np.c_[V[:,0],V[:,2],-V[:,1]].astype('f4')
-bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; K.LEICHT=True; stoffe(); seed(21); D={'dorf1':dorf1,'berg1':berg1,'hafen1':hafen1}[name](); platz=D.get('platz',D['weg']); schnee=D.get('schnee'); P=plan(D); x0,x1,y0,y1=D['feld']; k=D['k']
+bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; K.LEICHT=True; stoffe(); seed(21); D={'dorf1':dorf1,'berg1':berg1,'hafen1':hafen1,'dinge':dinge}[name](); platz=D.get('platz',D['weg']); schnee=D.get('schnee'); P=plan(D); x0,x1,y0,y1=D['feld']; k=D['k']
 WEICH=('laub','gras','bluete','frucht','flamme'); hart=[m for m in k.p if m not in WEICH]; V,F,C,M,S=sammeln(k,hart); A=sammeln(k,list(k.p)); N=normalen(V,F); sag('Flächen',len(F))
 b=Kit(); FB=boden(D['boden'][0],D['boden'][1],D['boden'][2],platz,D['boden'][3],D['H']); K.LEICHT=False; FB1=FB; FB=lambda x,y,z:np.where(((D['ohne'](x,y)&(np.abs(z-D['H'](x,y))>.1))|(z<-1.2))[:,None],hexc(D['boden'][3])*.9,FB1(x,y,z)) # unter Treppen und tief unten Fels statt Wiese
 if schnee:
     FB0=FB
     def FB(x,y,z): e=.15; t=(schnee(x,y)*(z>0)*np.clip(1.3-np.hypot(D['H'](x+e,y)-D['H'](x-e,y),D['H'](x,y+e)-D['H'](x,y-e))/.3,0,1))[:,None]; return FB0(x,y,z)*(1-t)+np.array([.84,.91,1.])*t
 g_=Kit(); gelaende(g_,D['grund'],FB,D['weit'][0]-2,D['weit'][1]+2,D['weit'][2]-2,D['weit'][3]+2,.16); gv,gf,_=g_.p['boden'][0]; pf=lambda x,y:platz(x,y)&~D['ohne'](x,y)&(np.hypot(D['H'](x+.3,y)-D['H'](x-.3,y),D['H'](x,y+.3)-D['H'](x,y-.3))<.2); pflaster(g_,D['H'],pf,-13,13,-13,20,.58,D['stein'],.1); D.get('gras',True) and gras(g_,D['H'],lambda x,y:~platz(x,y)&(D['H'](x,y)>-3)&~D['ohne'](x,y)&((schnee(x,y)<.35) if schnee else True),*D['weit'],190000,.2)
-alle=(np.concatenate([A[0],gv]),np.concatenate([A[1],gf+len(A[0])])); ok=sichtbar(V,F,N,A,False); sag('sichtbar (ohne Boden: der ist im Spiel gröber)',int(ok.sum())); V2,F2,C2,M2,S2,N2=V,F[ok],C,M[ok],S[ok],N[ok]
-B=int(3584*AN); UV=packen(V2,F2,S2,N2,M2,B); ob=netz('koerper',V2,F2,C2,M2,UV)
+alle=(np.concatenate([A[0],gv]),np.concatenate([A[1],gf+len(A[0])])); ok=M!='fels' if D.get('rund') else sichtbar(V,F,N,A,False); sag('sichtbar (ohne Boden: der ist im Spiel gröber)',int(ok.sum())); V2,F2,C2,M2,S2,N2=V,F[ok],C,M[ok],S[ok],N[ok]
+B=int(D.get('bild',3584)*AN); UV=packen(V2,F2,S2,N2,M2,B); ob=netz('koerper',V2,F2,C2,M2,UV)
 # der Rest bleibt für Schatten und Licht stehen, ist aber selbst nicht zu sehen
-rest=netz('rest',V,F[~ok],C,M[~ok]); l=sammeln(k,[m for m in k.p if m in WEICH]); ln=normalen(l[0],l[1]); lo=sichtbar(l[0],l[1],ln,alle,True); u,inv=np.unique(l[1][lo],return_inverse=True); lv,lf,lm=l[0][u],inv.reshape(-1,4),l[3][lo]; laub=netz('laub',lv,lf,l[2][u],lm); sag('Laub',len(lf)); g_.licht=k.licht; vor=set(bpy.data.objects); bauen(g_,sc); bo=[o for o in set(bpy.data.objects)-vor if o.type=='MESH']
+rest=netz('rest',V,F[~ok],C,M[~ok]); l=sammeln(k,[m for m in k.p if m in WEICH]); ln=normalen(l[0],l[1]); lo=sichtbar(l[0],l[1],ln,alle,True)|bool(D.get('rund')); u,inv=np.unique(l[1][lo],return_inverse=True); lv,lf,lm=l[0][u],inv.reshape(-1,4),l[3][lo]; laub=netz('laub',lv,lf,l[2][u],lm); sag('Laub',len(lf)); g_.licht=k.licht; vor=set(bpy.data.objects); bauen(g_,sc); bo=[o for o in set(bpy.data.objects)-vor if o.type=='MESH']
 # Wasser bewegt sich im Spiel (welt.js); gebacken wird nur, wie viel Licht darauf fällt. farbe: Licht rgb, a = Schaum am Ufer; uv.x > 2 heißt See
 def wasser():
     V=[];F=[];U_=[];S=[];o=0
