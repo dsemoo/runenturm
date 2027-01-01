@@ -1,5 +1,12 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '10.1', t: 'Besserer Start', l: [
+    ['Neu', 'Der Start-Knopf ist neu: Er lässt sich tief eindrücken und hat einen eigenen Klang'],
+    ['Neu', 'Spielstand sichern: In den Einstellungen kopierst du einen Code und lädst ihn auf jedem Gerät wieder'],
+    ['Besser', 'Beim Starten und Drehen passt sich das Bild schneller und zuverlässiger an'],
+    ['Behoben', 'Auf dem Startbildschirm war hinter dem Drachen ein Kasten zu sehen'],
+    ['Behoben', 'Ein neu hinzugefügtes Symbol auf dem Home-Bildschirm startet das Spiel auch hochkant. Vor dem Löschen des alten Symbols unbedingt den Spielstand sichern'],
+  ]},
   {v: '10.0', t: 'Startbildschirm aufgeräumt', l: [
     ['Besser', 'Aufgaben und Tagesturm verdecken auf dem Startbildschirm nicht mehr deinen Helden'],
     ['Behoben', 'Auf sehr kleinen Handys war das Wort Kämpfen abgeschnitten'],

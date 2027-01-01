@@ -35,8 +35,9 @@ FX.init(scene, $('ov')); const air = buildAir(scene), dome = buildSky(scene), po
 const wantQ = () => navigator.webdriver && !location.hash.includes('shader') ? 0 : post.ok ? S.gfx : 0;
 Q.on = wantQ(); const dprOf = () => Math.min([2.5, 1.8, 2.5][Q.on] * [.7, 1, 1.35][S.res], devicePixelRatio || 1);
 let lvl = 0, base = 0, dprMax = dprOf(), ratio = dprMax, portrait = false;
-function size() { const w = innerWidth, h = innerHeight; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); FX.W = w; FX.H = h; FX.dpr = dprMax; $('ov').width = w * dprMax; $('ov').height = h * dprMax; FX.uK.value = h * ratio / 2 / Math.tan(cam.fov * Math.PI / 360); const p = h > w; if (p && !portrait) { $('rot').hidden = false; setTimeout(() => $('rot').hidden = true, 5000) } if (!p) $('rot').hidden = true; portrait = p }
-addEventListener('resize', size); size();
+let mass = '';
+function size() { const w = innerWidth, h = innerHeight; if (mass === (mass = w + ':' + h + ':' + ratio + ':' + dprMax)) return; R.setPixelRatio(ratio); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); FX.W = w; FX.H = h; FX.dpr = dprMax; $('ov').width = w * dprMax; $('ov').height = h * dprMax; FX.uK.value = h * ratio / 2 / Math.tan(cam.fov * Math.PI / 360); const p = h > w; if (p && !portrait) { $('rot').hidden = false; setTimeout(() => $('rot').hidden = true, 5000) } if (!p) $('rot').hidden = true; portrait = p }
+for (const e of ['resize', 'orientationchange', 'pageshow']) addEventListener(e, () => [0, 60, 200, 500, 1000].forEach(t => setTimeout(size, t))); // iPhones melden die neue Größe beim Drehen und beim Start oft erst verspätet size();
 function setQ(q) { Q.on = q; Q.lo = lvl = 0; dprMax = ratio = dprOf(); size(); const a = g.arena || mArena; if (a) theme(a.th) }
 function theme(th) { scene.fog = new T.Fog(th.fog, 24, 62); scene.background = new T.Color(th.sky); dome.set(th); sun.color.set(th.sun); sun.intensity = th.sunI * (Q.on ? 2.1 : 1); hemi.color.set(th.hemi[0]); hemi.groundColor.set(th.hemi[1]); hemi.intensity = th.hemiI * (Q.on ? .34 : 1); scene.environmentIntensity = Q.on ? .28 : .38; uLin.value = Q.on ? 2.2 : 1; post.theme(th); own.color.set(th.torch).lerp(new T.Color(0xffe0b0), .5); air.set(th) }
 
@@ -185,7 +186,8 @@ function lamps() { const a = g.arena || mArena, l = a ? [...a.gl] : []; if (FX.l
 let cover = false;
 function splashReady() {
   const e = $('splash'); if (!e) return; cover = true; e.classList.add('rdy'); $('sgo').disabled = false; $('sgo').querySelector('b').textContent = 'Start'; $('gs').hidden = false;
-  $('sgo').onclick = () => { if (!cover) return; unlock(); cover = false; e.classList.add('off'); setTimeout(() => e.remove(), 500); sfx('legend', .5) };
+  $('sgo').onpointerdown = () => { unlock(); sfx('druck') };
+  $('sgo').onclick = () => { if (!cover) return; unlock(); cover = false; buzz(18); $('sgo').classList.add('zu'); sfx('start'); setTimeout(() => e.classList.add('off'), 170); setTimeout(() => e.remove(), 670) }; // erst sichtbar einrasten, dann öffnet sich das Spiel
   $('gs').onclick = () => { unlock(); act('set'); e.classList.add('set') };
 }
 window.RT = {pose: animate, lobby: UI.lobby, figur: id => { const h = HEROES.find(h => h.id === id); return h ? Object.assign(rig(h.rig).make(MAT.norm), {d: h}) : FOES.some(f => f.id === id) ? foeRig(id, MAT.norm) : null }, g, str, S, FX, R, Q, step, act, hurt, get net() { return net }, size: r => { ratio = dprMax = r; size() }};

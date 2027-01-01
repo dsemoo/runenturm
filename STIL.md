@@ -139,3 +139,7 @@ Alle 15 Türme, Ebene 14 (7 bis 17 Gegner) und 15 (Boss), ein ganzes Bild mit Sc
 ## Startbildschirm (10.0)
 - Die runden Knöpfe Aufgaben und Tagesturm sitzen neben dem Namen, nicht neben dem Oberkörper: Dort ragen Hände und Waffen hin.
 - Prüfen mit 390×844, 375×667, 360×740 und 320×568. Unter 340 px Breite werden Kopfzeile und Kämpfen-Knopf kleiner.
+
+## Start (10.1)
+- Start-Knopf: glatte Fläche über dunklem Sockel, sinkt beim Drücken 8 px ein (`.zu` hält ihn unten), Töne `druck` und `start`.
+- `size()` misst nach Start und Drehen mehrmals nach, weil iPhones die neue Größe verspätet melden. Gleiche Größe ändert nichts.

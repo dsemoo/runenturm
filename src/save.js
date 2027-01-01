@@ -12,6 +12,10 @@ export const S = local(); const ts0 = S.ts, base = JSON.parse(JSON.stringify(S))
 const wr = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch {} };
 const push = () => { clearTimeout(tm); if (doc) doc.set({j: JSON.stringify(S)})?.catch?.(() => {}) };
 export function save(now) { S.ts = Date.now(); wr(); clearTimeout(tm); now ? push() : tm = setTimeout(push, 1500) }
+// Sicherung als Text: überlebt das Löschen des Symbols vom Home-Bildschirm (iOS löscht dabei den Speicher)
+export const exportSave = () => 'RT1.' + btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S))));
+export function readSave(t) { try { t = t.replace(/\s/g, ''); if (!t.startsWith('RT1.')) return null; const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(4)), c => c.charCodeAt(0)))); return o?.xp && Array.isArray(o.own) ? clean(o) : null } catch { return null } }
+export function loadSave(c) { Object.assign(S, c); save(true) }
 export const onChange = f => changed = f;
 (async () => { try { const [u, db] = await Promise.all([cap('user', 20000), cap('db', 20000)]); if (!u || !db) return; const id = await u.id(); if (!id) return; const d = db.doc(`data/users/${id}/save`), sn = await d.get();
   let need = true; if (sn.exists) { const c = clean(JSON.parse(sn.data()?.j || 'null')); if (c.ts > ts0) { const add = Math.max(0, S.coins - base.coins); for (const h of HEROES) c.xp[h.id] += Math.max(0, S.xp[h.id] - base.xp[h.id]); c.coins += add; c.best = Math.max(c.best, S.best); c.tc = Math.max(c.tc, S.tc); c.tb = c.tb.map((v, i) => Math.max(v, S.tb[i])); Object.assign(S, c); need = add > 0; if (add) S.ts = Date.now(); wr() } else need = S.ts > c.ts }

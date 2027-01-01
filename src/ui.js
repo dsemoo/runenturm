@@ -1,6 +1,6 @@
 // Oberfläche: Menüs, HUD, Buff-Karten. Fremde Texte nur über textContent.
 import {HINT} from './codex.js';
-import {S as SV} from './save.js';
+import {S as SV, exportSave, readSave, loadSave} from './save.js';
 import {SUR, waysOf} from './surprise.js';
 import {HEROES, PERKS, PERK, RAR, META, metaCost, BIOMES, PATH, SKINS, level, xpAt} from './data.js';
 export {level};
@@ -103,7 +103,13 @@ export function settings(S, set) {
   const top = $('sets').scrollTop; $('sets').replaceChildren(...SETS.map(q => { if (typeof q === 'string') return el('h3', '', q); const [k, n, d, o] = q, e = el('div', 'se'), t = el('div'), c = el('div', 'sc'); t.append(el('b', '', n), el('small', '', d));
     if (o === 10) { const r = el('input'); r.type = 'range'; r.min = 0; r.max = 10; r.value = S[k]; r.setAttribute('aria-label', n); r.style.setProperty('--v', S[k] * 10 + '%'); r.oninput = () => r.style.setProperty('--v', r.value * 10 + '%'); r.onchange = () => set(k, +r.value); c.append(r) }
     else c.append(...o.map((q, i) => { const [l, v] = Array.isArray(q) ? q : [q, i], b = el('button', S[k] === v ? 'on' : '', l); b.setAttribute('aria-pressed', S[k] === v); b.onclick = () => set(k, v); return b }));
-    e.append(t, c); return e })); $('sets').scrollTop = top }
+    e.append(t, c); return e }), el('h3', '', 'Spielstand'), sichern()); $('sets').scrollTop = top }
+function sichern() { const e = el('div', 'se sv'), t = el('div'), i = el('input'), c = el('div', 'sc'), k = el('button', '', 'Code kopieren'), l = el('button', '', 'Laden'); let neu = null;
+  t.append(el('b', '', 'Sichern und laden'), el('small', '', 'Hebe den Code gut auf und gib ihn nicht weiter. Wer ihn hat, hat deinen Spielstand.'));
+  i.placeholder = 'Code hier einfügen'; i.setAttribute('aria-label', 'Code für den Spielstand'); i.autocomplete = 'off'; i.spellcheck = false; i.oninput = () => { neu = null; l.textContent = 'Laden'; l.className = '' };
+  k.onclick = async () => { i.value = exportSave(); i.oninput(); try { await navigator.clipboard.writeText(i.value); toast('Code kopiert. Füge ihn zum Beispiel in deine Notizen ein.', 4000) } catch { i.focus(); i.select(); toast('Halte das Feld gedrückt und wähle Kopieren.', 4000) } };
+  l.onclick = () => { if (neu) { loadSave(neu); location.reload(); return } neu = readSave(i.value); if (!neu) return toast('Dieser Code stimmt nicht. Kopiere ihn noch einmal ganz.', 3500); l.textContent = 'Wirklich ersetzen?'; l.className = 'on'; toast(`Gefunden: ${Math.floor(neu.coins).toLocaleString('de')} Splitter, ${neu.own.length} Helden, ${neu.tc} Türme. Dein Stand auf diesem Gerät wird ersetzt.`, 6000) };
+  c.append(k, l); e.append(t, i, c); return e }
 export function news() { $('nl').replaceChildren(...NEWS.map((n, i) => { const e = el('section', i ? '' : 'new'), h = el('h3', '', n.t); h.prepend(el('i', '', n.v)); const u = el('ul'); u.append(...n.l.map(([a, b]) => { const l = el('li', '', b); l.prepend(el('b', 'k' + a, a)); return l })); e.append(h, u); return e })); return NEWS[0].v }
 const RC = {hp: '#ff5f7a', dmg: '#ff8a3a', as: '#ffd23a', arm: '#5fa8ff', crit: '#ff5fd0', ult: '#6fe08a', gold: '#3fe0ff', luck: '#9be04a', roll: '#b88aff', start: '#ffb43a'};
 export function forge(S, buy) { $('fcoin').textContent = Math.floor(S.coins).toLocaleString('de'); $('ups').replaceChildren(...META.map(m => { const l = S.up[m.id] || 0, c = metaCost(m, l), full = l >= m.max, e = el('button', 'up' + (full ? ' full' : S.coins < c ? ' no' : '')), t = el('div'), pips = el('div', 'pip'), p = el('span', 'c'); e.style.setProperty('--c', RC[m.id]); e.innerHTML = `<span class="med">${sym('r_' + m.ic)}</span>`;

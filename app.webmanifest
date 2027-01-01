@@ -1,1 +1,1 @@
-{"name":"Rune Tower","short_name":"Rune Tower","display":"fullscreen","orientation":"landscape","background_color":"#0d0b14","theme_color":"#0d0b14","start_url":".","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
+{"name":"Rune Tower","short_name":"Rune Tower","display":"fullscreen","orientation":"any","background_color":"#0d0b14","theme_color":"#0d0b14","start_url":".","icons":[{"src":"icon.png","sizes":"512x512","type":"image/png"}]}
