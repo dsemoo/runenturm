@@ -1,5 +1,9 @@
 // Updates-Liste im Spiel: neueste zuerst. Bei jeder Veröffentlichung ergänzen.
 export const NEWS = [
+  {v: '7.5', t: 'Shagfist und Icebeard neu modelliert', l: [
+    ['Grafik', 'Shagfist: massiger Schneeaffe mit Zottelfell in Lagen, Hauern im Unterkiefer, abgebrochenem Horn, Eiskrallen und Schädelgürtel'],
+    ['Grafik', 'Icebeard: blauer Eisriese mit Bart aus Eiszapfen, Hörnerhelm, Kristallen auf den Schultern, Fellkragen und einem riesigen Eishammer'],
+  ]},
   {v: '7.4', t: 'Die ersten drei Bosse neu modelliert', l: [
     ['Grafik', 'Skullking: Totenschädel mit hoher Krone, brennendes Seelenfeuer hinter den Rippen, Dornenschultern, zerrissener Mantel mit Goldsaum und ein riesiges Runenschwert'],
     ['Grafik', 'Widow: schwebende Geisterbraut mit leuchtenden Tränen, Rosenkranz, langem Schleier, zerfetztem Kleid und Seelenlaterne'],
